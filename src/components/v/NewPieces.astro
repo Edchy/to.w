@@ -6,6 +6,18 @@ import { type Piece, liveHref } from "./catalog";
 type Props = { pieces: Piece[] };
 const { pieces } = Astro.props;
 const fresh = pieces.filter((piece) => piece.nytt);
+
+// A long description is cut to the whole sentences that fit; the full text is on the piece's page.
+const MAX_DESC = 160;
+const short = (text: string) => {
+  if (text.length <= MAX_DESC) return text;
+  let out = "";
+  for (const { segment } of new Intl.Segmenter("sv", { granularity: "sentence" }).segment(text)) {
+    if ((out + segment).trim().length > MAX_DESC) break;
+    out += segment;
+  }
+  return out.trim() || `${text.slice(0, text.lastIndexOf(" ", MAX_DESC))}…`;
+};
 ---
 
 <section class="v-new" id="nytt" aria-labelledby="v-new-title">
@@ -19,7 +31,7 @@ const fresh = pieces.filter((piece) => piece.nytt);
           </a>
           <div class="v-new__text">
             <h3 class="v-new__name"><a href={liveHref(`smycken/${piece.slug}`)}>{piece.title}</a></h3>
-            {piece.description && <p class="v-new__desc">{piece.description}</p>}
+            {piece.description && <p class="v-new__desc">{short(piece.description)}</p>}
             <p class="v-new__price">{piece.price}</p>
           </div>
         </li>

@@ -1,0 +1,11 @@
+{
+  "title": "berg",
+  "kind": "ring",
+  "price": 950,
+  "sizes": ["17", "18", "19", "20"],
+  "description": "Denna ring är tillverkad i 100% återvunnet sterling silver (925), framtagen genom traditionell vaxmodellering. Formen skapas för hand i vax, vilket ger varje ring sina karakteristiskt mjuka, böljande linjer. Därefter smälts silvret genom gjutning och bearbetas varsamt för att bevara den organiska strukturen.",
+  "material": "Återvunnet sterling silver (925)",
+  "images": ["./berg-1.jpg", "./berg-2.jpg", "./berg-3.jpg", "./berg-4.jpg", "./berg-5.jpg", "./berg-6.jpg"],
+  "date": "2026-11-04",
+  "nytt": true
+}
