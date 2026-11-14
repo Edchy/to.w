@@ -1,0 +1,105 @@
+---
+import { Image } from "astro:assets";
+import { CONTACT_EMAIL_HREF } from "../../config/site";
+import necklace from "../../assets/img/collaboration/chronic-but-iconic-necklace.jpg";
+import chain from "../../assets/img/collaboration/chronic-but-iconic-chain.jpg";
+import pendant from "../../assets/img/collaboration/chronic-but-iconic-pendant.jpg";
+
+const orderBody = [
+  "Jag vill beställa halsbandet Chronic but Iconic (850 kr + frakt).",
+  "",
+  "Antal: 1",
+  "Namn:",
+  "Leveransadress:",
+  "",
+  "Återkom gärna med totalpris inklusive frakt och information om hur jag betalar.",
+].join("\r\n");
+const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Beställning: Chronic but Iconic")}&body=${encodeURIComponent(orderBody)}`;
+---
+
+<section class="campaign" data-direction="kobolt" aria-labelledby="campaign-title">
+  <div class="v-wrap">
+    <div class="campaign__edition"><span>Samarbete</span></div>
+    <div class="campaign__composition">
+      <h2 class="campaign__title" id="campaign-title"><span>Chronic</span>{" "}<span>but <i>Iconic</i></span></h2>
+      <figure class="campaign__photo">
+        <Image src={pendant} alt="Berlock i silver med orden chronic but iconic ingraverade." widths={[400, 800, 1024]} sizes="(max-width: 700px) 90vw, 55vw" format="webp" loading="eager" />
+      </figure>
+      <div class="campaign__story">
+        <p>Det här halsbandet är skapat för att samla in pengar till Barndiabetesfonden. Berlocken i sterling silver bär orden chronic but iconic, en påminnelse om att det går att leva med en kronisk sjukdom och ändå vara stark, stolt och helt unik.</p>
+        <p>Halsbandet har tagits fram i samarbete med <a href="https://www.instagram.com/dominostalvant/">Domino Stålvant</a>, och 240 kr av varje sålt halsband går direkt till Barndiabetesfonden.</p>
+        <div class="campaign__purchase">
+          <p class="campaign__price">850 kr <span>+ frakt</span></p>
+          <p>240 kr går till Barndiabetesfonden.</p>
+          <a class="v-btn campaign__order" href={orderHref}>Beställ via e-post ↗</a>
+          <p class="campaign__delivery">Leveranstiden är ca 2–3 veckor.</p>
+        </div>
+      </div>
+    </div>
+    <div class="campaign__below">
+      <div class="campaign__gallery">
+        <figure><Image src={chain} alt="Hänget på sin silverkedja mot en blågrå bakgrund." widths={[400, 800]} sizes="(max-width: 700px) 43vw, 25vw" format="webp" loading="lazy" /></figure>
+        <figure><Image src={necklace} alt="Detalj av Chronic but Iconic-halsbandet." widths={[400, 800]} sizes="(max-width: 700px) 43vw, 25vw" format="webp" loading="lazy" /></figure>
+      </div>
+      <div class="campaign__specs">
+        <details>
+          <summary>Om smycket & leverans</summary>
+          <ul role="list">
+            <li>Berlock i sterling silver 925, tillverkad av återvunnet silver</li>
+            <li>Berlockens storlek: ca 15 × 15 mm</li>
+            <li>Kedja i sterling silver, 45 cm lång, ingår i priset</li>
+            <li>Texten på berlocken: chronic but iconic</li>
+            <li>850 kr + frakt. Varav 240 kr går till Barndiabetesfonden.</li>
+            <li>Leveranstiden är ca 2–3 veckor.</li>
+          </ul>
+        </details>
+        <p>Genom att köpa detta smycke bidrar du till forskning om diabetes typ 1.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .campaign { padding-block: var(--space-12) var(--v-section); }
+  .campaign__edition { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); border-top: var(--border-width) solid currentColor; padding-top: var(--space-4); margin-bottom: var(--space-12); font-size: var(--font-size-xs); }
+  .campaign__composition { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-8) var(--grid-gutter); align-items: start; }
+  .campaign .campaign__title { font-family: var(--v-display); font-size: var(--v-size-title); font-weight: var(--font-weight-regular); line-height: var(--font-leading-display); letter-spacing: var(--font-tracking-tight); }
+  .campaign__title span { display: block; }
+  .campaign__title i { font-weight: var(--font-weight-regular); color: var(--v-accent); }
+  .campaign__photo { min-width: 0; }
+  .campaign__photo img { display: block; aspect-ratio: var(--v-ratio-photo); object-fit: cover; }
+  .campaign__story { display: grid; gap: var(--space-6); max-width: var(--measure); }
+  .campaign__purchase { display: grid; justify-items: start; gap: var(--space-4); border-top: var(--border-width) solid currentColor; padding-top: var(--space-6); margin-top: var(--space-2); }
+  .campaign .campaign__price { font-family: var(--v-display); font-size: var(--font-size-display); line-height: var(--font-leading-tight); }
+  .campaign__price span { font-family: var(--v-text); font-size: var(--font-size-xs); }
+  .campaign__delivery { font-size: var(--font-size-xs); }
+  .campaign__below { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--grid-gutter); align-items: start; margin-top: var(--space-16); }
+  .campaign__gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }
+  .campaign__gallery img { display: block; aspect-ratio: var(--v-ratio-square); object-fit: cover; }
+  .campaign__specs { display: grid; gap: var(--space-8); }
+  .campaign__specs > p { max-width: var(--measure); }
+  .campaign details { border-block: var(--border-width) solid var(--color-rule); padding-block: var(--space-4); }
+  .campaign summary { cursor: pointer; min-height: var(--size-control); align-content: center; }
+  .campaign li { border-top: var(--border-width) solid var(--color-rule-subtle); padding-block: var(--space-2); }
+  .campaign a:focus-visible, .campaign summary:focus-visible { outline: var(--border-width-thick) solid currentColor; outline-offset: var(--space-1); }
+
+  /* A cobalt campaign: white type, a close photograph and a paper-coloured action. */
+  [data-direction="kobolt"] { background: var(--v-accent); color: var(--v-on-accent); }
+  [data-direction="kobolt"] .campaign__title { grid-area: 1 / 1 / 2 / 2; font-size: var(--v-size-menu); }
+  [data-direction="kobolt"] .campaign__title i { color: inherit; }
+  [data-direction="kobolt"] .campaign__photo { grid-area: 1 / 2 / 3 / 3; }
+  [data-direction="kobolt"] .campaign__story { grid-area: 2 / 1 / 3 / 2; }
+  .campaign[data-direction="kobolt"] .campaign__order { background: var(--v-paper); color: var(--v-accent); border-color: var(--v-paper); }
+  .campaign[data-direction="kobolt"] .campaign__order:hover { background: var(--v-on-accent); }
+
+  @media (max-width: 700px) {
+    .campaign__edition { margin-bottom: var(--space-8); }
+    .campaign__composition, .campaign__below { grid-template-columns: minmax(0, 1fr); }
+    .campaign[data-direction] .campaign__title { grid-area: auto; font-size: var(--v-size-menu); padding: 0; }
+    .campaign[data-direction] .campaign__title span:last-child { padding-left: 0; }
+    .campaign[data-direction] .campaign__photo { grid-area: auto; padding: 0; }
+    .campaign[data-direction] .campaign__story { grid-area: auto; max-width: none; }
+    .campaign__photo img { max-height: var(--v-photo-max-phone); }
+    .campaign__below { gap: var(--space-8); margin-top: var(--space-12); }
+  }
+</style>

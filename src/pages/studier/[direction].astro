@@ -1,0 +1,25 @@
+---
+import VFrame from "../../components/v/VFrame.astro";
+import CollaborationStudy from "../../components/v/CollaborationStudy.astro";
+const directions = [
+  { direction: "poster", name: "01 — Editorial poster" },
+  { direction: "kobolt", name: "02 — Kobolt" },
+  { direction: "atelje", name: "03 — Ateljé" },
+] as const;
+export function getStaticPaths() {
+  return ["poster", "kobolt", "atelje"].map((direction) => ({ params: { direction } }));
+}
+const direction = Astro.params.direction as "poster" | "kobolt" | "atelje";
+---
+<VFrame noindex title="Chronic but Iconic — designstudier">
+  <nav class="studies v-wrap" aria-label="Designstudier">
+    {directions.map((item) => <a href={`/studier/${item.direction}/`} aria-current={direction === item.direction ? "page" : undefined}>{item.name}</a>)}
+    <a href="/">Startsidan ↗</a>
+  </nav>
+  <CollaborationStudy direction={direction} />
+</VFrame>
+<style>
+  .studies { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); padding-block: var(--space-4); font-size: var(--font-size-xs); }
+  .studies a { display: inline-flex; align-items: center; min-height: var(--size-control); }
+  .studies [aria-current] { color: var(--v-accent); text-decoration-thickness: var(--border-width-thick); }
+</style>

@@ -2,10 +2,9 @@
 // The frame around every page: header, the menu on phones and tablets, and the footer.
 // The look lives in src/styles/v/ (base.css, v5.css, footers.css); its selectors key on the data
 // attributes set on .v below, kept from the design studies the site grew out of.
-import { Image } from "astro:assets";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Wordmark from "../site/Wordmark.astro";
-import bird from "../../assets/img/illustrations/bird.webp";
+import FooterStudy from "./FooterStudy.astro";
 import { CONTACT_EMAIL, CONTACT_EMAIL_HREF } from "../../config/site";
 import { liveHref } from "./catalog";
 
@@ -73,15 +72,7 @@ const current = page.split("/")[0];
       <slot />
     </div>
 
-    <footer class="v-foot">
-      <Image class="v-foot__bird" src={bird} alt="" aria-hidden="true" widths={[200, 400]} sizes="8rem" loading="lazy" />
-      <a class="v-foot__mail" href={CONTACT_EMAIL_HREF}>{CONTACT_EMAIL}</a>
-      <ul class="v-foot__links" role="list">
-        {nav.map((link) => <li><a href={liveHref(link.path)}>{link.label}</a></li>)}
-        <li class="v-foot__ig"><a href="https://instagram.com/tovewatte">Instagram</a></li>
-      </ul>
-      <p class="v-foot__small">Tove Wätte · © {new Date().getFullYear()} · site by: <a href="https://thinksmall.studio">thinksmall studio</a></p>
-    </footer>
+    <slot name="footer"><FooterStudy direction="register" /></slot>
   </div>
 </BaseLayout>
 

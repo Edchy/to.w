@@ -1,0 +1,30 @@
+<figure class="workshop" data-workshop-film>
+  <video src="/video/om-verkstad-960.mp4" poster="/video/om-verkstad-poster.jpg" width="960" height="540" muted loop playsinline preload="metadata" aria-label="Silver smälts i Tove Wättes verkstad."></video>
+  <button type="button" class="workshop__toggle">Spela film</button>
+</figure>
+
+<style>
+  .workshop { position: relative; height: 100%; min-width: 0; overflow: hidden; background: var(--v-ink); }
+  .workshop video { display: block; height: 100%; min-height: 100%; aspect-ratio: var(--v-ratio-wide); object-fit: cover; }
+  .workshop__toggle { position: absolute; right: var(--space-4); bottom: var(--space-4); min-height: var(--size-control); padding: var(--space-2) var(--space-4); border: var(--border-width) solid var(--v-on-accent); background: var(--v-ink); color: var(--v-on-accent); font: inherit; font-size: var(--font-size-xs); cursor: pointer; }
+  .workshop__toggle:hover { background: var(--v-accent); }
+  .workshop__toggle:focus-visible { outline: var(--border-width-thick) solid var(--v-on-accent); outline-offset: var(--space-1); }
+</style>
+
+<script>
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  document.querySelectorAll<HTMLElement>("[data-workshop-film]").forEach((figure) => {
+    const video = figure.querySelector("video");
+    const button = figure.querySelector("button");
+    if (!video || !button) return;
+    const sync = () => { button.textContent = video.paused ? "Spela film" : "Pausa film"; };
+    video.addEventListener("play", sync);
+    video.addEventListener("pause", sync);
+    button.addEventListener("click", () => {
+      if (video.paused) void video.play().catch(sync);
+      else video.pause();
+    });
+    reducedMotion.addEventListener("change", (event) => { if (event.matches) video.pause(); });
+    if (!reducedMotion.matches) void video.play().catch(sync);
+  });
+</script>

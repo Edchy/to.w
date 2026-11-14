@@ -1,0 +1,76 @@
+---
+import { CONTACT_EMAIL, CONTACT_EMAIL_HREF } from "../../config/site";
+import { liveHref } from "./catalog";
+import LogoMark from "../site/LogoMark.astro";
+type Props = { direction: "brev" | "register" | "kompakt" };
+const { direction } = Astro.props;
+const links = [
+  { path: "smycken", label: "Smycken" },
+  { path: "kurser", label: "Kurser" },
+  { path: "om", label: "Om" },
+];
+---
+
+<footer class="blue-footer" data-footer-study={direction}>
+  <div class="v-wrap blue-footer__inner">
+    <a class="blue-footer__name" href={liveHref()} aria-label={direction === "register" ? "TO·W – till startsidan" : undefined}>{direction === "register" ? <LogoMark /> : "Tove Wätte."}</a>
+    {direction !== "register" && <a class="blue-footer__email" href={CONTACT_EMAIL_HREF}>{CONTACT_EMAIL}</a>}
+    <nav class="blue-footer__nav" aria-label="Sidfot">
+      {links.map(({ path, label }) => <a href={liveHref(path)}>{label}</a>)}
+      {direction === "register" && <a href={CONTACT_EMAIL_HREF}>Kontakt</a>}
+      <a href="https://instagram.com/tovewatte">Instagram ↗</a>
+    </nav>
+    <p class="blue-footer__copyright">Tove Wätte · © {new Date().getFullYear()}</p>
+    <p class="blue-footer__credit">site by <a href="https://thinksmall.studio">thinksmall studio ↗</a></p>
+  </div>
+</footer>
+
+<style>
+  .blue-footer { background: var(--v-accent); color: var(--v-on-accent); padding-block: var(--space-16) var(--space-8); }
+  .blue-footer__inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-12) var(--grid-gutter); align-items: start; }
+  .blue-footer a { color: inherit; text-decoration: none; }
+  .blue-footer a:hover { color: var(--v-on-accent-soft); }
+  .blue-footer a:focus-visible { outline: var(--border-width-thick) solid currentColor; outline-offset: var(--space-1); }
+  .blue-footer__name, .blue-footer__email { font-family: var(--v-display); line-height: var(--font-leading-tight); letter-spacing: var(--font-tracking-tight); }
+  .blue-footer__name { font-size: var(--v-size-title); }
+  .blue-footer__name svg { display: block; width: calc(var(--v-size-title) * 2); height: auto; }
+  .blue-footer__email { font-size: var(--font-size-xl); overflow-wrap: anywhere; }
+  .blue-footer__nav { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); }
+  .blue-footer__nav a { display: inline-flex; align-items: center; min-height: var(--size-control); }
+  .blue-footer__copyright, .blue-footer__credit { font-size: var(--font-size-xs); }
+  .blue-footer__credit { justify-self: end; color: var(--v-on-accent-soft); }
+  .blue-footer__credit a { display: inline-flex; align-items: center; min-height: var(--size-control); }
+  .blue-footer__copyright { align-self: center; }
+
+  /* Correspondence: one large, direct invitation. */
+  [data-footer-study="brev"] .blue-footer__name { font-size: var(--font-size-sm); font-family: var(--v-text); grid-area: 1 / 1 / 2 / -1; }
+  [data-footer-study="brev"] .blue-footer__email { grid-area: 2 / 1 / 3 / -1; font-size: var(--v-size-hero-split); }
+  [data-footer-study="brev"] .blue-footer__nav { grid-area: 3 / 1 / 4 / -1; border-bottom: var(--border-width) solid var(--color-rule-subtle); padding-bottom: var(--space-8); }
+
+  /* Directory: a large signature on one side, practical links on the other. */
+  [data-footer-study="register"] .blue-footer__name { grid-area: 1 / 1 / 3 / 2; max-width: var(--v-col-label); font-style: italic; }
+  [data-footer-study="register"] .blue-footer__nav { grid-area: 1 / 2 / 3 / 3; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: var(--font-size-base); }
+  [data-footer-study="register"] .blue-footer__copyright,
+  [data-footer-study="register"] .blue-footer__credit { border-top: var(--border-width) solid var(--color-rule-subtle); padding-top: var(--space-4); width: 100%; }
+  [data-footer-study="register"] .blue-footer__credit { text-align: right; }
+  [data-footer-study="register"] .blue-footer__copyright { align-self: stretch; display: flex; align-items: center; }
+
+  /* Compact: a quiet strip with enough room for every link. */
+  [data-footer-study="kompakt"] { padding-top: var(--space-8); }
+  [data-footer-study="kompakt"] .blue-footer__inner { gap: var(--space-6) var(--grid-gutter); }
+  [data-footer-study="kompakt"] .blue-footer__name { font-size: var(--font-size-xl); grid-area: 1 / 1 / 2 / 2; }
+  [data-footer-study="kompakt"] .blue-footer__email { font-family: var(--v-text); font-size: var(--font-size-sm); grid-area: 2 / 1 / 3 / 2; letter-spacing: normal; }
+  [data-footer-study="kompakt"] .blue-footer__nav { grid-area: 1 / 2 / 3 / 3; justify-content: end; align-self: center; }
+
+  @media (max-width: 700px) {
+    .blue-footer { padding-top: var(--space-12); }
+    .blue-footer__inner { grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
+    .blue-footer[data-footer-study] :is(.blue-footer__name, .blue-footer__email, .blue-footer__nav, .blue-footer__copyright, .blue-footer__credit) { grid-area: auto; justify-self: start; text-align: left; }
+    .blue-footer[data-footer-study="brev"] .blue-footer__email { font-size: var(--font-size-display); }
+    .blue-footer__nav { width: 100%; }
+    [data-footer-study="register"] .blue-footer__name { max-width: none; }
+    [data-footer-study="register"] .blue-footer__nav { width: 100%; }
+    [data-footer-study="register"] .blue-footer__credit { border-top: 0; padding-top: 0; }
+    [data-footer-study="kompakt"] .blue-footer__nav { justify-content: start; }
+  }
+</style>

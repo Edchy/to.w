@@ -1,0 +1,30 @@
+---
+import VFrame from "../../../components/v/VFrame.astro";
+import FooterStudy from "../../../components/v/FooterStudy.astro";
+export function getStaticPaths() {
+  return ["brev", "register", "kompakt"].map((direction) => ({ params: { direction } }));
+}
+const direction = Astro.params.direction as "brev" | "register" | "kompakt";
+const studies = [
+  { slug: "brev", label: "01 — Brev" },
+  { slug: "register", label: "02 — Register" },
+  { slug: "kompakt", label: "03 — Kompakt" },
+];
+---
+<VFrame noindex title="Sidfot — designstudier">
+  <div class="footer-preview v-wrap">
+    <nav aria-label="Designstudier för sidfot">
+      {studies.map(({ slug, label }) => <a href={`/studier/sidfot/${slug}/`} aria-current={direction === slug ? "page" : undefined}>{label}</a>)}
+      <a href="/">Startsidan ↗</a>
+    </nav>
+    <p>Tre blå avslutningar. Samma länkar, olika tyngd och rytm.</p>
+  </div>
+  <FooterStudy slot="footer" direction={direction} />
+</VFrame>
+<style>
+  .footer-preview { padding-block: var(--space-8) var(--v-section); }
+  .footer-preview nav { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); font-size: var(--font-size-xs); }
+  .footer-preview a { display: inline-flex; align-items: center; min-height: var(--size-control); }
+  .footer-preview [aria-current] { color: var(--v-accent); text-decoration-thickness: var(--border-width-thick); }
+  .footer-preview p { margin-top: var(--space-8); max-width: var(--measure); }
+</style>

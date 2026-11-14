@@ -61,9 +61,16 @@
   display: block;
 }
 
-/* The one place with colour: the blue band of new pieces */
+/* New pieces sit on paper; the course invitation gets the blue band. */
 [data-v="5"] .v-new {
   padding-block: var(--space-6) var(--space-16);
+  background: var(--v-paper);
+  color: var(--v-fg);
+}
+
+[data-v="5"] .v-ct {
+  margin-top: var(--v-section);
+  padding-block: var(--space-16);
   background: var(--v-accent);
   color: var(--v-on-accent);
 }
@@ -699,9 +706,8 @@
   color: var(--v-accent);
 }
 
-/* On the blue Nyheter band, hovered links and names go a soft light blue instead of blue. */
-.v[data-base="13"] .v-new.v-new a:not(.v-btn):hover,
-.v[data-base="13"] .v-new.v-new .v-card:hover .v-card__title {
+/* Text links stay light against the blue course band. */
+.v[data-base="13"] .v-ct a:not(.v-btn):hover {
   color: var(--v-on-accent-soft);
 }
 
@@ -840,6 +846,16 @@
   font-style: normal;
   font-weight: var(--font-weight-regular);
   letter-spacing: normal;
+}
+
+.v[data-base="13"] .v-ct .v-btn {
+  background: var(--v-paper);
+  color: var(--v-accent);
+}
+
+.v[data-base="13"] .v-ct .v-btn:hover {
+  background: var(--v-on-accent);
+  color: var(--v-accent);
 }
 
 /* 13 on desktop: Tove's bird perched on the footer's top line, at the right. */
