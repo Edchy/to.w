@@ -6,13 +6,11 @@ import chain from "../../assets/img/collaboration/chronic-but-iconic-chain.jpg";
 import pendant from "../../assets/img/collaboration/chronic-but-iconic-pendant.jpg";
 
 const orderBody = [
-  "Jag vill beställa halsbandet Chronic but Iconic (850 kr + frakt).",
+  "Jag vill beställa halsbandet Chronic but Iconic (850 kr inkl. frakt).",
   "",
   "Antal: 1",
   "Namn:",
   "Leveransadress:",
-  "",
-  "Återkom gärna med totalpris inklusive frakt och information om hur jag betalar.",
 ].join("\r\n");
 const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Beställning: Chronic but Iconic")}&body=${encodeURIComponent(orderBody)}`;
 ---
@@ -29,7 +27,7 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Beställn
         <p>Det här halsbandet är skapat för att samla in pengar till Barndiabetesfonden. Berlocken i sterling silver bär orden chronic but iconic, en påminnelse om att det går att leva med en kronisk sjukdom och ändå vara stark, stolt och helt unik.</p>
         <p>Halsbandet har tagits fram i samarbete med <a href="https://www.instagram.com/dominostalvant/">Domino Stålvant</a>, och 240 kr av varje sålt halsband går direkt till Barndiabetesfonden.</p>
         <div class="campaign__purchase">
-          <p class="campaign__price">850 kr <span>+ frakt</span></p>
+          <p class="campaign__price">850 kr <span>inkl. frakt</span></p>
           <p>240 kr går till Barndiabetesfonden.</p>
           <a class="v-btn campaign__order" href={orderHref}>Beställ via e-post ↗</a>
           <p class="campaign__delivery">Leveranstiden är ca 2–3 veckor.</p>
@@ -49,7 +47,7 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Beställn
             <li>Berlockens storlek: ca 15 × 15 mm</li>
             <li>Kedja i sterling silver, 45 cm lång, ingår i priset</li>
             <li>Texten på berlocken: chronic but iconic</li>
-            <li>850 kr + frakt. Varav 240 kr går till Barndiabetesfonden.</li>
+            <li>850 kr inkl. frakt. Varav 240 kr går till Barndiabetesfonden.</li>
             <li>Leveranstiden är ca 2–3 veckor.</li>
           </ul>
         </details>
