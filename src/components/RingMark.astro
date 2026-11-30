@@ -31,6 +31,8 @@ const faces = [
 <div class="backdrop" data-backdrop data-intro={intro ? "" : undefined} aria-hidden="true"></div>
 <canvas class="ring-canvas" data-ring-canvas aria-hidden="true"></canvas>
 <p class="face t-label t-muted" data-face aria-hidden="true"></p>
+<!-- The poem inside the ring is hers: named while the ring is in the hand. -->
+<p class="credit t-label" data-credit>Karin Boye, <i>I rörelse</i></p>
 
 <section class="hero" data-hero data-sequence={sequence} data-tone={tone} data-intro={intro ? "" : undefined}>
   <h1 class="hero__word" aria-label="TO·W" data-word>
@@ -71,6 +73,7 @@ const faces = [
   const dotEl = document.querySelector<HTMLElement>("[data-dot]")!;
   const wEl = document.querySelector<HTMLElement>("[data-w]")!;
   const backdrop = document.querySelector<HTMLElement>("[data-backdrop]")!;
+  const credit = document.querySelector<HTMLElement>("[data-credit]")!;
   const intro = hero.dataset.intro !== undefined;
   // With the intro, the first part of the pinned scroll belongs to setting the ring down.
   const INTRO = 0.35;
@@ -368,6 +371,7 @@ const faces = [
 
         // The page goes dark behind the held ring, like a vitrine; the wordmark steps back.
         backdrop.style.opacity = String(l);
+        credit.style.opacity = String(gsap.utils.clamp(0, 1, (l - 0.5) * 2));
         word.style.opacity = String(1 - l);
 
         // Screen circle for hit testing (outer diameter = scale).
@@ -424,6 +428,23 @@ const faces = [
   :global(html.is-holding),
   :global(html.is-holding *) {
     cursor: grabbing !important;
+  }
+
+  /* Bottom right, opposite the face label; shown (by the script) only while the ring is in the hand. */
+  .credit {
+    position: fixed;
+    z-index: var(--z-overlay);
+    inset-block-end: var(--space-3);
+    inset-inline-end: var(--margin);
+    color: var(--mono-0);
+    /* Stays legible where the silver passes behind it. */
+    mix-blend-mode: difference;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .credit i {
+    font-style: italic;
   }
 
   /* Lab only: which wordmark face is showing. */
