@@ -32,6 +32,15 @@ const pageTitle = title ? `${title} | TO·W` : "TO·W | Silversmycken";
         if (event.key !== "g" || target.closest("input, textarea, select")) return;
         document.documentElement.toggleAttribute("data-debug-grid");
       });
+
+      // Touch devices have no hover: mark photos in the middle band of the screen so they turn to colour.
+      if (matchMedia("(hover: none)").matches) {
+        const io = new IntersectionObserver(
+          (entries) => entries.forEach((e) => e.target.toggleAttribute("data-inview", e.isIntersecting)),
+          { rootMargin: "-38% 0px -38% 0px" },
+        );
+        document.querySelectorAll(".photo").forEach((el) => io.observe(el));
+      }
     </script>
   </body>
 </html>

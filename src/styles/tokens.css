@@ -54,7 +54,7 @@
   /* Font families */
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", monospace;
-  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-hand: "Nothing You Could Do", "Bradley Hand", cursive;
 
   /* ─────────────────────────────────────────────────────────
      2. SPACING — Fibonacci × baseline
@@ -86,6 +86,9 @@
   --tracking-heading: -0.02em;
   --tracking-text: 0;
   --tracking-label: 0.08em;
+
+  /* The handwriting face has a small x-height; one √φ step up makes it sit optically with Geist. */
+  --hand-scale: 1.272;
 
   /* Fluid display sizes (viewport 375 → 1440) */
   --size-display: clamp(var(--type-5), 1.435rem + 8.09vw, var(--type-9));
@@ -123,6 +126,10 @@
   --color-focus: var(--mono-6);
   --color-selection-bg: var(--mono-6);
   --color-selection-fg: var(--mono-0);
+
+  /* Photographs: monochrome at rest, colour on hover / focus / (touch) when in view */
+  --photo-filter-rest: grayscale(1) contrast(1.08);
+  --photo-filter-active: grayscale(0) contrast(1);
 
   /* ─────────────────────────────────────────────────────────
      5. LAYOUT

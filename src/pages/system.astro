@@ -22,7 +22,9 @@ const roles = [
   { cls: "t-lead", name: "Lead", sample: "Varje ring är formad för hand i vax och gjuten i 100 % återvunnet sterlingsilver. Ytan bär spår av processen." },
   { cls: "t-body", name: "Body", sample: "En ring med karaktär. Den runda formen är täckt av handgjorda mönster som ger ringen en taktil yta och ett levande uttryck. Varje mönster är unikt, och ytan bär spår av processen — inga två exemplar är exakt lika." },
   { cls: "t-label", name: "Label", sample: "Ring · Storlek 17–21 · 950 kr" },
-  { cls: "t-h2 t-serif", name: "Serif accent", sample: "spår av processen" },
+  { cls: "t-h2", name: "Hand i rubrik", sample: 'Gjuten i silver, <span class="t-hand">för hand</span>', html: true },
+  { cls: "t-body", name: "Hand i text", sample: 'Varje mönster är unikt, och ytan bär <span class="t-hand">spår av processen</span> — inga två exemplar är exakt lika.', html: true },
+  { cls: "t-hand-block", name: "Hand, anteckning", sample: "nr 3 av 12 — storlek 18" },
 ];
 
 const scale = [-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
@@ -34,7 +36,7 @@ const durations = [89, 144, 233, 377, 610, 987, 1597];
   <main class="system container">
     <header class="system__head section">
       <p class="t-label t-muted">TO·W — designsystem v0.1</p>
-      <h1 class="t-display">Ett mått<span class="t-serif">,</span> φ</h1>
+      <h1 class="t-display">Ett mått, <span class="t-hand">φ</span></h1>
       <p class="t-lead system__intro">
         Allt härleds ur gyllene snittet. En baslinje på 8&nbsp;px, avstånd i Fibonacci-steg, typskala i √φ,
         och radavstånd som avrundas uppåt till närmaste baslinje. Tryck <kbd>g</kbd> för rutnätet.
@@ -69,13 +71,13 @@ const durations = [89, 144, 233, 377, 610, 987, 1597];
     <section class="section">
       <h2 class="t-label section__title">02 — Typografi, roller</h2>
       <ul role="list" class="roles">
-        {roles.map(({ cls, name, sample }) => (
+        {roles.map(({ cls, name, sample, html }) => (
           <li class="role">
             <div class="role__meta">
               <span class="t-label">{name}</span>
               <span class="t-label t-muted t-num" data-measure>—</span>
             </div>
-            <p class={cls} data-measured>{sample}</p>
+            {html ? <p class={cls} data-measured set:html={sample} /> : <p class={cls} data-measured>{sample}</p>}
           </li>
         ))}
       </ul>
@@ -114,12 +116,12 @@ const durations = [89, 144, 233, 377, 610, 987, 1597];
       <h2 class="t-label section__title">05 — Rutnät, 12 kolumner och snittet 61,8 / 38,2</h2>
       <div class="golden">
         <figure class="golden__major">
-          <Image src={berg} alt="Ringen berg i återvunnet silver" widths={[640, 1280]} sizes="(min-width: 768px) 62vw, 100vw" class="golden__img" />
-          <figcaption class="t-label t-muted">61,8 %</figcaption>
+          <Image src={berg} alt="Ringen berg i återvunnet silver" widths={[640, 1280]} sizes="(min-width: 768px) 62vw, 100vw" class="golden__img photo" />
+          <figcaption class="t-label t-muted">61,8 % — hovra för färg</figcaption>
         </figure>
         <div class="golden__minor">
           <figure>
-            <Image src={dagg} alt="Ringen dagg" widths={[480, 960]} sizes="(min-width: 768px) 38vw, 100vw" class="golden__img golden__img--minor" />
+            <Image src={dagg} alt="Ringen dagg" widths={[480, 960]} sizes="(min-width: 768px) 38vw, 100vw" class="golden__img golden__img--minor photo" />
             <figcaption class="t-label t-muted">38,2 %</figcaption>
           </figure>
           <div class="flow">

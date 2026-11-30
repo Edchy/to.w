@@ -1,7 +1,6 @@
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
-@import "@fontsource/instrument-serif/400.css";
-@import "@fontsource/instrument-serif/400-italic.css";
+@import "@fontsource/nothing-you-could-do/latin-400.css";
 @import "./tokens.css";
 
 /* ── Reset ───────────────────────────────────────────── */
@@ -153,9 +152,12 @@ h3 {
   text-transform: uppercase;
 }
 
-.t-serif {
-  font-family: var(--font-serif);
+/* Handwriting: the artist's hand. Scaled up inline so it keeps the parent's line-height (rhythm intact). */
+.t-hand {
+  font-family: var(--font-hand);
   font-weight: var(--weight-regular);
+  font-size: calc(1em * var(--hand-scale));
+  line-height: 0;
   letter-spacing: 0;
 }
 
@@ -165,6 +167,41 @@ h3 {
 
 .t-num {
   font-variant-numeric: tabular-nums;
+}
+
+/* A whole line in handwriting (notes, captions): one lead step, scaled, line-height snapped to baseline. */
+.t-hand-block {
+  --hand-size: calc(var(--size-lead) * var(--hand-scale));
+  font-family: var(--font-hand);
+  font-size: var(--hand-size);
+  line-height: round(up, calc(var(--hand-size) * var(--leading-text)), var(--baseline));
+}
+
+/* ── Photographs: grey at rest, colour on interaction ─ */
+
+.photo {
+  filter: var(--photo-filter-rest);
+  transition: filter var(--duration-987) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .photo-reveal:hover .photo,
+  .photo:hover {
+    filter: var(--photo-filter-active);
+    transition-duration: var(--duration-610);
+  }
+}
+
+.photo-reveal:focus-visible .photo,
+.photo-reveal:focus-within .photo {
+  filter: var(--photo-filter-active);
+}
+
+/* No hover on touch: colour arrives as the photo reaches the middle of the screen (set in Base.astro). */
+@media (hover: none) {
+  .photo[data-inview] {
+    filter: var(--photo-filter-active);
+  }
 }
 
 /* ── Layout primitives ───────────────────────────────── */
