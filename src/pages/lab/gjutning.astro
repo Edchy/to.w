@@ -1,8 +1,9 @@
 ---
 import Lab from "../../layouts/Lab.astro";
+import Exhibition from "../../components/Exhibition.astro";
 import { getLabProducts } from "../../lab/data";
 
-const products = (await getLabProducts(900)).slice(0, 4);
+const products = await getLabProducts(1400);
 ---
 
 <Lab slug="gjutning">
@@ -16,21 +17,9 @@ const products = (await getLabProducts(900)).slice(0, 4);
     </div>
   </section>
 
-  <section class="after container">
+  <section class="after">
     <h2 class="visually-hidden">Smycken</h2>
-    <ul role="list" class="grid after__grid">
-      {products.map((p) => (
-        <li class="card">
-          <a class="photo-reveal card__link" href={`/smycken/${p.slug}/`}>
-            <img class="card__img photo" src={p.src} width={p.width} height={p.height} alt="" loading="lazy" />
-            <span class="card__meta">
-              <span class="t-body">{p.title}</span>
-              <span class="t-label t-muted t-num">{p.price}</span>
-            </span>
-          </a>
-        </li>
-      ))}
-    </ul>
+    <Exhibition products={products} />
   </section>
 </Lab>
 
@@ -235,41 +224,7 @@ const products = (await getLabProducts(900)).slice(0, 4);
   }
 
   .after {
-    padding-block: var(--space-21);
-    display: grid;
-    gap: var(--space-5);
-  }
-
-  .after__grid {
-    row-gap: var(--space-5);
-  }
-
-  .card {
-    grid-column: span 6;
-  }
-
-  .card__link {
-    display: grid;
-    gap: var(--space-1);
-  }
-
-  .card__img {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1;
-    object-fit: cover;
-  }
-
-  .card__meta {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-  }
-
-  @media (min-width: 768px) {
-    .card {
-      grid-column: span 3;
-    }
+    padding-block: var(--space-8);
   }
 
   /* Without WebGL or with reduced motion: the finished state, as type. */
