@@ -28,11 +28,28 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
 
     <nav class="lab__nav" aria-label="Studier">
       <a class="t-label" href={`/lab/${prev.slug}/`} rel="prev" aria-label={`Föregående: ${prev.title}`}>←</a>
-      <p class="t-label">
+      <button class="t-label lab__current" type="button" popovertarget="lab-menu" aria-label="Välj studie">
         <span class="t-num">{num(index)} / {num(studies.length - 1)}</span>
         <span>{study.title}</span>
-      </p>
+        <span aria-hidden="true">↑</span>
+      </button>
       <a class="t-label" href={`/lab/${next.slug}/`} rel="next" aria-label={`Nästa: ${next.title}`}>→</a>
+    </nav>
+
+    <nav id="lab-menu" class="lab__menu" popover aria-label="Alla studier">
+      <ol role="list">
+        {studies.map((s, i) => (
+          <li>
+            <a class="t-label" href={`/lab/${s.slug}/`} aria-current={i === index ? "page" : undefined}>
+              <span class="t-num t-muted">{num(i)}</span>
+              <span>{s.title}</span>
+            </a>
+          </li>
+        ))}
+        <li>
+          <a class="t-label" href="/lab/"><span class="t-num t-muted">—</span><span>Översikt</span></a>
+        </li>
+      </ol>
     </nav>
 
     <script>
@@ -72,9 +89,33 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
     color: var(--color-bg);
   }
 
-  .lab__nav p {
+  .lab__current {
     display: flex;
     gap: var(--space-2);
+    padding-block: var(--space-1);
+  }
+
+  .lab__menu {
+    inset: auto 0 calc(var(--space-3) + var(--space-5)) 0;
+    margin-inline: auto;
+    width: calc(var(--space-21) + var(--space-8));
+    padding: var(--space-1) 0;
+    border: 0;
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
+
+  .lab__menu a {
+    display: grid;
+    grid-template-columns: var(--space-3) 1fr;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-2);
+  }
+
+  .lab__menu a:hover,
+  .lab__menu a:focus-visible,
+  .lab__menu [aria-current="page"] {
+    background: var(--color-fg-secondary);
   }
 
   .lab__nav a {
