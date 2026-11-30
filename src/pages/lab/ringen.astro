@@ -8,7 +8,6 @@ const step = 360 / products.length;
 
 <Lab slug="ringen">
   <section class="stage" data-stage>
-    <p class="t-label t-muted stage__count t-num"><span data-count>01</span> / {String(products.length).padStart(2, "0")}</p>
 
     <div class="scene" aria-hidden="true">
       <div class="cylinder" data-cylinder style={`--count: ${products.length}`}>
@@ -21,7 +20,6 @@ const step = 360 / products.length;
     </div>
 
     <a class="current" data-current href={`/smycken/${products[0].slug}/`}>
-      <span class="t-label t-muted" data-current-kind>{products[0].kind}</span>
       <span class="t-display" data-current-title>{products[0].title}</span>
       <span class="t-label t-num" data-current-price>{products[0].price}</span>
     </a>
@@ -31,7 +29,6 @@ const step = 360 / products.length;
       {products.map((p) => <li><a href={`/smycken/${p.slug}/`}>{p.title}, {p.price}</a></li>)}
     </ol>
 
-    <p class="t-hand-block stage__hint">en ring av ringar</p>
   </section>
 
   <script is:inline type="application/json" id="ring-data" set:html={JSON.stringify(products.map(({ slug, title, kind, price }) => ({ slug, title, kind, price })))} />
@@ -83,9 +80,7 @@ const step = 360 / products.length;
       .add(() => {
         current.href = `/smycken/${item.slug}/`;
         current.querySelector("[data-current-title]")!.textContent = item.title;
-        current.querySelector("[data-current-kind]")!.textContent = item.kind;
         current.querySelector("[data-current-price]")!.textContent = item.price;
-        document.querySelector("[data-count]")!.textContent = String(i + 1).padStart(2, "0");
       })
       .fromTo(current, { y: 12 }, { autoAlpha: 1, y: 0, duration: 0.377, ease: "expo.out" });
   };
@@ -122,19 +117,6 @@ const step = 360 / products.length;
     overflow: hidden;
     cursor: grab;
     touch-action: pan-y;
-  }
-
-  .stage__count {
-    position: absolute;
-    inset-block-start: var(--space-13);
-    inset-inline-start: var(--margin);
-  }
-
-  .stage__hint {
-    position: absolute;
-    inset-block-start: var(--space-13);
-    inset-inline-end: var(--margin);
-    transform: rotate(-4deg);
   }
 
   .scene {

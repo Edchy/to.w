@@ -9,16 +9,12 @@ const layouts = ["wide", "cross", "pair", "small"] as const;
 
 <Lab slug="utstallning">
   <main class="expo">
-    <header class="expo__head container">
-      <p class="t-label t-muted">Utställning — {products.length} smycken</p>
-      <h1 class="t-display">Samlingen</h1>
-    </header>
+    <h1 class="visually-hidden">Smycken</h1>
 
     {products.map((p, i) => {
       const layout = layouts[i % layouts.length];
       const detail = p.photos[1] ?? p.photos[0];
       const href = `/smycken/${p.slug}/`;
-      const n = String(i + 1).padStart(2, "0");
       return (
         <article class={`spread spread--${layout} container`} data-spread>
           <a class="spread__main photo-reveal" href={href} data-speed="-0.06" aria-label={`${p.title}, ${p.price}`}>
@@ -34,10 +30,8 @@ const layouts = ["wide", "cross", "pair", "small"] as const;
             </a>
           )}
           <div class="spread__text">
-            <p class="t-label t-muted t-num">{n} — {p.kind}</p>
             <h2 class="spread__name"><a href={href}>{p.title}</a></h2>
             <p class="t-label t-num">{p.price}</p>
-            {layout === "small" && p.description && <p class="t-body t-muted spread__desc">{p.description}</p>}
           </div>
         </article>
       );
@@ -78,9 +72,6 @@ const layouts = ["wide", "cross", "pair", "small"] as const;
 </script>
 
 <style>
-  .expo__head {
-    padding-block: var(--space-21) var(--space-13);
-  }
 
   .spread {
     display: grid;
@@ -135,10 +126,6 @@ const layouts = ["wide", "cross", "pair", "small"] as const;
     line-height: var(--lh-display);
     letter-spacing: var(--tracking-display);
     font-weight: var(--weight-medium);
-  }
-
-  .spread__desc {
-    max-width: var(--measure);
   }
 
   @media (min-width: 768px) {

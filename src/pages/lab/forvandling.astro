@@ -10,10 +10,7 @@ const data = products.map((p) => ({ ...p, description: details[p.slug] }));
 
 <Lab slug="forvandling">
   <main class="container shop" data-grid-view>
-    <header class="shop__head">
-      <h1 class="t-title">Smycken</h1>
-      <p class="t-label t-muted">Klicka på ett smycke</p>
-    </header>
+    <h1 class="visually-hidden">Smycken</h1>
     <ul role="list" class="grid shop__grid">
       {products.map((p) => (
         <li class="card">
@@ -33,7 +30,6 @@ const data = products.map((p) => ({ ...p, description: details[p.slug] }));
     <button class="detail__back t-label" type="button" data-close>← Alla smycken</button>
     <img class="detail__img" data-detail-img alt="" />
     <div class="detail__info flow">
-      <p class="t-label t-muted" data-detail-kind></p>
       <h2 class="t-display" data-detail-title></h2>
       <p class="t-lead t-num" data-detail-price></p>
       <p class="t-body t-muted detail__text" data-detail-text></p>
@@ -80,7 +76,6 @@ const data = products.map((p) => ({ ...p, description: details[p.slug] }));
       detailImg.src = item.src;
       detailImg.alt = `${item.title}, ${item.kind}`;
       detailTitle.textContent = item.title;
-      detail.querySelector("[data-detail-kind]")!.textContent = item.kind;
       detail.querySelector("[data-detail-price]")!.textContent = item.price;
       detail.querySelector("[data-detail-text]")!.textContent = item.description;
       thumbs.replaceChildren(
@@ -138,13 +133,6 @@ const data = products.map((p) => ({ ...p, description: details[p.slug] }));
 <style>
   .shop {
     padding-block: var(--space-13);
-  }
-
-  .shop__head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-block-end: var(--space-5);
   }
 
   .shop__grid {

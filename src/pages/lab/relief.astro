@@ -9,11 +9,7 @@ const products = await getLabProducts(1200);
   <canvas class="gl" data-gl-canvas aria-hidden="true"></canvas>
 
   <main class="container relief">
-    <header class="relief__head">
-      <p class="t-label t-muted">Yta</p>
-      <h1 class="t-display">Känn<br />på ytan</h1>
-      <p class="t-lead t-muted relief__lede">Mönstren är skurna för hand i vaxet. För markören över bilderna — ljuset visar strukturen.</p>
-    </header>
+    <h1 class="visually-hidden">Smycken</h1>
 
     <ul role="list" class="grid relief__grid">
       {products.map((p) => (
@@ -98,16 +94,6 @@ const products = await getLabProducts(1200);
   .relief {
     padding-block: var(--space-21);
     cursor: crosshair;
-  }
-
-  .relief__head {
-    display: grid;
-    gap: var(--space-3);
-    margin-block-end: var(--space-13);
-  }
-
-  .relief__lede {
-    max-width: var(--measure);
   }
 
   .relief__grid {

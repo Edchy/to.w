@@ -36,7 +36,6 @@ const facts = [
 
     <div class="product__info">
       <div class="flow product__sticky">
-        <p class="t-label t-muted">{kind}</p>
         <h1 class="t-title">{title}</h1>
         <p class="t-lead t-num">{price ? formatPrice(price) : "Pris kommer"}</p>
 
@@ -46,7 +45,7 @@ const facts = [
               <input type="hidden" name="size" value={sizes[0] ?? "one size"} />
             ) : (
               <fieldset class="sizes">
-                <legend class="t-label">Storlek</legend>
+                <legend class="visually-hidden">Storlek</legend>
                 <div class="sizes__options">
                   {sizes.map((size) => (
                     <label class="size">

@@ -13,32 +13,20 @@ const lines = ["Formad", "för hand", "i silver"];
         {[...line].map((ch) => <span class="char" data-char>{ch === " " ? " " : ch}</span>)}
       </p>
     ))}
-    <p class="t-hand-block hero__note" data-note>— Tove Wätte</p>
   </section>
 
   <section class="index container" aria-labelledby="index-title">
-    <header class="index__head">
-      <h2 class="t-label" id="index-title">Index</h2>
-      <p class="t-label t-muted t-num">{products.length} smycken</p>
-    </header>
+    <h2 class="visually-hidden" id="index-title">Smycken</h2>
     <ul role="list" class="index__list" data-list>
-      {products.map((p, i) => (
+      {products.map((p) => (
         <li>
           <a class="row" href={`/smycken/${p.slug}/`} data-row data-src={p.src}>
-            <span class="t-label t-muted t-num row__n">{String(i + 1).padStart(2, "0")}</span>
             <span class="row__title">{p.title}</span>
-            <span class="t-label t-muted row__kind">{p.kind}</span>
             <span class="t-label t-num row__price">{p.price}</span>
           </a>
         </li>
       ))}
     </ul>
-  </section>
-
-  <section class="marquee" aria-hidden="true">
-    <p class="marquee__track t-hand" data-marquee>
-      {Array.from({ length: 6 }, () => <span>spår av processen&nbsp;·&nbsp;</span>)}
-    </p>
   </section>
 
   <figure class="follower" data-follower aria-hidden="true">
@@ -47,7 +35,7 @@ const lines = ["Formad", "för hand", "i silver"];
 </Lab>
 
 <script>
-  import { gsap, ScrollTrigger, reduced } from "../../lab/motion";
+  import { gsap, reduced } from "../../lab/motion";
 
   if (!reduced) {
     // 1. Characters rise into place, one after another.
@@ -58,7 +46,6 @@ const lines = ["Formad", "för hand", "i silver"];
       stagger: 0.034,
       delay: 0.2,
     });
-    gsap.from("[data-note]", { autoAlpha: 0, clipPath: "inset(0 100% 0 0)", duration: 1.597, ease: "power2.inOut", delay: 1.2 });
 
     // 2. On scroll the lines slide apart, alternating directions.
     document.querySelectorAll<HTMLElement>("[data-line]").forEach((line, i) => {
@@ -92,17 +79,6 @@ const lines = ["Formad", "för hand", "i silver"];
     });
     document.querySelector("[data-list]")!.addEventListener("pointerleave", () => {
       gsap.to(follower, { clipPath: "inset(50% 50% 50% 50%)", duration: 0.377, ease: "power2.in" });
-    });
-
-    // 4. The handwritten line runs with the scroll, faster the faster you scroll.
-    const marquee = document.querySelector<HTMLElement>("[data-marquee]")!;
-    const loop = gsap.to(marquee, { xPercent: -50, ease: "none", duration: 24, repeat: -1 });
-    ScrollTrigger.create({
-      onUpdate: (self) => {
-        const v = self.getVelocity() / 300;
-        gsap.to(loop, { timeScale: 1 + Math.abs(v), duration: 0.233, overwrite: true });
-        gsap.to(loop, { timeScale: 1, duration: 1.597, delay: 0.233 });
-      },
     });
   }
 </script>
@@ -141,26 +117,13 @@ const lines = ["Formad", "för hand", "i silver"];
     display: inline-block;
   }
 
-  .hero__note {
-    position: absolute;
-    inset-block-end: var(--space-13);
-    inset-inline-end: var(--margin);
-  }
-
   .index {
     padding-block: var(--space-21);
   }
 
-  .index__head {
-    display: flex;
-    justify-content: space-between;
-    padding-block-end: var(--space-2);
-    border-block-end: var(--border-hairline) solid var(--color-fg);
-  }
-
   .row {
     display: grid;
-    grid-template-columns: var(--space-5) 1fr auto;
+    grid-template-columns: 1fr auto;
     align-items: baseline;
     gap: var(--gutter);
     padding-block: var(--space-2);
@@ -177,10 +140,6 @@ const lines = ["Formad", "för hand", "i silver"];
     font-weight: var(--weight-medium);
   }
 
-  .row__kind {
-    display: none;
-  }
-
   /* Hovering one row quiets the rest. */
   @media (hover: hover) {
     .index__list:has(.row:hover) .row:not(:hover) {
@@ -190,19 +149,6 @@ const lines = ["Formad", "för hand", "i silver"];
     .row:hover {
       padding-inline-start: var(--space-3);
     }
-  }
-
-  .marquee {
-    overflow: hidden;
-    padding-block: var(--space-13);
-    border-block: var(--border-hairline) solid var(--color-rule);
-  }
-
-  .marquee__track {
-    display: flex;
-    width: max-content;
-    font-size: var(--size-title);
-    line-height: var(--lh-title);
   }
 
   .follower {
@@ -225,11 +171,7 @@ const lines = ["Formad", "för hand", "i silver"];
 
   @media (min-width: 768px) {
     .row {
-      grid-template-columns: var(--space-8) 1fr var(--space-21) var(--space-13);
-    }
-
-    .row__kind {
-      display: block;
+      grid-template-columns: 1fr var(--space-13);
     }
 
     .row__price {

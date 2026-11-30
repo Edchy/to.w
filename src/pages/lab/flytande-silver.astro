@@ -9,19 +9,13 @@ const products = (await getLabProducts(900)).slice(0, 6);
   <canvas class="ring-canvas" data-ring-canvas aria-hidden="true"></canvas>
 
   <section class="hero" data-hero>
-    <p class="hero__note t-hand-block" aria-hidden="true">formad för hand</p>
-    <p class="hero__tag t-label">Silversmycken — gjutna i återvunnet silver</p>
-    <p class="hero__hint t-label t-muted" data-hint>Dra för att vrida · scrolla</p>
     <h1 class="hero__word" aria-label="TO·W">
       <span aria-hidden="true">T</span><span aria-hidden="true" class="hero__o" data-o>O</span><span aria-hidden="true">·W</span>
     </h1>
   </section>
 
   <section class="after container">
-    <div class="after__intro">
-      <p class="t-label t-muted">Nytt</p>
-      <h2 class="t-h2">Varje ring formas i vax och gjuts i silver. <span class="t-hand">Ingen är den andra lik.</span></h2>
-    </div>
+    <h2 class="visually-hidden">Smycken</h2>
     <ul role="list" class="grid after__grid">
       {products.map((p) => (
         <li class="card">
@@ -139,7 +133,6 @@ const products = (await getLabProducts(900)).slice(0, 6);
         scrub: 1,
         onUpdate: (self) => {
           state.p = self.progress;
-          gsap.set("[data-hint]", { autoAlpha: 1 - Math.min(self.progress * 6, 1) });
         },
       });
 
@@ -230,38 +223,11 @@ const products = (await getLabProducts(900)).slice(0, 6);
     color: transparent;
   }
 
-  .hero__note {
-    position: absolute;
-    inset-block-start: 22%;
-    inset-inline-end: calc(var(--margin) + var(--space-8));
-    transform: rotate(-6deg);
-  }
-
-  .hero__tag {
-    position: absolute;
-    inset-block-start: var(--space-13);
-    inset-inline-start: var(--margin);
-    max-width: var(--space-21);
-  }
-
-  .hero__hint {
-    position: absolute;
-    inset-block-start: var(--space-8);
-    inset-inline-end: var(--margin);
-  }
-
   .after {
     position: relative;
     z-index: var(--z-content);
     padding-block: var(--space-21);
     background: var(--color-bg);
-  }
-
-  .after__intro {
-    display: grid;
-    gap: var(--space-2);
-    max-width: calc(var(--measure) * var(--phi-major) * 1.6);
-    margin-block-end: var(--space-13);
   }
 
   .after__grid {

@@ -9,10 +9,7 @@ const products = await getLabProducts(1200);
   <canvas class="gl" data-gl-canvas aria-hidden="true"></canvas>
 
   <main class="container raster">
-    <header class="raster__head grid">
-      <h1 class="t-display raster__title">1 bit<br />silver</h1>
-      <p class="t-label t-muted raster__meta t-num">11 smycken<br />svart / vitt<br />8 × 8 bayer</p>
-    </header>
+    <h1 class="visually-hidden">Smycken</h1>
 
     <ul role="list" class="grid raster__grid">
       {products.map((p, i) => (
@@ -98,20 +95,6 @@ const products = await getLabProducts(1200);
     padding-block: var(--space-21);
   }
 
-  .raster__head {
-    align-items: end;
-    margin-block-end: var(--space-13);
-    row-gap: var(--space-3);
-  }
-
-  .raster__title {
-    grid-column: 1 / -1;
-  }
-
-  .raster__meta {
-    grid-column: 1 / -1;
-  }
-
   .raster__grid {
     row-gap: var(--space-3);
   }
@@ -138,14 +121,6 @@ const products = await getLabProducts(1200);
   }
 
   @media (min-width: 768px) {
-    .raster__title {
-      grid-column: 1 / span 8;
-    }
-
-    .raster__meta {
-      grid-column: 10 / -1;
-    }
-
     .cell {
       grid-column: span 3;
     }

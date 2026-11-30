@@ -35,10 +35,6 @@ const photos = products.flatMap((p) =>
     <span class="t-label t-muted t-num" data-caption-price></span>
   </p>
 
-  <div class="hud">
-    <p class="t-label t-muted t-num">{products.length} smycken · {photos.length} bilder</p>
-    <p class="t-hand-block hud__hint" data-hint>dra, kasta, scrolla</p>
-  </div>
 </Lab>
 
 <script>
@@ -47,7 +43,6 @@ const photos = products.flatMap((p) =>
   const table = document.querySelector<HTMLElement>("[data-table]")!;
   const list = document.querySelector<HTMLElement>("[data-items]")!;
   const caption = document.querySelector<HTMLElement>("[data-caption]")!;
-  const hint = document.querySelector<HTMLElement>("[data-hint]")!;
 
   document.documentElement.classList.add("is-table");
 
@@ -108,7 +103,6 @@ const photos = products.flatMap((p) =>
     view.vx = view.vy = 0;
     table.setPointerCapture(e.pointerId);
     if (!reduced) gsap.to(view, { scale: 0.94, duration: 0.377, ease: "expo.out" });
-    gsap.to(hint, { autoAlpha: 0, duration: 0.377 });
   });
 
   table.addEventListener("pointermove", (e) => {
@@ -143,8 +137,7 @@ const photos = products.flatMap((p) =>
       e.preventDefault();
       view.vx -= e.deltaX * 0.12;
       view.vy -= e.deltaY * 0.12;
-      gsap.to(hint, { autoAlpha: 0, duration: 0.377 });
-    },
+      },
     { passive: false },
   );
 
@@ -254,22 +247,6 @@ const photos = products.flatMap((p) =>
 
   .caption:global(.is-on) {
     opacity: 1;
-  }
-
-  .hud {
-    position: fixed;
-    inset-block-start: var(--space-3);
-    inset-inline-end: var(--margin);
-    z-index: var(--z-header);
-    display: grid;
-    justify-items: end;
-    gap: var(--space-1);
-    pointer-events: none;
-  }
-
-  .hud > * {
-    background: var(--color-bg);
-    padding-inline: var(--space-1);
   }
 
   @media (hover: none) {

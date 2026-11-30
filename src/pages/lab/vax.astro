@@ -9,14 +9,7 @@ const products = await getLabProducts(1200);
   <canvas class="gl" data-gl-canvas aria-hidden="true"></canvas>
 
   <main class="container wax">
-    <header class="wax__head">
-      <p class="t-label t-muted">Metod</p>
-      <h1 class="t-display">Från vax<br />till silver</h1>
-      <p class="t-lead wax__lede">
-        Varje smycke modelleras först i vax, för hand. Formen gjuts sedan i återvunnet silver — vaxet smälter bort och
-        metallen tar dess plats.
-      </p>
-    </header>
+    <h1 class="visually-hidden">Smycken</h1>
 
     <ol role="list" class="wax__list">
       {products.map((p, i) => (
@@ -24,9 +17,8 @@ const products = await getLabProducts(1200);
           <a class="photo-reveal piece__link" href={`/smycken/${p.slug}/`}>
             <img class="piece__img" data-gl src={p.src} width={p.width} height={p.height} data-w={p.width} data-h={p.height} alt="" loading="lazy" />
             <span class="piece__meta">
-              <span class="t-label t-muted t-num">{String(i + 1).padStart(2, "0")}</span>
               <span class="t-h3">{p.title}</span>
-              <span class="t-label t-muted t-num">{p.kind} · {p.price}</span>
+              <span class="t-label t-muted t-num">{p.price}</span>
             </span>
           </a>
         </li>
@@ -105,16 +97,6 @@ const products = await getLabProducts(1200);
     padding-block: var(--space-21);
   }
 
-  .wax__head {
-    display: grid;
-    gap: var(--space-3);
-    margin-block-end: var(--space-21);
-  }
-
-  .wax__lede {
-    max-width: var(--measure);
-  }
-
   .wax__list {
     display: grid;
     grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
@@ -140,7 +122,7 @@ const products = await getLabProducts(1200);
 
   .piece__meta {
     display: grid;
-    grid-template-columns: var(--space-5) 1fr auto;
+    grid-template-columns: 1fr auto;
     align-items: baseline;
     gap: var(--gutter);
   }

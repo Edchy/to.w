@@ -11,7 +11,7 @@ const data = products.map(({ slug, title, kind, price, src }) => ({ slug, title,
 
   <!-- The real content: a plain list. WebGL turns it into a room; without WebGL it stays a list. -->
   <main class="container list" data-list>
-    <h1 class="t-title">Samlingen</h1>
+    <h1 class="visually-hidden">Smycken</h1>
     <ol role="list" class="list__items">
       {products.map((p) => (
         <li>
@@ -26,13 +26,10 @@ const data = products.map(({ slug, title, kind, price, src }) => ({ slug, title,
   </main>
 
   <div class="hud" data-hud hidden>
-    <p class="t-label t-muted t-num hud__count"><span data-hud-n>01</span> / {String(products.length).padStart(2, "0")}</p>
     <a class="hud__current" data-hud-link href={`/smycken/${products[0].slug}/`}>
-      <span class="t-label t-muted" data-hud-kind>{products[0].kind}</span>
       <span class="t-title" data-hud-title>{products[0].title}</span>
-      <span class="t-label t-num" data-hud-price>{products[0].price} — visa →</span>
+      <span class="t-label t-num" data-hud-price>{products[0].price}</span>
     </a>
-    <p class="t-hand-block hud__note">gå in i rummet</p>
   </div>
 
   <div class="track" data-track hidden></div>
@@ -120,9 +117,7 @@ const data = products.map(({ slug, title, kind, price, src }) => ({ slug, title,
 
     // HUD: swap the current piece's name when the closest plane changes.
     const hudTitle = hud.querySelector("[data-hud-title]")!;
-    const hudKind = hud.querySelector("[data-hud-kind]")!;
     const hudPrice = hud.querySelector("[data-hud-price]")!;
-    const hudN = hud.querySelector("[data-hud-n]")!;
     const hudLink = hud.querySelector<HTMLAnchorElement>("[data-hud-link]")!;
     let current = 0;
     const show = (i: number) => {
@@ -132,9 +127,7 @@ const data = products.map(({ slug, title, kind, price, src }) => ({ slug, title,
         .to(hudLink, { autoAlpha: 0, y: -8, duration: 0.144, ease: "power2.in" })
         .add(() => {
           hudTitle.textContent = items[i].title;
-          hudKind.textContent = items[i].kind;
-          hudPrice.textContent = `${items[i].price} — visa →`;
-          hudN.textContent = String(i + 1).padStart(2, "0");
+          hudPrice.textContent = items[i].price;
           hudLink.href = `/smycken/${items[i].slug}/`;
         })
         .fromTo(hudLink, { y: 8 }, { autoAlpha: 1, y: 0, duration: 0.377, ease: "expo.out" });
@@ -212,12 +205,6 @@ const data = products.map(({ slug, title, kind, price, src }) => ({ slug, title,
     pointer-events: none;
   }
 
-  .hud__count {
-    position: absolute;
-    inset-block-start: var(--space-13);
-    inset-inline-start: var(--margin);
-  }
-
   .hud__current {
     position: absolute;
     inset-block-end: var(--space-13);
@@ -227,10 +214,4 @@ const data = products.map(({ slug, title, kind, price, src }) => ({ slug, title,
     pointer-events: auto;
   }
 
-  .hud__note {
-    position: absolute;
-    inset-block-start: var(--space-13);
-    inset-inline-end: var(--margin);
-    transform: rotate(-4deg);
-  }
 </style>

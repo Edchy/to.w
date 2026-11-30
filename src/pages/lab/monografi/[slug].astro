@@ -16,8 +16,8 @@ const [hero, ...rest] = p.photos;
 const macro = rest[0] ?? hero;
 const pair = rest.length >= 3 ? [rest[1], rest[2]] : [];
 const strip = rest.slice(pair.length ? 3 : 1);
-const lead = p.description.match(/[^.!?]+[.!?]/)?.[0] ?? p.description;
 const facts = [
+  ["Typ", p.kind],
   ["Material", p.material],
   ["Teknik", p.technique],
   ["Form", p.design],
@@ -38,8 +38,6 @@ const facts = [
         <p class="open__layer open__layer--light" aria-hidden="true">{p.title}</p>
       </div>
       <div class="open__panel">
-        <p class="t-label t-muted">{p.kind}</p>
-        <p class="t-lead open__lead">{lead}</p>
         <form class="buy" data-buy data-id={p.slug}>
           <SizePicker sizes={p.sizes} />
           <div class="buy__row">
@@ -57,7 +55,6 @@ const facts = [
 
     {p.description && (
       <section class="story container grid">
-        <p class="t-label t-muted story__label">Om {p.title}</p>
         <p class="t-h2 story__text" data-words>{p.description}</p>
       </section>
     )}
@@ -73,7 +70,7 @@ const facts = [
     )}
 
     <section class="ledger container grid">
-      <h2 class="t-label ledger__title">Fakta</h2>
+      <h2 class="visually-hidden">Fakta</h2>
       <dl class="ledger__list">
         {facts.map(([label, value]) => (
           <div class="ledger__row">
@@ -94,8 +91,7 @@ const facts = [
     )}
 
     <a class="next" href={`/lab/monografi/${next.slug}/`} data-next>
-      <span class="t-label t-muted">Nästa smycke</span>
-      <span class="next__name">{next.title} →</span>
+      <span class="next__name" aria-label={`Nästa: ${next.title}`}>{next.title} →</span>
       <img class="next__img" src={next.src} width={next.width} height={next.height} alt="" loading="lazy" />
     </a>
   </main>
@@ -223,10 +219,6 @@ const facts = [
     padding: var(--space-8) var(--margin) var(--space-13);
   }
 
-  .open__lead {
-    max-width: var(--measure);
-  }
-
   .buy {
     display: grid;
     gap: var(--space-3);
@@ -268,7 +260,6 @@ const facts = [
     row-gap: var(--space-3);
   }
 
-  .story__label,
   .story__text {
     grid-column: 1 / -1;
   }
@@ -303,7 +294,6 @@ const facts = [
     border-block-start: var(--border-hairline) solid var(--color-fg);
   }
 
-  .ledger__title,
   .ledger__list,
   .ledger__note {
     grid-column: 1 / -1;
@@ -433,13 +423,10 @@ const facts = [
       clip-path: inset(0 0 0 2.2ch);
     }
 
+    /* The buy block stacks directly above the name's line (the name reaches into this column). */
     .open__panel {
-      align-content: start;
-      padding-block-start: var(--space-13);
-    }
-
-    .story__label {
-      grid-column: 1 / span 2;
+      align-content: end;
+      padding-block-end: calc(var(--space-13) + round(up, var(--type-9), var(--baseline)) + var(--space-3));
     }
 
     .story__text {
@@ -453,10 +440,6 @@ const facts = [
     .pair__b {
       grid-column: 9 / -1;
       margin-block-start: var(--space-21);
-    }
-
-    .ledger__title {
-      grid-column: 1 / span 2;
     }
 
     .ledger__list {

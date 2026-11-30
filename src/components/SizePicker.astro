@@ -10,7 +10,7 @@ const numeric = sizes.filter((s) => !Number.isNaN(Number(s)));
 
 {numeric.length > 0 ? (
   <fieldset class="sizes" data-sizes>
-    <legend class="t-label">Storlek <span class="t-muted t-num" data-size-readout>— välj</span></legend>
+    <legend class="visually-hidden">Storlek</legend>
     <div class="sizes__row">
       {numeric.map((size) => (
         <label class="size" style={`--d: ${size}`}>
@@ -24,16 +24,6 @@ const numeric = sizes.filter((s) => !Number.isNaN(Number(s)));
 ) : (
   <input type="hidden" name={name} value={sizes[0] ?? "one size"} />
 )}
-
-<script>
-  document.querySelectorAll<HTMLElement>("[data-sizes]").forEach((set) => {
-    const readout = set.querySelector("[data-size-readout]")!;
-    set.addEventListener("change", (e) => {
-      const value = (e.target as HTMLInputElement).value;
-      readout.textContent = `— Ø ${value} mm`;
-    });
-  });
-</script>
 
 <style>
   .sizes {

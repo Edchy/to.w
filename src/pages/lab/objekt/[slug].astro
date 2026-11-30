@@ -25,7 +25,6 @@ const label = [
     <!-- Museum label -->
     <aside class="label">
       <h1 class="t-h2">{p.title}</h1>
-      <p class="t-body t-muted">Tove Wätte, {p.year}</p>
       <dl class="label__list">
         {label.map(([k, v]) => (
           <div>
@@ -51,7 +50,6 @@ const label = [
           ))}
         </div>
       )}
-      <p class="t-label t-muted stage__hint">Håll markören över bilden för att se ytan</p>
     </section>
 
     <!-- Purchase -->
@@ -59,14 +57,13 @@ const label = [
       <p class="t-h2 t-num">{p.price}</p>
       <SizePicker sizes={p.sizes} />
       <button class="buy__btn t-label" type="submit" data-buy-btn>Lägg i varukorgen</button>
-      <p class="t-label t-muted">Handgjord i återvunnet silver.</p>
     </form>
 
     {p.description && <p class="t-h3 obj__text">{p.description}</p>}
   </main>
 
   <section class="more" aria-labelledby="more-title">
-    <h2 class="t-label container more__title" id="more-title">Fler objekt</h2>
+    <h2 class="visually-hidden" id="more-title">Fler smycken</h2>
     <ul role="list" class="more__list">
       {others.map((o) => (
         <li>
@@ -245,10 +242,6 @@ const label = [
     border-block-start: var(--border-hairline) solid var(--color-rule);
   }
 
-  .more__title {
-    margin-block-end: var(--space-3);
-  }
-
   .more__list {
     display: flex;
     gap: var(--gutter);
@@ -271,7 +264,6 @@ const label = [
   }
 
   @media (hover: none) {
-    .stage__hint,
     .loupe {
       display: none;
     }
