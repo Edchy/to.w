@@ -9,8 +9,9 @@
  * scroll sets it down and the sequence follows.
  * Press the ring to pick it up and read the engraving inside (turn, tilt, wheel to zoom).
  */
-// tone: "silver" (polished) or "ink" (dark as the dot; it turns silver when you pick it up).
-type Props = { sequence: "push" | "gather" | "reduce"; tone?: "silver" | "ink"; intro?: boolean };
+// tone: "silver" (polished), "ink" (dark as the dot; it turns silver when you pick it up), or "settle"
+// (silver above, darkening to ink as it comes down into its place in the word).
+type Props = { sequence: "push" | "gather" | "reduce"; tone?: "silver" | "ink" | "settle"; intro?: boolean };
 const { sequence, tone = "silver", intro = false } = Astro.props;
 
 // Wordmark candidates (lab only, until one is chosen). "f" flips between them.
@@ -107,7 +108,9 @@ const faces = [
     let material: THREE.MeshPhysicalMaterial | null = null;
     // The metal's colour at rest and in the hand. Ink: the ink token, so the ring sits with the dot.
     const silver = new THREE.Color(0xffffff);
-    const rest = hero.dataset.tone === "ink" ? tokenColor("--mono-6").convertSRGBToLinear() : silver.clone();
+    const tone = hero.dataset.tone;
+    const inkColor = tokenColor("--mono-6").convertSRGBToLinear();
+    const rest = tone === "ink" ? inkColor.clone() : silver.clone();
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     loader.load("/models/band-ring-mono.glb", (gltf) => {
       const ring = gltf.scene;
@@ -227,7 +230,9 @@ const faces = [
         if (!held) return;
         held = false;
         document.documentElement.classList.remove("is-holding");
-        gsap.to(hold, { lift: 0, tilt: 0, zoom: 1, duration: 1.597, ease: "expo.inOut", overwrite: "auto" });
+        // In the intro's hand the ring stays as you left it; anywhere else it drops back.
+        const keep = intro && state.p < INTRO;
+        gsap.to(hold, { lift: 0, ...(keep ? {} : { tilt: 0, zoom: 1 }), duration: 1.597, ease: "expo.inOut", overwrite: "auto" });
       };
       addEventListener("pointerup", release);
       addEventListener("pointercancel", release);
@@ -316,10 +321,17 @@ const faces = [
 
         const u = viewHeight / innerHeight;
         const l = Math.max(hold.lift, 1 - ease(down));
+        // Set down by the scroll: whatever turn and zoom it was left with is let go (unseen by then).
+        if (intro && down >= 1 && !held) {
+          hold.tilt = 0;
+          hold.zoom = 1;
+        }
 
         // In the hand the engraving is pressed deeper and the metal is silver (an ink ring lightens).
         if (material) {
           material.normalScale.setScalar(THREE.MathUtils.lerp(1, 2.6, l));
+          // Settle: the resting colour darkens with the way down (p), so it is ink by the time it sits by the T.
+          if (tone === "settle") rest.lerpColors(silver, inkColor, p);
           material.color.lerpColors(rest, silver, l);
         }
 
@@ -335,7 +347,7 @@ const faces = [
           THREE.MathUtils.lerp(Math.PI / 2, 1.05, pose.edge) +
           pointer.y * (pose.edge ? 0.35 : 0.12) * free +
           Math.sin(time * 0.6) * 0.06 * free;
-        outer.rotation.x = THREE.MathUtils.lerp(baseX, 0.82, l) + hold.tilt;
+        outer.rotation.x = THREE.MathUtils.lerp(baseX, 0.82, l) + hold.tilt * l;
         outer.rotation.y = pointer.x * (pose.edge ? 0.45 : 0.16) * free;
         outer.rotation.z = THREE.MathUtils.lerp(-0.25 * pose.edge, 0, l);
 
