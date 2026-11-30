@@ -7,8 +7,9 @@
  *   reduce  — starts as "TO·W"; the T and W leave and "O·" grows into the hero.
  * Press the ring to pick it up and read the engraving inside (turn, tilt, wheel to zoom).
  */
-type Props = { sequence: "push" | "gather" | "reduce" };
-const { sequence } = Astro.props;
+// tone: "silver" (polished) or "ink" (dark as the dot; it turns silver when you pick it up).
+type Props = { sequence: "push" | "gather" | "reduce"; tone?: "silver" | "ink" };
+const { sequence, tone = "silver" } = Astro.props;
 
 // Wordmark candidates (lab only, until one is chosen). "f" flips between them.
 const faces = [
@@ -23,7 +24,7 @@ const faces = [
 <canvas class="ring-canvas" data-ring-canvas aria-hidden="true"></canvas>
 <p class="face t-label t-muted" data-face aria-hidden="true"></p>
 
-<section class="hero" data-hero data-sequence={sequence}>
+<section class="hero" data-hero data-sequence={sequence} data-tone={tone}>
   <h1 class="hero__word" aria-label="TO·W" data-word>
     <span aria-hidden="true" class="hero__t" data-t>T</span><span aria-hidden="true" class="hero__o" data-o>O</span><span
       aria-hidden="true"
@@ -46,7 +47,7 @@ const faces = [
   import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
   import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
   import { gsap, ScrollTrigger, pointer } from "../lab/motion";
-  import { canRun } from "../lab/gl";
+  import { canRun, tokenColor } from "../lab/gl";
 
   const canvas = document.querySelector<HTMLCanvasElement>("[data-ring-canvas]")!;
   const hero = document.querySelector<HTMLElement>("[data-hero]")!;
@@ -96,6 +97,9 @@ const faces = [
     };
 
     let material: THREE.MeshPhysicalMaterial | null = null;
+    // The metal's colour at rest and in the hand. Ink: the ink token, so the ring sits with the dot.
+    const silver = new THREE.Color(0xffffff);
+    const rest = hero.dataset.tone === "ink" ? tokenColor("--mono-6").convertSRGBToLinear() : silver.clone();
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     loader.load("/models/band-ring-mono.glb", (gltf) => {
       const ring = gltf.scene;
@@ -104,7 +108,7 @@ const faces = [
           const source = child.material as THREE.MeshStandardMaterial;
           // The model's own maps carry the hallmarks and the poem: pressed in (normals) and duller (roughness).
           child.material = material = new THREE.MeshPhysicalMaterial({
-            color: 0xffffff,
+            color: rest.clone(),
             metalness: 1,
             roughness: 0.3,
             normalMap: source.normalMap,
@@ -209,7 +213,10 @@ const faces = [
         last = { x: e.clientX, y: e.clientY };
         document.documentElement.classList.add("is-holding");
         gsap.to(hold, { lift: 1, duration: 0.987, ease: "expo.out", overwrite: "auto" });
-        if (material) gsap.to(material.normalScale, { x: 2.6, y: 2.6, duration: 0.987, ease: "expo.out" });
+        if (material) {
+          gsap.to(material.normalScale, { x: 2.6, y: 2.6, duration: 0.987, ease: "expo.out" });
+          gsap.to(material.color, { r: silver.r, g: silver.g, b: silver.b, duration: 0.987, ease: "expo.out" });
+        }
       });
 
       const release = () => {
@@ -217,7 +224,10 @@ const faces = [
         held = false;
         document.documentElement.classList.remove("is-holding");
         gsap.to(hold, { lift: 0, tilt: 0, zoom: 1, duration: 1.597, ease: "expo.inOut", overwrite: "auto" });
-        if (material) gsap.to(material.normalScale, { x: 1, y: 1, duration: 1.597, ease: "expo.inOut" });
+        if (material) {
+          gsap.to(material.normalScale, { x: 1, y: 1, duration: 1.597, ease: "expo.inOut" });
+          gsap.to(material.color, { r: rest.r, g: rest.g, b: rest.b, duration: 1.597, ease: "expo.inOut" });
+        }
       };
       addEventListener("pointerup", release);
       addEventListener("pointercancel", release);
