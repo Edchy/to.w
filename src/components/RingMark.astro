@@ -1,0 +1,430 @@
+---
+/**
+ * The wordmark hero: a real 3D silver ring that becomes the "O" of TO·W as you scroll.
+ * Three sequences:
+ *   push    — starts as "T·W"; the ring comes down and pushes the T aside to take the O's place.
+ *   gather  — starts as the logo "O·", hero-sized; it shrinks into place and the T and W slide in.
+ *   reduce  — starts as "TO·W"; the T and W leave and "O·" grows into the hero.
+ * Press the ring to pick it up and read the engraving inside (turn, tilt, wheel to zoom).
+ */
+type Props = { sequence: "push" | "gather" | "reduce" };
+const { sequence } = Astro.props;
+
+// Wordmark candidates (lab only, until one is chosen). "f" flips between them.
+const faces = [
+  { name: "Jost", family: '"Jost Variable"', weight: 400 },
+  { name: "Instrument Serif", family: '"Instrument Serif"', weight: 400 },
+  { name: "Bodoni Moda", family: '"Bodoni Moda Variable"', weight: 500 },
+  { name: "Geist", family: '"Geist Variable"', weight: 500 },
+];
+---
+
+<div class="backdrop" data-backdrop aria-hidden="true"></div>
+<canvas class="ring-canvas" data-ring-canvas aria-hidden="true"></canvas>
+<p class="face t-label t-muted" data-face aria-hidden="true"></p>
+
+<section class="hero" data-hero data-sequence={sequence}>
+  <h1 class="hero__word" aria-label="TO·W" data-word>
+    <span aria-hidden="true" class="hero__t" data-t>T</span><span aria-hidden="true" class="hero__o" data-o>O</span><span
+      aria-hidden="true"
+      class="hero__dot"
+      data-dot>·</span
+    ><span aria-hidden="true" class="hero__w" data-w>W</span>
+  </h1>
+</section>
+
+<script define:vars={{ faces }}>
+  window.__faces = faces;
+</script>
+
+<script>
+  import "@fontsource-variable/jost";
+  import "@fontsource-variable/bodoni-moda";
+  import "@fontsource/instrument-serif";
+  import * as THREE from "three";
+  import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+  import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+  import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+  import { gsap, ScrollTrigger, pointer } from "../lab/motion";
+  import { canRun } from "../lab/gl";
+
+  const canvas = document.querySelector<HTMLCanvasElement>("[data-ring-canvas]")!;
+  const hero = document.querySelector<HTMLElement>("[data-hero]")!;
+  const sequence = hero.dataset.sequence as "push" | "gather" | "reduce";
+  const word = document.querySelector<HTMLElement>("[data-word]")!;
+  const tEl = document.querySelector<HTMLElement>("[data-t]")!;
+  const oSlot = document.querySelector<HTMLElement>("[data-o]")!;
+  const dotEl = document.querySelector<HTMLElement>("[data-dot]")!;
+  const wEl = document.querySelector<HTMLElement>("[data-w]")!;
+  const backdrop = document.querySelector<HTMLElement>("[data-backdrop]")!;
+
+  // No ring (no WebGL, or reduced motion): the O is an ordinary letter and the mark stands still.
+  if (!canRun) hero.classList.add("is-static");
+
+  if (canRun) {
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
+
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+    camera.position.z = 10;
+    const viewHeight = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+
+    // outer: position, scale, tilt — spin: rotation about the ring's own axis
+    const outer = new THREE.Group();
+    const spin = new THREE.Group();
+    outer.add(spin);
+    scene.add(outer);
+
+    const resize = () => {
+      renderer.setSize(innerWidth, innerHeight, false);
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+    };
+    resize();
+    addEventListener("resize", resize);
+
+    // Screen px → world units on the z = 0 plane.
+    const toWorld = (x: number, y: number) => {
+      const u = viewHeight / innerHeight;
+      return new THREE.Vector3((x - innerWidth / 2) * u, -(y - innerHeight / 2) * u, 0);
+    };
+
+    let material: THREE.MeshPhysicalMaterial | null = null;
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    loader.load("/models/band-ring-mono.glb", (gltf) => {
+      const ring = gltf.scene;
+      ring.traverse((child) => {
+        if (child instanceof THREE.Mesh) {
+          const source = child.material as THREE.MeshStandardMaterial;
+          // The model's own maps carry the hallmarks and the poem: pressed in (normals) and duller (roughness).
+          child.material = material = new THREE.MeshPhysicalMaterial({
+            color: 0xffffff,
+            metalness: 1,
+            roughness: 0.3,
+            normalMap: source.normalMap,
+            normalScale: new THREE.Vector2(1, 1),
+            roughnessMap: source.roughnessMap,
+            aoMap: source.aoMap,
+            clearcoat: 0.4,
+            clearcoatRoughness: 0.1,
+          });
+        }
+      });
+      // Normalise to diameter 1, centred.
+      const box = new THREE.Box3().setFromObject(ring);
+      const size = box.getSize(new THREE.Vector3());
+      const centre = box.getCenter(new THREE.Vector3());
+      ring.position.sub(centre);
+      const holder = new THREE.Group();
+      holder.add(ring);
+      holder.scale.setScalar(1 / Math.max(size.x, size.z));
+      spin.add(holder);
+
+      oSlot.classList.add("is-ring");
+      start();
+    });
+
+    // Ink boxes (not line boxes) from canvas text metrics in the same font. The O: its centre as an
+    // offset from the span's top-left, and its size. The dot: where its centre sits relative to the O's
+    // centre in the finished mark, and its own centre within its span (the origin it scales around).
+    const ink = { dx: 0, dy: 0, size: 0, slot: 0, dotX: 0, dotY: 0, dotR: 0, dotDx: 0, dotDy: 0 };
+    const measure = () => {
+      oSlot.style.marginInlineEnd = "0px";
+      for (const el of [tEl, dotEl, wEl, word]) el.style.transform = el.style.translate = "";
+      ink.slot = oSlot.getBoundingClientRect().width;
+      const cs = getComputedStyle(oSlot);
+      const ctx = document.createElement("canvas").getContext("2d")!;
+      ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const m = ctx.measureText("O");
+      ink.dx = (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
+      // An inline box is the font's content area: the baseline sits fontBoundingBoxAscent below its top.
+      ink.dy = m.fontBoundingBoxAscent - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+      // A circle in the letter: as big as its narrower side (a serif "O" is taller than it is wide).
+      ink.size = Math.min(m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, m.actualBoundingBoxRight + m.actualBoundingBoxLeft);
+
+      const d = ctx.measureText("·");
+      ink.dotDx = (d.actualBoundingBoxRight - d.actualBoundingBoxLeft) / 2;
+      ink.dotDy = d.fontBoundingBoxAscent - (d.actualBoundingBoxAscent - d.actualBoundingBoxDescent) / 2;
+      ink.dotR = (d.actualBoundingBoxRight + d.actualBoundingBoxLeft) / 2;
+      const o = oSlot.getBoundingClientRect();
+      const dot = dotEl.getBoundingClientRect();
+      ink.dotX = dot.left + ink.dotDx - (o.left + ink.dx);
+      ink.dotY = dot.top + ink.dotDy - (o.top + ink.dy);
+      dotEl.style.transformOrigin = `${ink.dotDx}px ${ink.dotDy}px`;
+    };
+    document.fonts.ready.then(measure);
+    addEventListener("resize", measure);
+
+    // Wordmark candidates: "f" flips between them; the ring re-measures the new "O".
+    const faceLabel = document.querySelector<HTMLElement>("[data-face]")!;
+    const faces = (window as unknown as { __faces: { name: string; family: string; weight: number }[] }).__faces;
+    let face = 0;
+    const setFace = (i: number) => {
+      face = (i + faces.length) % faces.length;
+      word.style.fontFamily = faces[face].family;
+      word.style.fontWeight = String(faces[face].weight);
+      faceLabel.textContent = `${faces[face].name} · f`;
+      document.fonts.load(`${faces[face].weight} 100px ${faces[face].family}`).then(measure);
+    };
+    setFace(0);
+    addEventListener("keydown", (e) => {
+      if (e.key === "f" && !e.metaKey && !e.ctrlKey) setFace(face + 1);
+    });
+
+    function start() {
+      const state = { p: 0 };
+      ScrollTrigger.create({
+        trigger: hero,
+        start: "top top",
+        end: "+=120%",
+        pin: true,
+        scrub: 1,
+        onUpdate: (self) => {
+          state.p = self.progress;
+        },
+      });
+
+      // Pick the ring up: press on it and it lifts towards you, tilted so you look inside it.
+      // Drag sideways to turn it (the poem passes by), up and down to tilt it, wheel to bring it closer.
+      // Let go and it drops back where it was.
+      const hold = { lift: 0, tilt: 0, zoom: 1 };
+      let velocity = 0;
+      let held = false;
+      let last = { x: 0, y: 0 };
+
+      // Where the ring is on screen, as a circle (the hole counts: it is easier to grab).
+      const screen = { x: 0, y: 0, r: 0 };
+      const onRing = (x: number, y: number) => Math.hypot(x - screen.x, y - screen.y) < screen.r * 1.1;
+
+      addEventListener("pointerdown", (e) => {
+        if (!onRing(e.clientX, e.clientY) || (e.target as Element).closest?.("a, button")) return;
+        e.preventDefault();
+        held = true;
+        last = { x: e.clientX, y: e.clientY };
+        document.documentElement.classList.add("is-holding");
+        gsap.to(hold, { lift: 1, duration: 0.987, ease: "expo.out", overwrite: "auto" });
+        if (material) gsap.to(material.normalScale, { x: 2.6, y: 2.6, duration: 0.987, ease: "expo.out" });
+      });
+
+      const release = () => {
+        if (!held) return;
+        held = false;
+        document.documentElement.classList.remove("is-holding");
+        gsap.to(hold, { lift: 0, tilt: 0, zoom: 1, duration: 1.597, ease: "expo.inOut", overwrite: "auto" });
+        if (material) gsap.to(material.normalScale, { x: 1, y: 1, duration: 1.597, ease: "expo.inOut" });
+      };
+      addEventListener("pointerup", release);
+      addEventListener("pointercancel", release);
+
+      addEventListener("pointermove", (e) => {
+        if (held) {
+          velocity += (e.clientX - last.x) * 0.0018;
+          hold.tilt = gsap.utils.clamp(-0.9, 0.7, hold.tilt + (e.clientY - last.y) * 0.004);
+          last = { x: e.clientX, y: e.clientY };
+        } else {
+          hero.classList.toggle("is-over-ring", onRing(e.clientX, e.clientY));
+        }
+      });
+
+      addEventListener(
+        "wheel",
+        (e) => {
+          if (!held) return;
+          e.preventDefault();
+          hold.zoom = gsap.utils.clamp(0.6, 2.4, hold.zoom * Math.exp(-e.deltaY * 0.0015));
+        },
+        { passive: false },
+      );
+
+      const ease = gsap.parseEase("power3.inOut");
+      const out = gsap.parseEase("expo.out");
+      let angle = 0;
+
+      // One pose for the ring: centre (px), outer diameter (px), and how much it may tilt and wobble (0–1).
+      type Pose = { x: number; y: number; d: number; free: number; edge: number };
+
+      // push: from high and tilted, down into the O; the O's space opens on the way and shoves the T aside.
+      const push = (p: number, o: DOMRect): Pose => {
+        const open = gsap.utils.clamp(0, 1, (p - 0.45) / 0.55);
+        const gap = ink.slot * open;
+        oSlot.style.marginInlineEnd = `${gap - ink.slot}px`;
+        // Shift the word by half the closed gap, so "·W" stays put and only the T moves.
+        word.style.translate = `${(ink.slot - gap) / 2}px 0`;
+        const start = { x: innerWidth / 2, y: innerHeight * 0.4, d: Math.min(innerWidth * 0.62, innerHeight * 0.56) };
+        const end = { x: o.left + ink.dx * open, y: o.top + ink.dy, d: ink.size };
+        return {
+          x: gsap.utils.interpolate(start.x, end.x, p),
+          y: gsap.utils.interpolate(start.y, end.y, p),
+          d: gsap.utils.interpolate(start.d, end.d, p),
+          free: 1 - p,
+          edge: 1 - p,
+        };
+      };
+
+      // gather / reduce: g = 0 is the logo "O·" alone and hero-sized; g = 1 is the finished TO·W.
+      // The ring and the dot move as one piece (the dot keeps its place relative to the ring, scaled
+      // with it); the T and W come in from the sides over the last part.
+      const logo = (g: number, o: DOMRect, heroTop: number): Pose => {
+        const R = ink.size / 2;
+        // Hero size: the ring about 56% of the screen's height, kept inside 80% of its width.
+        const groupUnit = R + ink.dotX + ink.dotR; // the logo's width from the ring's left edge, at k = 1
+        const kStart = Math.min((innerHeight * 0.56) / ink.size, (innerWidth * 0.8) / groupUnit);
+        const k = gsap.utils.interpolate(kStart, 1, g);
+        const end = { x: o.left + ink.dx, y: o.top + ink.dy };
+        const start = { x: innerWidth / 2 - (groupUnit * kStart) / 2 + R * kStart, y: heroTop + innerHeight * 0.48 };
+        const x = gsap.utils.interpolate(start.x, end.x, g);
+        const y = gsap.utils.interpolate(start.y, end.y, g);
+
+        // The dot: its target centre is the ring's centre plus its offset, scaled by k.
+        const tx = x + ink.dotX * k - (end.x + ink.dotX);
+        const ty = y + ink.dotY * k - (end.y + ink.dotY);
+        dotEl.style.transform = `translate(${tx}px, ${ty}px) scale(${k})`;
+
+        // T and W slide in from beyond the edges over the last 45%.
+        const w = out(gsap.utils.clamp(0, 1, (g - 0.55) / 0.45));
+        tEl.style.transform = `translateX(${-(1 - w) * innerWidth * 0.5}px)`;
+        wEl.style.transform = `translateX(${(1 - w) * innerWidth * 0.5}px)`;
+        tEl.style.opacity = wEl.style.opacity = String(w);
+
+        return { x, y, d: ink.size * k, free: 1 - g, edge: 0 };
+      };
+
+      gsap.ticker.add((time) => {
+        const o = oSlot.getBoundingClientRect();
+        const heroTop = hero.getBoundingClientRect().top;
+        const p = ease(state.p);
+        const pose =
+          sequence === "push" ? push(p, o) : sequence === "gather" ? logo(p, o, heroTop) : logo(1 - p, o, heroTop);
+
+        const u = viewHeight / innerHeight;
+        const l = hold.lift;
+
+        // Held: centred, about one and a half screens high (the band's inside fills the view), tilted to look in.
+        const heldScale = Math.min(innerWidth, innerHeight) * 1.5 * u * hold.zoom;
+        outer.position.lerpVectors(toWorld(pose.x, pose.y), toWorld(innerWidth / 2, innerHeight * 0.78), l);
+        outer.scale.setScalar(THREE.MathUtils.lerp(pose.d * u, heldScale, l));
+
+        // Facing you it reads as an "O"; `edge` tips it back (the push sequence starts tilted), `free`
+        // lets it follow the pointer and breathe a little.
+        const free = pose.free * (1 - l);
+        const baseX =
+          THREE.MathUtils.lerp(Math.PI / 2, 1.05, pose.edge) +
+          pointer.y * (pose.edge ? 0.35 : 0.12) * free +
+          Math.sin(time * 0.6) * 0.06 * free;
+        outer.rotation.x = THREE.MathUtils.lerp(baseX, 0.82, l) + hold.tilt;
+        outer.rotation.y = pointer.x * (pose.edge ? 0.45 : 0.16) * free;
+        outer.rotation.z = THREE.MathUtils.lerp(-0.25 * pose.edge, 0, l);
+
+        velocity *= held ? 0.9 : 0.94;
+        angle += 0.004 * (1 - l * 0.7) + velocity;
+        spin.rotation.y = angle;
+
+        // The page goes dark behind the held ring, like a vitrine; the wordmark steps back.
+        backdrop.style.opacity = String(l);
+        word.style.opacity = String(1 - l);
+
+        // Screen circle for hit testing (outer diameter = scale).
+        screen.x = innerWidth / 2 + outer.position.x / u;
+        screen.y = innerHeight / 2 - outer.position.y / u;
+        screen.r = outer.scale.x / u / 2;
+
+        renderer.render(scene, camera);
+      });
+    }
+  }
+</script>
+
+<style>
+  /* Behind the ring while it is held. */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-content);
+    background: var(--mono-6);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .ring-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: var(--z-content);
+    pointer-events: none;
+  }
+
+  .hero {
+    position: relative;
+    height: 100svh;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y;
+  }
+
+  .hero:global(.is-over-ring) {
+    cursor: grab;
+  }
+
+  :global(html.is-holding),
+  :global(html.is-holding *) {
+    cursor: grabbing !important;
+  }
+
+  /* Lab only: which wordmark face is showing. */
+  .face {
+    position: fixed;
+    z-index: var(--z-overlay);
+    inset-block-start: var(--space-3);
+    inset-inline-end: var(--margin);
+  }
+
+  .hero__word {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: calc(var(--space-8) * -0.4);
+    text-align: center;
+    /* One-off: the wordmark is sized to the viewport width, not the type scale. */
+    font-size: 31vw;
+    line-height: 1;
+    letter-spacing: var(--tracking-display);
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+  }
+
+  /* The ring is the O: once it has loaded the letter itself is invisible. */
+  .hero__o.is-ring {
+    color: transparent;
+  }
+
+  /* Transforms need boxes; inline-block keeps each letter on the same baseline. */
+  .hero__t,
+  .hero__dot,
+  .hero__w {
+    display: inline-block;
+  }
+
+  /* With motion the O is the ring, so the letter itself is invisible. Push starts as "T·W": its space
+     is closed (a negative margin, roughly one O wide until the script measures it). Gather starts as
+     "O·": the T and W wait off to the sides. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero:not(:global(.is-static)) .hero__o {
+      color: transparent;
+    }
+
+    .hero[data-sequence="push"]:not(:global(.is-static)) .hero__o {
+      margin-inline-end: -0.8em;
+    }
+
+    .hero[data-sequence="gather"]:not(:global(.is-static)) :is(.hero__t, .hero__w) {
+      opacity: 0;
+    }
+  }
+</style>

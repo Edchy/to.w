@@ -13,6 +13,8 @@ export const studies = [
   { slug: "ringen", title: "Ringen", idea: "Samlingen: en ring av ringar i 3D. Scrolla eller dra för att vrida." },
   { slug: "monografi", href: "/lab/monografi/berg/", title: "Monografi", idea: "Produktsidan som ett uppslag: gyllene snittet, bildsekvens, fakta, nästa smycke." },
   { slug: "objekt", href: "/lab/objekt/berg/", title: "Objekt", idea: "Produktsidan som museiföremål: förstoringsglas, etikett, storlekar som cirklar." },
+  { slug: "o-punkt", title: "O· först", idea: "Loggan O· ensam och stor; scrolla så krymper den på plats och T och W glider in." },
+  { slug: "o-punkt-kvar", title: "O· kvar", idea: "TO·W först; scrolla så lämnar T och W och O· växer till hjälten." },
 ] as const satisfies readonly { slug: string; title: string; idea: string; href?: string }[];
 
 export type Study = (typeof studies)[number];

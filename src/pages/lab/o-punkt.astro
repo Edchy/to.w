@@ -1,0 +1,26 @@
+---
+import Lab from "../../layouts/Lab.astro";
+import RingMark from "../../components/RingMark.astro";
+import Exhibition from "../../components/Exhibition.astro";
+import { getLabProducts } from "../../lab/data";
+
+const products = await getLabProducts(1400);
+---
+
+<Lab slug="o-punkt">
+  <RingMark sequence="gather" />
+
+  <section class="after">
+    <h2 class="visually-hidden">Smycken</h2>
+    <Exhibition products={products} />
+  </section>
+</Lab>
+
+<style>
+  .after {
+    position: relative;
+    z-index: var(--z-content);
+    padding-block: var(--space-8);
+    background: var(--color-bg);
+  }
+</style>
