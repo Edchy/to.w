@@ -4,13 +4,22 @@ import Exhibition from "../../components/Exhibition.astro";
 import { getLabProducts } from "../../lab/data";
 
 const products = await getLabProducts(1400);
+// Wordmark candidates (lab only, until one is chosen). "f" flips between them.
+const faces = [
+  { name: "Jost", family: '"Jost Variable"', weight: 400 },
+  { name: "Instrument Serif", family: '"Instrument Serif"', weight: 400 },
+  { name: "Bodoni Moda", family: '"Bodoni Moda Variable"', weight: 500 },
+  { name: "Geist", family: '"Geist Variable"', weight: 500 },
+];
 ---
 
 <Lab slug="flytande-silver">
+  <div class="backdrop" data-backdrop aria-hidden="true"></div>
   <canvas class="ring-canvas" data-ring-canvas aria-hidden="true"></canvas>
+  <p class="face t-label t-muted" data-face aria-hidden="true"></p>
 
   <section class="hero" data-hero>
-    <h1 class="hero__word" aria-label="TO·W">
+    <h1 class="hero__word" aria-label="TO·W" data-word>
       <span aria-hidden="true">T</span><span aria-hidden="true" class="hero__o" data-o>O</span><span aria-hidden="true">·W</span>
     </h1>
   </section>
@@ -21,7 +30,14 @@ const products = await getLabProducts(1400);
   </section>
 </Lab>
 
+<script define:vars={{ faces }}>
+  window.__faces = faces;
+</script>
+
 <script>
+  import "@fontsource-variable/jost";
+  import "@fontsource-variable/bodoni-moda";
+  import "@fontsource/instrument-serif";
   import * as THREE from "three";
   import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
   import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
@@ -32,6 +48,7 @@ const products = await getLabProducts(1400);
   const canvas = document.querySelector<HTMLCanvasElement>("[data-ring-canvas]")!;
   const oSlot = document.querySelector<HTMLElement>("[data-o]")!;
   const hero = document.querySelector<HTMLElement>("[data-hero]")!;
+  const backdrop = document.querySelector<HTMLElement>("[data-backdrop]")!;
 
   if (canRun) {
     const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
@@ -67,17 +84,22 @@ const products = await getLabProducts(1400);
       return new THREE.Vector3((x - innerWidth / 2) * u, -(y - innerHeight / 2) * u, 0);
     };
 
+    let material: THREE.MeshPhysicalMaterial | null = null;
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     loader.load("/models/band-ring-mono.glb", (gltf) => {
       const ring = gltf.scene;
       ring.traverse((child) => {
         if (child instanceof THREE.Mesh) {
           const source = child.material as THREE.MeshStandardMaterial;
-          child.material = new THREE.MeshPhysicalMaterial({
+          // The model's own maps carry the hallmarks and the poem: pressed in (normals) and duller (roughness).
+          child.material = material = new THREE.MeshPhysicalMaterial({
             color: 0xffffff,
             metalness: 1,
-            roughness: 0.14,
+            roughness: 0.3,
             normalMap: source.normalMap,
+            normalScale: new THREE.Vector2(1, 1),
+            roughnessMap: source.roughnessMap,
+            aoMap: source.aoMap,
             clearcoat: 0.4,
             clearcoatRoughness: 0.1,
           });
@@ -107,9 +129,27 @@ const products = await getLabProducts(1400);
       ink.dx = (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
       // An inline box is the font's content area: the baseline sits fontBoundingBoxAscent below its top.
       ink.dy = m.fontBoundingBoxAscent - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
-      ink.size = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+      // A circle in the letter: as big as its narrower side (a serif "O" is taller than it is wide).
+      ink.size = Math.min(m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, m.actualBoundingBoxRight + m.actualBoundingBoxLeft);
     };
     document.fonts.ready.then(measureO);
+
+    // Wordmark candidates: "f" flips between them; the ring re-measures the new "O".
+    const word = document.querySelector<HTMLElement>("[data-word]")!;
+    const faceLabel = document.querySelector<HTMLElement>("[data-face]")!;
+    const faces = (window as unknown as { __faces: { name: string; family: string; weight: number }[] }).__faces;
+    let face = 0;
+    const setFace = (i: number) => {
+      face = (i + faces.length) % faces.length;
+      word.style.fontFamily = faces[face].family;
+      word.style.fontWeight = String(faces[face].weight);
+      faceLabel.textContent = `${faces[face].name} · f`;
+      document.fonts.load(`${faces[face].weight} 100px ${faces[face].family}`).then(measureO);
+    };
+    setFace(0);
+    addEventListener("keydown", (e) => {
+      if (e.key === "f" && !e.metaKey && !e.ctrlKey) setFace(face + 1);
+    });
     addEventListener("resize", measureO);
 
     function start() {
@@ -125,21 +165,57 @@ const products = await getLabProducts(1400);
         },
       });
 
-      // Drag to spin, with inertia.
+      // Pick the ring up: press on it and it lifts towards you, tilted so you look inside it.
+      // Drag sideways to turn it (the poem passes by), up and down to tilt it, wheel to bring it closer.
+      // Let go and it drops back where it was.
+      const hold = { lift: 0, tilt: 0, zoom: 1 };
       let velocity = 0;
-      let dragging = false;
-      let lastX = 0;
+      let held = false;
+      let last = { x: 0, y: 0 };
+
+      // Where the ring is on screen, as a circle (the hole counts: it is easier to grab).
+      const screen = { x: 0, y: 0, r: 0 };
+      const onRing = (x: number, y: number) => Math.hypot(x - screen.x, y - screen.y) < screen.r * 1.1;
+
       addEventListener("pointerdown", (e) => {
-        if ((e.target as HTMLElement).closest("a, button")) return;
-        dragging = true;
-        lastX = e.clientX;
+        if (!onRing(e.clientX, e.clientY) || (e.target as Element).closest?.("a, button")) return;
+        e.preventDefault();
+        held = true;
+        last = { x: e.clientX, y: e.clientY };
+        document.documentElement.classList.add("is-holding");
+        gsap.to(hold, { lift: 1, duration: 0.987, ease: "expo.out", overwrite: "auto" });
+        if (material) gsap.to(material.normalScale, { x: 2.6, y: 2.6, duration: 0.987, ease: "expo.out" });
       });
-      addEventListener("pointerup", () => (dragging = false));
+
+      const release = () => {
+        if (!held) return;
+        held = false;
+        document.documentElement.classList.remove("is-holding");
+        gsap.to(hold, { lift: 0, tilt: 0, zoom: 1, duration: 1.597, ease: "expo.inOut", overwrite: "auto" });
+        if (material) gsap.to(material.normalScale, { x: 1, y: 1, duration: 1.597, ease: "expo.inOut" });
+      };
+      addEventListener("pointerup", release);
+      addEventListener("pointercancel", release);
+
       addEventListener("pointermove", (e) => {
-        if (!dragging) return;
-        velocity += (e.clientX - lastX) * 0.0025;
-        lastX = e.clientX;
+        if (held) {
+          velocity += (e.clientX - last.x) * 0.0018;
+          hold.tilt = gsap.utils.clamp(-0.9, 0.7, hold.tilt + (e.clientY - last.y) * 0.004);
+          last = { x: e.clientX, y: e.clientY };
+        } else {
+          hero.classList.toggle("is-over-ring", onRing(e.clientX, e.clientY));
+        }
       });
+
+      addEventListener(
+        "wheel",
+        (e) => {
+          if (!held) return;
+          e.preventDefault();
+          hold.zoom = gsap.utils.clamp(0.6, 2.4, hold.zoom * Math.exp(-e.deltaY * 0.0015));
+        },
+        { passive: false },
+      );
 
       const ease = gsap.parseEase("power3.inOut");
       let angle = 0;
@@ -156,17 +232,33 @@ const products = await getLabProducts(1400);
         // Outer diameter = the letter's ink height.
         const endScale = ink.size * u;
 
-        outer.position.lerpVectors(startPos, endPos, p);
-        outer.scale.setScalar(THREE.MathUtils.lerp(startScale, endScale, p));
+        const basePos = new THREE.Vector3().lerpVectors(startPos, endPos, p);
+        const baseScale = THREE.MathUtils.lerp(startScale, endScale, p);
 
-        const tilt = 1 - p;
-        outer.rotation.x = THREE.MathUtils.lerp(1.05, Math.PI / 2, p) + pointer.y * 0.35 * tilt + Math.sin(time * 0.6) * 0.06 * tilt;
+        // Held: centred, about one and a half screens high (the band's inside fills the view), tilted to look in.
+        const l = hold.lift;
+        const heldScale = Math.min(innerWidth, innerHeight) * 1.5 * u * hold.zoom;
+        outer.position.lerpVectors(basePos, toWorld(innerWidth / 2, innerHeight * 0.78), l);
+        outer.scale.setScalar(THREE.MathUtils.lerp(baseScale, heldScale, l));
+
+        const tilt = (1 - p) * (1 - l);
+        const baseX = THREE.MathUtils.lerp(1.05, Math.PI / 2, p) + pointer.y * 0.35 * tilt + Math.sin(time * 0.6) * 0.06 * tilt;
+        outer.rotation.x = THREE.MathUtils.lerp(baseX, 0.82, l) + hold.tilt;
         outer.rotation.y = pointer.x * 0.45 * tilt;
-        outer.rotation.z = THREE.MathUtils.lerp(-0.25, 0, p);
+        outer.rotation.z = THREE.MathUtils.lerp(THREE.MathUtils.lerp(-0.25, 0, p), 0, l);
 
-        velocity *= 0.94;
-        angle += 0.004 + velocity;
+        velocity *= held ? 0.9 : 0.94;
+        angle += 0.004 * (1 - l * 0.7) + velocity;
         spin.rotation.y = angle;
+
+        // The page goes dark behind the held ring, like a vitrine; the wordmark steps back.
+        backdrop.style.opacity = String(l);
+        word.style.opacity = String(1 - l);
+
+        // Screen circle for hit testing (outer diameter = scale).
+        screen.x = innerWidth / 2 + outer.position.x / u;
+        screen.y = innerHeight / 2 - outer.position.y / u;
+        screen.r = outer.scale.x / u / 2;
 
         renderer.render(scene, camera);
       });
@@ -175,6 +267,16 @@ const products = await getLabProducts(1400);
 </script>
 
 <style>
+  /* Behind the ring while it is held. */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-content);
+    background: var(--mono-6);
+    opacity: 0;
+    pointer-events: none;
+  }
+
   .ring-canvas {
     position: fixed;
     inset: 0;
@@ -188,11 +290,26 @@ const products = await getLabProducts(1400);
     position: relative;
     height: 100svh;
     overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y;
+  }
+
+  .hero:global(.is-over-ring) {
     cursor: grab;
   }
 
-  .hero:active {
-    cursor: grabbing;
+  :global(html.is-holding),
+  :global(html.is-holding *) {
+    cursor: grabbing !important;
+  }
+
+  /* Lab only: which wordmark face is showing. */
+  .face {
+    position: fixed;
+    z-index: var(--z-overlay);
+    inset-block-start: var(--space-3);
+    inset-inline-end: var(--margin);
   }
 
   .hero__word {
