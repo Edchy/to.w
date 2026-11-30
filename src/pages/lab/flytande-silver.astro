@@ -50,6 +50,9 @@ const faces = [
   const hero = document.querySelector<HTMLElement>("[data-hero]")!;
   const backdrop = document.querySelector<HTMLElement>("[data-backdrop]")!;
 
+  // No ring (no WebGL): the O is an ordinary letter again.
+  if (!canRun) oSlot.classList.add("is-letter");
+
   if (canRun) {
     const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -120,8 +123,11 @@ const faces = [
     });
 
     // The "O"'s ink box (not its line box), from canvas text metrics in the same font; offsets from the span's top-left.
-    const ink = { dx: 0, dy: 0, size: 0 };
+    const ink = { dx: 0, dy: 0, size: 0, slot: 0 };
     const measureO = () => {
+      // The O's full advance (with tracking), measured open; the ticker sets the width each frame.
+      oSlot.style.marginInlineEnd = "0px";
+      ink.slot = oSlot.getBoundingClientRect().width;
       const cs = getComputedStyle(oSlot);
       const ctx = document.createElement("canvas").getContext("2d")!;
       ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
@@ -226,7 +232,13 @@ const faces = [
         // Start: large, centred high, tilted. End: exactly the size and place of the "O".
         const o = oSlot.getBoundingClientRect();
         const startPos = toWorld(innerWidth / 2, innerHeight * 0.4);
-        const endPos = toWorld(o.left + ink.dx, o.top + ink.dy);
+        // The slot opens over the second half of the descent: the ring pushes the T aside.
+        // The word is shifted by half the closed gap, so "·W" stays put and only the T moves.
+        const open = gsap.utils.clamp(0, 1, (p - 0.45) / 0.55);
+        const gap = ink.slot * open;
+        oSlot.style.marginInlineEnd = `${gap - ink.slot}px`;
+        word.style.translate = `${(ink.slot - gap) / 2}px 0`;
+        const endPos = toWorld(o.left + ink.dx * open, o.top + ink.dy);
         const u = viewHeight / innerHeight;
         const startScale = Math.min(innerWidth * 0.62, innerHeight * 0.56) * u;
         // Outer diameter = the letter's ink height.
@@ -323,6 +335,15 @@ const faces = [
     letter-spacing: var(--tracking-display);
     font-weight: var(--weight-medium);
     white-space: nowrap;
+  }
+
+  /* With motion the mark starts as "T·W": the O is invisible and its space closed (a negative margin,
+     roughly one O wide until the script measures it), and the ring opens it. Without the ring it is a letter. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__o:not(:global(.is-letter)) {
+      color: transparent;
+      margin-inline-end: -0.8em;
+    }
   }
 
   .hero__o.is-ring {
