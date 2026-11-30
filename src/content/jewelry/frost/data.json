@@ -1,0 +1,12 @@
+{
+  "title": "frost",
+  "kind": "ring",
+  "price": 950,
+  "sizes": ["16", "17", "18", "19"],
+  "description": "Denna ring är tillverkad i 100% återvunnet sterling silver (925), framtagen genom traditionell vaxmodellering. Formen skapas för hand i vax, vilket ger varje ring sina karakteristiskt mjuka, böljande linjer. Därefter smälts silvret genom gjutning och bearbetas varsamt för att bevara den organiska strukturen.",
+  "material": "Återvunnet sterling silver (925)",
+  "technique": "Vaxmodellering & silversmide",
+  "design": "",
+  "images": ["./frost-1.jpg", "./frost-2.jpg", "./frost-3.jpg", "./frost-4.jpg", "./frost-5.jpg"],
+  "date": "2026-04-21"
+}

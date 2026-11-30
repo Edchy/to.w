@@ -1,0 +1,37 @@
+---
+import "../styles/global.css";
+
+type Props = { title?: string; theme?: "light" | "dark" };
+const { title, theme = "light" } = Astro.props;
+const pageTitle = title ? `${title} | TO·W` : "TO·W | Silversmycken";
+---
+
+<!doctype html>
+<html lang="sv" data-theme={theme}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{pageTitle}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <slot />
+
+    <div class="debug-grid" aria-hidden="true">
+      <div class="debug-grid__baseline"></div>
+      <div class="debug-grid__columns container grid">
+        {Array.from({ length: 12 }, () => <span />)}
+      </div>
+    </div>
+
+    <script>
+      // "g" toggles the baseline + column overlay (dev aid; harmless in production).
+      document.addEventListener("keydown", (event) => {
+        const target = event.target as HTMLElement;
+        if (event.key !== "g" || target.closest("input, textarea, select")) return;
+        document.documentElement.toggleAttribute("data-debug-grid");
+      });
+    </script>
+  </body>
+</html>
