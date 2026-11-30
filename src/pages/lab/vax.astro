@@ -1,0 +1,167 @@
+---
+import Lab from "../../layouts/Lab.astro";
+import { getLabProducts } from "../../lab/data";
+
+const products = await getLabProducts(1200);
+---
+
+<Lab slug="vax">
+  <canvas class="gl" data-gl-canvas aria-hidden="true"></canvas>
+
+  <main class="container wax">
+    <header class="wax__head">
+      <p class="t-label t-muted">Metod</p>
+      <h1 class="t-display">Från vax<br />till silver</h1>
+      <p class="t-lead wax__lede">
+        Varje smycke modelleras först i vax, för hand. Formen gjuts sedan i återvunnet silver — vaxet smälter bort och
+        metallen tar dess plats.
+      </p>
+    </header>
+
+    <ol role="list" class="wax__list">
+      {products.map((p, i) => (
+        <li class={`piece piece--${i % 3}`}>
+          <a class="photo-reveal piece__link" href={`/smycken/${p.slug}/`}>
+            <img class="piece__img" data-gl src={p.src} width={p.width} height={p.height} data-w={p.width} data-h={p.height} alt="" loading="lazy" />
+            <span class="piece__meta">
+              <span class="t-label t-muted t-num">{String(i + 1).padStart(2, "0")}</span>
+              <span class="t-h3">{p.title}</span>
+              <span class="t-label t-muted t-num">{p.kind} · {p.price}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </main>
+</Lab>
+
+<script>
+  import { imageLayer, canRun } from "../../lab/gl";
+  import { gsap, ScrollTrigger } from "../../lab/motion";
+
+  const fragment = /* glsl */ `
+    uniform sampler2D uTex;
+    uniform vec2 uPlane, uImage;
+    uniform float uProgress, uHover, uTime;
+    varying vec2 vUv;
+
+    void main() {
+      // The melt front: sweeps down the image, frayed by noise, with a drip where it passes.
+      float n = fbm(vUv * vec2(3.0, 6.0) + vec2(0.0, uTime * 0.04));
+      float front = (1.0 - vUv.y) * 0.75 + n * 0.25;
+      float p = uProgress * 1.25 - 0.12;
+      float rim = smoothstep(0.035, 0.0, abs(front - p)) * (1.0 - step(0.999, uProgress));
+
+      vec2 uv = cover(vUv + vec2(0.0, rim * 0.015), uPlane, uImage);
+      vec4 photo = texture2D(uTex, uv);
+      float l = luma(photo.rgb);
+
+      // Wax: soft (a small blur), posterised, pale and matte.
+      float b = 0.0;
+      for (int x = -1; x <= 1; x++)
+        for (int y = -1; y <= 1; y++)
+          b += luma(texture2D(uTex, uv + vec2(float(x), float(y)) * 0.008).rgb);
+      b /= 9.0;
+      float wax = floor(smoothstep(0.15, 0.85, b) * 4.0) / 4.0;
+      vec3 waxCol = vec3(mix(0.80, 0.95, wax));
+
+      // Silver: the photo, grey and crisp; colour comes up on hover like everywhere else.
+      vec3 silver = mix(vec3(clamp(l * 1.08 - 0.04, 0.0, 1.0)), photo.rgb, uHover);
+
+      float done = 1.0 - smoothstep(p - 0.02, p, front);
+      vec3 col = mix(waxCol, silver, done) + rim * 0.5;
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `;
+
+  if (canRun) {
+    const imgs = [...document.querySelectorAll<HTMLImageElement>("[data-gl]")];
+    // Images below the fold are lazy; load them all so their textures are ready before they arrive.
+    imgs.forEach((img) => (img.loading = "eager"));
+    const { planes } = imageLayer(document.querySelector("[data-gl-canvas]")!, imgs, { fragment });
+
+    for (const plane of planes) {
+      ScrollTrigger.create({
+        trigger: plane.img,
+        start: "top 78%",
+        once: true,
+        onEnter: () => gsap.to(plane.uniforms.uProgress, { value: 1, duration: 2.584, ease: "power2.inOut" }),
+      });
+    }
+  }
+</script>
+
+<style>
+  .gl {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: var(--z-content);
+    pointer-events: none;
+  }
+
+  .wax {
+    padding-block: var(--space-21);
+  }
+
+  .wax__head {
+    display: grid;
+    gap: var(--space-3);
+    margin-block-end: var(--space-21);
+  }
+
+  .wax__lede {
+    max-width: var(--measure);
+  }
+
+  .wax__list {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: var(--space-13);
+  }
+
+  .piece {
+    grid-column: 1 / -1;
+  }
+
+  .piece__link {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .piece__img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / var(--phi);
+    object-fit: cover;
+  }
+
+  .piece__meta {
+    display: grid;
+    grid-template-columns: var(--space-5) 1fr auto;
+    align-items: baseline;
+    gap: var(--gutter);
+  }
+
+  /* An asymmetric rhythm on the golden split: 7 + 5 columns, alternating. */
+  @media (min-width: 768px) {
+    .piece--0 {
+      grid-column: 1 / span 7;
+    }
+
+    .piece--1 {
+      grid-column: 9 / -1;
+      margin-block-start: var(--space-21);
+    }
+
+    .piece--2 {
+      grid-column: 4 / span 6;
+    }
+
+    .piece--2 .piece__img {
+      aspect-ratio: var(--phi) / 1;
+    }
+  }
+</style>

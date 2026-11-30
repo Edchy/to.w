@@ -1,0 +1,236 @@
+---
+import Lab from "../../layouts/Lab.astro";
+import { getLabProducts } from "../../lab/data";
+
+const products = await getLabProducts(1200);
+const data = products.map(({ slug, title, kind, price, src }) => ({ slug, title, kind, price, src }));
+---
+
+<Lab slug="rummet">
+  <canvas class="room" data-room aria-hidden="true"></canvas>
+
+  <!-- The real content: a plain list. WebGL turns it into a room; without WebGL it stays a list. -->
+  <main class="container list" data-list>
+    <h1 class="t-title">Samlingen</h1>
+    <ol role="list" class="list__items">
+      {products.map((p) => (
+        <li>
+          <a href={`/smycken/${p.slug}/`} class="list__item">
+            <img src={p.src} alt="" width={p.width} height={p.height} loading="lazy" class="photo" />
+            <span class="t-body">{p.title}</span>
+            <span class="t-label t-muted t-num">{p.price}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </main>
+
+  <div class="hud" data-hud hidden>
+    <p class="t-label t-muted t-num hud__count"><span data-hud-n>01</span> / {String(products.length).padStart(2, "0")}</p>
+    <a class="hud__current" data-hud-link href={`/smycken/${products[0].slug}/`}>
+      <span class="t-label t-muted" data-hud-kind>{products[0].kind}</span>
+      <span class="t-title" data-hud-title>{products[0].title}</span>
+      <span class="t-label t-num" data-hud-price>{products[0].price} — visa →</span>
+    </a>
+    <p class="t-hand-block hud__note">gå in i rummet</p>
+  </div>
+
+  <div class="track" data-track hidden></div>
+
+  <script is:inline type="application/json" id="room-data" set:html={JSON.stringify(data)} />
+</Lab>
+
+<script>
+  import * as THREE from "three";
+  import { gsap, ScrollTrigger, pointer } from "../../lab/motion";
+  import { canRun, glsl, tokenColor } from "../../lab/gl";
+
+  type Item = { slug: string; title: string; kind: string; price: string; src: string };
+  const items: Item[] = JSON.parse(document.getElementById("room-data")!.textContent!);
+
+  if (canRun) {
+    document.querySelector<HTMLElement>("[data-list]")!.classList.add("visually-hidden");
+    const hud = document.querySelector<HTMLElement>("[data-hud]")!;
+    const track = document.querySelector<HTMLElement>("[data-track]")!;
+    hud.hidden = false;
+    track.hidden = false;
+    track.style.height = `${items.length * 70}vh`;
+
+    const canvas = document.querySelector<HTMLCanvasElement>("[data-room]")!;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    const paper = tokenColor("--color-bg");
+    renderer.setClearColor(paper);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 60);
+    const GAP = 3.2; // distance between pieces along the corridor
+    const START = 4;
+
+    const resize = () => {
+      renderer.setSize(innerWidth, innerHeight, false);
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+    };
+    resize();
+    addEventListener("resize", resize);
+
+    const fragment = /* glsl */ `
+      precision highp float;
+      ${glsl}
+      uniform sampler2D uTex;
+      uniform vec2 uPlane, uImage;
+      uniform float uNear, uFog;
+      uniform vec3 uPaper;
+      varying vec2 vUv;
+      void main() {
+        vec4 photo = texture2D(uTex, cover(vUv, uPlane, uImage));
+        vec3 grey = vec3(luma(photo.rgb));
+        vec3 col = mix(grey, photo.rgb, uNear);
+        gl_FragColor = vec4(mix(uPaper, col, uFog), 1.0);
+      }
+    `;
+    const vertex = "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }";
+
+    const loader = new THREE.TextureLoader();
+    const planes = items.map((item, i) => {
+      const uniforms = {
+        uTex: { value: null as THREE.Texture | null },
+        uPlane: { value: new THREE.Vector2(1, 1.3) },
+        uImage: { value: new THREE.Vector2(1, 1) },
+        uNear: { value: 0 },
+        uFog: { value: 0 },
+        uPaper: { value: paper },
+      };
+      const mesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(1, 1.3),
+        new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader: fragment, uniforms }),
+      );
+      const side = i % 2 === 0 ? -1 : 1;
+      mesh.position.set(side * 0.95, (i % 3) * 0.18 - 0.15, -i * GAP);
+      mesh.rotation.y = -side * 0.18;
+      mesh.scale.setScalar(1.45);
+      scene.add(mesh);
+      loader.load(item.src, (texture) => {
+        uniforms.uTex.value = texture;
+        uniforms.uImage.value.set(texture.image.width, texture.image.height);
+      });
+      return { mesh, uniforms };
+    });
+
+    // HUD: swap the current piece's name when the closest plane changes.
+    const hudTitle = hud.querySelector("[data-hud-title]")!;
+    const hudKind = hud.querySelector("[data-hud-kind]")!;
+    const hudPrice = hud.querySelector("[data-hud-price]")!;
+    const hudN = hud.querySelector("[data-hud-n]")!;
+    const hudLink = hud.querySelector<HTMLAnchorElement>("[data-hud-link]")!;
+    let current = 0;
+    const show = (i: number) => {
+      current = i;
+      gsap
+        .timeline()
+        .to(hudLink, { autoAlpha: 0, y: -8, duration: 0.144, ease: "power2.in" })
+        .add(() => {
+          hudTitle.textContent = items[i].title;
+          hudKind.textContent = items[i].kind;
+          hudPrice.textContent = `${items[i].price} — visa →`;
+          hudN.textContent = String(i + 1).padStart(2, "0");
+          hudLink.href = `/smycken/${items[i].slug}/`;
+        })
+        .fromTo(hudLink, { y: 8 }, { autoAlpha: 1, y: 0, duration: 0.377, ease: "expo.out" });
+    };
+
+    const state = { p: 0 };
+    ScrollTrigger.create({
+      trigger: track,
+      start: "top top",
+      end: "bottom bottom",
+      onUpdate: (self) => (state.p = self.progress),
+    });
+
+    const look = new THREE.Vector3();
+    gsap.ticker.add(() => {
+      const z = START - state.p * ((items.length - 1) * GAP + 1.5);
+      camera.position.set(pointer.x * 0.35, pointer.y * 0.2, z);
+      look.set(pointer.x * 0.6, pointer.y * 0.3, z - 6);
+      camera.lookAt(look);
+
+      let nearest = 0;
+      let best = Infinity;
+      planes.forEach(({ mesh, uniforms }, i) => {
+        const dist = z - mesh.position.z; // > 0 while the plane is ahead
+        // three's smoothstep needs min < max (unlike GLSL), so fade-outs are written as 1 − smoothstep.
+        uniforms.uFog.value = (1 - THREE.MathUtils.smoothstep(dist, 3, 16)) * THREE.MathUtils.smoothstep(dist, -0.2, 1.2);
+        uniforms.uNear.value = 1 - THREE.MathUtils.smoothstep(dist, 2.6, 5.5);
+        if (dist > 1 && dist < best) {
+          best = dist;
+          nearest = i;
+        }
+      });
+      if (nearest !== current) show(nearest);
+
+      renderer.render(scene, camera);
+    });
+  }
+</script>
+
+<style>
+  .room {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .list {
+    padding-block: var(--space-21);
+  }
+
+  .list__items {
+    display: grid;
+    gap: var(--space-2);
+    margin-block-start: var(--space-5);
+  }
+
+  .list__item {
+    display: grid;
+    grid-template-columns: var(--space-13) 1fr auto;
+    align-items: center;
+    gap: var(--gutter);
+  }
+
+  .list__item img {
+    width: var(--space-13);
+    height: var(--space-13);
+    object-fit: cover;
+  }
+
+  .hud {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-content);
+    pointer-events: none;
+  }
+
+  .hud__count {
+    position: absolute;
+    inset-block-start: var(--space-13);
+    inset-inline-start: var(--margin);
+  }
+
+  .hud__current {
+    position: absolute;
+    inset-block-end: var(--space-13);
+    inset-inline-start: var(--margin);
+    display: grid;
+    gap: var(--space-1);
+    pointer-events: auto;
+  }
+
+  .hud__note {
+    position: absolute;
+    inset-block-start: var(--space-13);
+    inset-inline-end: var(--margin);
+    transform: rotate(-4deg);
+  }
+</style>

@@ -1,0 +1,78 @@
+---
+import "../../styles/global.css";
+import { studies } from "../../lab/list";
+const num = (i: number) => String(i + 1).padStart(2, "0");
+---
+
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Lab | TO·W</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <main class="container index">
+      <header class="index__head">
+        <p class="t-label t-muted">TO·W — konceptlabb</p>
+        <h1 class="t-title">Åtta riktningar, <span class="t-hand">välj en</span></h1>
+        <p class="t-body t-muted index__lede">
+          Samma system, samma smycken. Varje studie prövar en idé om rörelse och djup. Bläddra med ← →.
+        </p>
+      </header>
+      <ol role="list" class="index__list">
+        {studies.map((s, i) => (
+          <li>
+            <a class="study" href={`/lab/${s.slug}/`}>
+              <span class="t-label t-muted t-num">{num(i)}</span>
+              <span class="t-h2">{s.title}</span>
+              <span class="t-body t-muted study__idea">{s.idea}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </main>
+  </body>
+</html>
+
+<style>
+  .index {
+    padding-block: var(--space-13);
+  }
+
+  .index__head {
+    display: grid;
+    gap: var(--space-2);
+    margin-block-end: var(--space-13);
+  }
+
+  .index__lede {
+    max-width: var(--measure);
+  }
+
+  .study {
+    display: grid;
+    gap: var(--space-1) var(--gutter);
+    padding-block: var(--space-3);
+    border-block-start: var(--border-hairline) solid var(--color-rule);
+    transition: padding-inline-start var(--duration-377) var(--ease-out);
+  }
+
+  .study:hover,
+  .study:focus-visible {
+    padding-inline-start: var(--space-3);
+  }
+
+  .study__idea {
+    max-width: var(--measure);
+  }
+
+  @media (min-width: 768px) {
+    .study {
+      grid-template-columns: var(--space-8) 1fr 1fr;
+      align-items: baseline;
+    }
+  }
+</style>

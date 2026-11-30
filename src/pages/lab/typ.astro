@@ -1,0 +1,245 @@
+---
+import Lab from "../../layouts/Lab.astro";
+import { getLabProducts } from "../../lab/data";
+
+const products = await getLabProducts(800);
+const lines = ["Formad", "för hand", "i silver"];
+---
+
+<Lab slug="typ">
+  <section class="hero" aria-label="Formad för hand i silver">
+    {lines.map((line, i) => (
+      <p class={`hero__line hero__line--${i}`} data-line aria-hidden="true">
+        {[...line].map((ch) => <span class="char" data-char>{ch === " " ? " " : ch}</span>)}
+      </p>
+    ))}
+    <p class="t-hand-block hero__note" data-note>— Tove Wätte</p>
+  </section>
+
+  <section class="index container" aria-labelledby="index-title">
+    <header class="index__head">
+      <h2 class="t-label" id="index-title">Index</h2>
+      <p class="t-label t-muted t-num">{products.length} smycken</p>
+    </header>
+    <ul role="list" class="index__list" data-list>
+      {products.map((p, i) => (
+        <li>
+          <a class="row" href={`/smycken/${p.slug}/`} data-row data-src={p.src}>
+            <span class="t-label t-muted t-num row__n">{String(i + 1).padStart(2, "0")}</span>
+            <span class="row__title">{p.title}</span>
+            <span class="t-label t-muted row__kind">{p.kind}</span>
+            <span class="t-label t-num row__price">{p.price}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="marquee" aria-hidden="true">
+    <p class="marquee__track t-hand" data-marquee>
+      {Array.from({ length: 6 }, () => <span>spår av processen&nbsp;·&nbsp;</span>)}
+    </p>
+  </section>
+
+  <figure class="follower" data-follower aria-hidden="true">
+    <img data-follower-img alt="" />
+  </figure>
+</Lab>
+
+<script>
+  import { gsap, ScrollTrigger, reduced } from "../../lab/motion";
+
+  if (!reduced) {
+    // 1. Characters rise into place, one after another.
+    gsap.from("[data-char]", {
+      yPercent: 110,
+      duration: 1.597,
+      ease: "expo.out",
+      stagger: 0.034,
+      delay: 0.2,
+    });
+    gsap.from("[data-note]", { autoAlpha: 0, clipPath: "inset(0 100% 0 0)", duration: 1.597, ease: "power2.inOut", delay: 1.2 });
+
+    // 2. On scroll the lines slide apart, alternating directions.
+    document.querySelectorAll<HTMLElement>("[data-line]").forEach((line, i) => {
+      gsap.to(line, {
+        xPercent: i % 2 === 0 ? -18 : 18,
+        ease: "none",
+        scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: 0.6 },
+      });
+    });
+
+    // 3. Index: the photo follows the cursor with lag; it leans with the cursor's speed.
+    const follower = document.querySelector<HTMLElement>("[data-follower]")!;
+    const img = document.querySelector<HTMLImageElement>("[data-follower-img]")!;
+    const xTo = gsap.quickTo(follower, "x", { duration: 0.61, ease: "expo.out" });
+    const yTo = gsap.quickTo(follower, "y", { duration: 0.61, ease: "expo.out" });
+    const rTo = gsap.quickTo(follower, "rotation", { duration: 0.987, ease: "expo.out" });
+    let lastX = 0;
+    addEventListener("pointermove", (e) => {
+      xTo(e.clientX);
+      yTo(e.clientY);
+      rTo(gsap.utils.clamp(-12, 12, (e.clientX - lastX) * 0.6));
+      lastX = e.clientX;
+    });
+
+    document.querySelectorAll<HTMLElement>("[data-row]").forEach((row) => {
+      row.addEventListener("pointerenter", () => {
+        img.src = row.dataset.src!;
+        gsap.to(follower, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.61, ease: "expo.out" });
+      });
+    });
+    document.querySelector("[data-list]")!.addEventListener("pointerleave", () => {
+      gsap.to(follower, { clipPath: "inset(50% 50% 50% 50%)", duration: 0.377, ease: "power2.in" });
+    });
+
+    // 4. The handwritten line runs with the scroll, faster the faster you scroll.
+    const marquee = document.querySelector<HTMLElement>("[data-marquee]")!;
+    const loop = gsap.to(marquee, { xPercent: -50, ease: "none", duration: 24, repeat: -1 });
+    ScrollTrigger.create({
+      onUpdate: (self) => {
+        const v = self.getVelocity() / 300;
+        gsap.to(loop, { timeScale: 1 + Math.abs(v), duration: 0.233, overwrite: true });
+        gsap.to(loop, { timeScale: 1, duration: 1.597, delay: 0.233 });
+      },
+    });
+  }
+</script>
+
+<style>
+  .hero {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-inline: var(--margin);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .hero__line {
+    /* One-off: viewport-sized display lines. */
+    font-size: 16vw;
+    line-height: 0.92;
+    letter-spacing: var(--tracking-display);
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  /* Offsets on the golden ratio: 38.2% × 0.618 and 38.2% × 0.382. */
+  .hero__line--1 {
+    padding-inline-start: calc(100% * var(--phi-minor) * var(--phi-major));
+  }
+
+  .hero__line--2 {
+    padding-inline-start: calc(100% * var(--phi-minor) * var(--phi-minor));
+  }
+
+  .char {
+    display: inline-block;
+  }
+
+  .hero__note {
+    position: absolute;
+    inset-block-end: var(--space-13);
+    inset-inline-end: var(--margin);
+  }
+
+  .index {
+    padding-block: var(--space-21);
+  }
+
+  .index__head {
+    display: flex;
+    justify-content: space-between;
+    padding-block-end: var(--space-2);
+    border-block-end: var(--border-hairline) solid var(--color-fg);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: var(--space-5) 1fr auto;
+    align-items: baseline;
+    gap: var(--gutter);
+    padding-block: var(--space-2);
+    border-block-end: var(--border-hairline) solid var(--color-rule);
+    transition:
+      opacity var(--duration-377) var(--ease-out),
+      padding var(--duration-377) var(--ease-out);
+  }
+
+  .row__title {
+    font-size: var(--size-title);
+    line-height: var(--lh-title);
+    letter-spacing: var(--tracking-display);
+    font-weight: var(--weight-medium);
+  }
+
+  .row__kind {
+    display: none;
+  }
+
+  /* Hovering one row quiets the rest. */
+  @media (hover: hover) {
+    .index__list:has(.row:hover) .row:not(:hover) {
+      opacity: 0.18;
+    }
+
+    .row:hover {
+      padding-inline-start: var(--space-3);
+    }
+  }
+
+  .marquee {
+    overflow: hidden;
+    padding-block: var(--space-13);
+    border-block: var(--border-hairline) solid var(--color-rule);
+  }
+
+  .marquee__track {
+    display: flex;
+    width: max-content;
+    font-size: var(--size-title);
+    line-height: var(--lh-title);
+  }
+
+  .follower {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: var(--z-overlay);
+    width: var(--space-34);
+    margin: 0;
+    translate: -50% -50%;
+    pointer-events: none;
+    clip-path: inset(50% 50% 50% 50%);
+  }
+
+  .follower img {
+    width: 100%;
+    aspect-ratio: 1 / var(--phi);
+    object-fit: cover;
+    filter: var(--photo-filter-rest);
+  }
+
+  @media (min-width: 768px) {
+    .row {
+      grid-template-columns: var(--space-8) 1fr var(--space-21) var(--space-13);
+    }
+
+    .row__kind {
+      display: block;
+    }
+
+    .row__price {
+      text-align: end;
+    }
+  }
+
+  @media (hover: none) {
+    .follower {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,150 @@
+---
+import Lab from "../../layouts/Lab.astro";
+import { getLabProducts } from "../../lab/data";
+
+const products = await getLabProducts(1200);
+---
+
+<Lab slug="relief" theme="dark">
+  <canvas class="gl" data-gl-canvas aria-hidden="true"></canvas>
+
+  <main class="container relief">
+    <header class="relief__head">
+      <p class="t-label t-muted">Yta</p>
+      <h1 class="t-display">Känn<br />på ytan</h1>
+      <p class="t-lead t-muted relief__lede">Mönstren är skurna för hand i vaxet. För markören över bilderna — ljuset visar strukturen.</p>
+    </header>
+
+    <ul role="list" class="grid relief__grid">
+      {products.map((p) => (
+        <li class="tile">
+          <a class="photo-reveal tile__link" href={`/smycken/${p.slug}/`}>
+            <img class="tile__img" data-gl src={p.src} width={p.width} height={p.height} data-w={p.width} data-h={p.height} alt="" loading="lazy" />
+            <span class="tile__meta">
+              <span class="t-body">{p.title}</span>
+              <span class="t-label t-muted t-num">{p.price}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </main>
+</Lab>
+
+<script>
+  import { imageLayer, canRun } from "../../lab/gl";
+
+  const fragment = /* glsl */ `
+    uniform sampler2D uTex;
+    uniform vec2 uPlane, uImage, uMouse;
+    uniform float uHover;
+    varying vec2 vUv;
+
+    float height(vec2 uv) { return luma(texture2D(uTex, uv).rgb); }
+
+    void main() {
+      vec2 uv = cover(vUv, uPlane, uImage);
+      vec4 photo = texture2D(uTex, uv);
+      float l = luma(photo.rgb);
+
+      // The photo's brightness read as a height field; its slope gives a surface normal.
+      vec2 e = vec2(1.5 / uPlane.x, 1.5 / uPlane.y);
+      float dx = height(uv + vec2(e.x, 0.0)) - height(uv - vec2(e.x, 0.0));
+      float dy = height(uv + vec2(0.0, e.y)) - height(uv - vec2(0.0, e.y));
+      vec3 n = normalize(vec3(-dx * 7.0, -dy * 7.0, 1.0));
+
+      // A torch at the cursor, a little above the surface.
+      vec2 d = (vUv - uMouse) * vec2(uPlane.x / uPlane.y, 1.0);
+      vec3 toLight = normalize(vec3(-d, 0.28));
+      float falloff = exp(-dot(d, d) * 5.0);
+      float diffuse = max(dot(n, toLight), 0.0);
+      float spec = pow(max(dot(reflect(-toLight, n), vec3(0.0, 0.0, 1.0)), 0.0), 48.0);
+
+      vec3 tint = mix(vec3(l), photo.rgb, uHover * 0.85);
+      // Without the cursor the torch wanders on its own, dimmer, so the page is never black (and works on touch).
+      float power = 0.55 + 0.45 * uHover;
+      vec3 col = tint * (0.1 + diffuse * falloff * 1.5 * power) + spec * falloff * 0.9 * power;
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `;
+
+  if (canRun) {
+    const imgs = [...document.querySelectorAll<HTMLImageElement>("[data-gl]")];
+    imgs.forEach((img) => (img.loading = "eager"));
+    imageLayer(document.querySelector("[data-gl-canvas]")!, imgs, {
+      fragment,
+      // Not hovered: move the light along a slow figure, each image out of phase.
+      update: (plane, time) => {
+        const i = imgs.indexOf(plane.img);
+        const wander = { x: 0.5 + 0.32 * Math.sin(time * 0.45 + i * 1.3), y: 0.55 + 0.25 * Math.sin(time * 0.31 + i * 2.1) };
+        const m = plane.uniforms.uMouse.value;
+        const h = plane.uniforms.uHover.value;
+        m.set(wander.x + (m.x - wander.x) * h, wander.y + (m.y - wander.y) * h);
+      },
+    });
+  }
+</script>
+
+<style>
+  .gl {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: var(--z-content);
+    pointer-events: none;
+  }
+
+  .relief {
+    padding-block: var(--space-21);
+    cursor: crosshair;
+  }
+
+  .relief__head {
+    display: grid;
+    gap: var(--space-3);
+    margin-block-end: var(--space-13);
+  }
+
+  .relief__lede {
+    max-width: var(--measure);
+  }
+
+  .relief__grid {
+    row-gap: var(--space-5);
+  }
+
+  .tile {
+    grid-column: 1 / -1;
+  }
+
+  .tile__link {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .tile__img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+
+  .tile__meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  @media (min-width: 768px) {
+    .tile {
+      grid-column: span 6;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .tile {
+      grid-column: span 4;
+    }
+  }
+</style>

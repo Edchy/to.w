@@ -1,0 +1,38 @@
+import { getImage } from "astro:assets";
+import { getProducts } from "../lib/catalog";
+import { formatPrice } from "../config/shop";
+
+export type LabProduct = {
+  slug: string;
+  title: string;
+  kind: string;
+  price: string;
+  /** Optimised image, used both as <img> fallback and as WebGL texture. */
+  src: string;
+  width: number;
+  height: number;
+  /** Every image of the piece (same size), for galleries. */
+  gallery: string[];
+};
+
+/** Products with their first photo prepared for the lab, newest first. */
+export async function getLabProducts(width = 1200): Promise<LabProduct[]> {
+  const products = await getProducts();
+  return Promise.all(
+    products
+      .filter((p) => p.images.length > 0)
+      .map(async (p) => {
+        const [first, ...rest] = await Promise.all(p.images.map((src) => getImage({ src, width, format: "webp" })));
+        return {
+          slug: p.slug,
+          title: p.title,
+          kind: p.kind ?? "",
+          price: p.price ? formatPrice(p.price) : "Pris kommer",
+          src: first.src,
+          width: Number(first.attributes.width),
+          height: Number(first.attributes.height),
+          gallery: [first.src, ...rest.map((r) => r.src)],
+        };
+      }),
+  );
+}

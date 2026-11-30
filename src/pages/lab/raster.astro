@@ -1,0 +1,168 @@
+---
+import Lab from "../../layouts/Lab.astro";
+import { getLabProducts } from "../../lab/data";
+
+const products = await getLabProducts(1200);
+---
+
+<Lab slug="raster">
+  <canvas class="gl" data-gl-canvas aria-hidden="true"></canvas>
+
+  <main class="container raster">
+    <header class="raster__head grid">
+      <h1 class="t-display raster__title">1 bit<br />silver</h1>
+      <p class="t-label t-muted raster__meta t-num">11 smycken<br />svart / vitt<br />8 × 8 bayer</p>
+    </header>
+
+    <ul role="list" class="grid raster__grid">
+      {products.map((p, i) => (
+        <li class={`cell ${i % 5 === 0 ? "cell--wide" : ""}`}>
+          <a class="photo-reveal cell__link" href={`/smycken/${p.slug}/`}>
+            <img class="cell__img" data-gl src={p.src} width={p.width} height={p.height} data-w={p.width} data-h={p.height} alt="" loading="lazy" />
+            <span class="cell__meta t-label">
+              <span>{p.title}</span>
+              <span class="t-num">{p.price}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </main>
+</Lab>
+
+<script>
+  import { imageLayer, canRun, tokenColor } from "../../lab/gl";
+  import { ScrollTrigger } from "../../lab/motion";
+
+  const fragment = /* glsl */ `
+    uniform sampler2D uTex;
+    uniform vec2 uPlane, uImage, uMouse;
+    uniform float uProgress, uHover, uDpr;
+    uniform vec3 uInk, uPaper;
+    varying vec2 vUv;
+
+    void main() {
+      // Dot size shrinks as the image travels into view: coarse → fine.
+      float px = floor(mix(16.0, 3.0, uProgress)) * uDpr;
+      vec2 inCell = mod(gl_FragCoord.xy, px);
+      vec2 cell = floor(gl_FragCoord.xy / px);
+      // UV at the centre of this dot, so every pixel in it agrees.
+      vec2 cellUv = vUv - (inCell - px * 0.5) / (uPlane * uDpr);
+
+      vec4 photo = texture2D(uTex, cover(vUv, uPlane, uImage));
+      float l = smoothstep(0.06, 0.72, luma(texture2D(uTex, cover(cellUv, uPlane, uImage)).rgb));
+      float bit = step(bayer8(cell), l);
+      vec3 dithered = mix(uInk, uPaper, bit);
+
+      // Around the cursor the dots resolve into the photograph (in colour).
+      vec2 d = (vUv - uMouse) * vec2(uPlane.x / uPlane.y, 1.0);
+      float r = 0.32 * uHover;
+      float lens = smoothstep(r, r - 0.12, length(d));
+      gl_FragColor = vec4(mix(dithered, photo.rgb, lens), 1.0);
+    }
+  `;
+
+  if (canRun) {
+    const imgs = [...document.querySelectorAll<HTMLImageElement>("[data-gl]")];
+    imgs.forEach((img) => (img.loading = "eager"));
+    const ink = tokenColor("--mono-6");
+    const paper = tokenColor("--mono-0");
+    const { planes } = imageLayer(document.querySelector("[data-gl-canvas]")!, imgs, {
+      fragment,
+      uniforms: () => ({ uInk: { value: ink }, uPaper: { value: paper } }),
+    });
+
+    for (const plane of planes) {
+      ScrollTrigger.create({
+        trigger: plane.img,
+        start: "top bottom",
+        end: "center 55%",
+        scrub: true,
+        onUpdate: (self) => (plane.uniforms.uProgress.value = self.progress),
+      });
+    }
+  }
+</script>
+
+<style>
+  .gl {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: var(--z-content);
+    pointer-events: none;
+  }
+
+  .raster {
+    padding-block: var(--space-21);
+  }
+
+  .raster__head {
+    align-items: end;
+    margin-block-end: var(--space-13);
+    row-gap: var(--space-3);
+  }
+
+  .raster__title {
+    grid-column: 1 / -1;
+  }
+
+  .raster__meta {
+    grid-column: 1 / -1;
+  }
+
+  .raster__grid {
+    row-gap: var(--space-3);
+  }
+
+  .cell {
+    grid-column: span 6;
+  }
+
+  .cell__link {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .cell__img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+
+  .cell__meta {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  @media (min-width: 768px) {
+    .raster__title {
+      grid-column: 1 / span 8;
+    }
+
+    .raster__meta {
+      grid-column: 10 / -1;
+    }
+
+    .cell {
+      grid-column: span 3;
+    }
+
+    .cell--wide {
+      grid-column: span 6;
+      grid-row: span 2;
+    }
+
+    .cell--wide .cell__img {
+      aspect-ratio: auto;
+      height: 100%;
+    }
+
+    .cell--wide .cell__link {
+      height: 100%;
+      grid-template-rows: 1fr auto;
+    }
+  }
+</style>

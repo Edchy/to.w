@@ -1,0 +1,83 @@
+---
+import "../styles/global.css";
+import "lenis/dist/lenis.css";
+import { studies } from "../lab/list";
+
+type Props = { slug: string; theme?: "light" | "dark" };
+const { slug, theme = "light" } = Astro.props;
+const index = studies.findIndex((s) => s.slug === slug);
+const study = studies[index];
+const prev = studies[(index - 1 + studies.length) % studies.length];
+const next = studies[(index + 1) % studies.length];
+const num = (i: number) => String(i + 1).padStart(2, "0");
+---
+
+<!doctype html>
+<html lang="sv" data-theme={theme}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{num(index)} {study.title} | TO·W lab</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="lab">
+    <a class="lab__mark t-label" href="/lab/">TO·W <span class="t-muted">lab</span></a>
+
+    <slot />
+
+    <nav class="lab__nav" aria-label="Studier">
+      <a class="t-label" href={`/lab/${prev.slug}/`} rel="prev" aria-label={`Föregående: ${prev.title}`}>←</a>
+      <p class="t-label">
+        <span class="t-num">{num(index)} / {num(studies.length - 1)}</span>
+        <span>{study.title}</span>
+      </p>
+      <a class="t-label" href={`/lab/${next.slug}/`} rel="next" aria-label={`Nästa: ${next.title}`}>→</a>
+    </nav>
+
+    <script>
+      // Arrow keys flip between studies.
+      addEventListener("keydown", (event) => {
+        if (event.target instanceof HTMLInputElement) return;
+        const rel = event.key === "ArrowLeft" ? "prev" : event.key === "ArrowRight" ? "next" : null;
+        const link = rel && document.querySelector<HTMLAnchorElement>(`.lab__nav [rel="${rel}"]`);
+        if (link) location.href = link.href;
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+  .lab__mark {
+    position: fixed;
+    inset-block-start: var(--space-3);
+    inset-inline-start: var(--margin);
+    z-index: var(--z-header);
+    mix-blend-mode: difference;
+    color: var(--mono-0);
+  }
+
+  .lab__nav {
+    position: fixed;
+    inset-block-end: var(--space-3);
+    inset-inline: 0;
+    margin-inline: auto;
+    width: max-content;
+    z-index: var(--z-header);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-2);
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
+
+  .lab__nav p {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  .lab__nav a {
+    padding-inline: var(--space-1);
+  }
+</style>

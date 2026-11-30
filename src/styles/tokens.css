@@ -25,6 +25,7 @@
   --phi: 1.618;
   --phi-minor: 0.382;      /* 1 − 1/φ */
   --phi-major: 0.618;      /* 1/φ */
+  --phi-sqrt: 1.272;       /* √φ — the half step */
 
   /* Baseline */
   --baseline: 0.5rem;      /* 8px */

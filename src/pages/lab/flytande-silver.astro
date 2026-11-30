@@ -1,0 +1,298 @@
+---
+import Lab from "../../layouts/Lab.astro";
+import { getLabProducts } from "../../lab/data";
+
+const products = (await getLabProducts(900)).slice(0, 6);
+---
+
+<Lab slug="flytande-silver">
+  <canvas class="ring-canvas" data-ring-canvas aria-hidden="true"></canvas>
+
+  <section class="hero" data-hero>
+    <p class="hero__note t-hand-block" aria-hidden="true">formad för hand</p>
+    <p class="hero__tag t-label">Silversmycken — gjutna i återvunnet silver</p>
+    <p class="hero__hint t-label t-muted" data-hint>Dra för att vrida · scrolla</p>
+    <h1 class="hero__word" aria-label="TO·W">
+      <span aria-hidden="true">T</span><span aria-hidden="true" class="hero__o" data-o>O</span><span aria-hidden="true">·W</span>
+    </h1>
+  </section>
+
+  <section class="after container">
+    <div class="after__intro">
+      <p class="t-label t-muted">Nytt</p>
+      <h2 class="t-h2">Varje ring formas i vax och gjuts i silver. <span class="t-hand">Ingen är den andra lik.</span></h2>
+    </div>
+    <ul role="list" class="grid after__grid">
+      {products.map((p) => (
+        <li class="card">
+          <a class="photo-reveal card__link" href={`/smycken/${p.slug}/`}>
+            <img class="card__img photo" src={p.src} width={p.width} height={p.height} alt="" loading="lazy" />
+            <span class="card__meta">
+              <span class="t-body">{p.title}</span>
+              <span class="t-label t-muted t-num">{p.price}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Lab>
+
+<script>
+  import * as THREE from "three";
+  import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+  import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+  import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+  import { gsap, ScrollTrigger, pointer } from "../../lab/motion";
+  import { canRun } from "../../lab/gl";
+
+  const canvas = document.querySelector<HTMLCanvasElement>("[data-ring-canvas]")!;
+  const oSlot = document.querySelector<HTMLElement>("[data-o]")!;
+  const hero = document.querySelector<HTMLElement>("[data-hero]")!;
+
+  if (canRun) {
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
+
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+    camera.position.z = 10;
+    const viewHeight = 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+
+    // outer: position, scale, tilt — spin: rotation about the ring's own axis
+    const outer = new THREE.Group();
+    const spin = new THREE.Group();
+    outer.add(spin);
+    scene.add(outer);
+
+    const resize = () => {
+      renderer.setSize(innerWidth, innerHeight, false);
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+    };
+    resize();
+    addEventListener("resize", resize);
+
+    // Screen px → world units on the z = 0 plane.
+    const toWorld = (x: number, y: number) => {
+      const u = viewHeight / innerHeight;
+      return new THREE.Vector3((x - innerWidth / 2) * u, -(y - innerHeight / 2) * u, 0);
+    };
+
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    loader.load("/models/band-ring-mono.glb", (gltf) => {
+      const ring = gltf.scene;
+      ring.traverse((child) => {
+        if (child instanceof THREE.Mesh) {
+          const source = child.material as THREE.MeshStandardMaterial;
+          child.material = new THREE.MeshPhysicalMaterial({
+            color: 0xffffff,
+            metalness: 1,
+            roughness: 0.14,
+            normalMap: source.normalMap,
+            clearcoat: 0.4,
+            clearcoatRoughness: 0.1,
+          });
+        }
+      });
+      // Normalise to diameter 1, centred.
+      const box = new THREE.Box3().setFromObject(ring);
+      const size = box.getSize(new THREE.Vector3());
+      const centre = box.getCenter(new THREE.Vector3());
+      ring.position.sub(centre);
+      const holder = new THREE.Group();
+      holder.add(ring);
+      holder.scale.setScalar(1 / Math.max(size.x, size.z));
+      spin.add(holder);
+
+      oSlot.classList.add("is-ring");
+      start();
+    });
+
+    // The "O"'s ink box (not its line box), from canvas text metrics in the same font; offsets from the span's top-left.
+    const ink = { dx: 0, dy: 0, size: 0 };
+    const measureO = () => {
+      const cs = getComputedStyle(oSlot);
+      const ctx = document.createElement("canvas").getContext("2d")!;
+      ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const m = ctx.measureText("O");
+      ink.dx = (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
+      // An inline box is the font's content area: the baseline sits fontBoundingBoxAscent below its top.
+      ink.dy = m.fontBoundingBoxAscent - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+      ink.size = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+    };
+    document.fonts.ready.then(measureO);
+    addEventListener("resize", measureO);
+
+    function start() {
+      const state = { p: 0 };
+      ScrollTrigger.create({
+        trigger: hero,
+        start: "top top",
+        end: "+=120%",
+        pin: true,
+        scrub: 1,
+        onUpdate: (self) => {
+          state.p = self.progress;
+          gsap.set("[data-hint]", { autoAlpha: 1 - Math.min(self.progress * 6, 1) });
+        },
+      });
+
+      // Drag to spin, with inertia.
+      let velocity = 0;
+      let dragging = false;
+      let lastX = 0;
+      addEventListener("pointerdown", (e) => {
+        if ((e.target as HTMLElement).closest("a, button")) return;
+        dragging = true;
+        lastX = e.clientX;
+      });
+      addEventListener("pointerup", () => (dragging = false));
+      addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        velocity += (e.clientX - lastX) * 0.0025;
+        lastX = e.clientX;
+      });
+
+      const ease = gsap.parseEase("power3.inOut");
+      let angle = 0;
+
+      gsap.ticker.add((time) => {
+        const p = ease(state.p);
+
+        // Start: large, centred high, tilted. End: exactly the size and place of the "O".
+        const o = oSlot.getBoundingClientRect();
+        const startPos = toWorld(innerWidth / 2, innerHeight * 0.4);
+        const endPos = toWorld(o.left + ink.dx, o.top + ink.dy);
+        const u = viewHeight / innerHeight;
+        const startScale = Math.min(innerWidth * 0.62, innerHeight * 0.56) * u;
+        // Outer diameter = the letter's ink height.
+        const endScale = ink.size * u;
+
+        outer.position.lerpVectors(startPos, endPos, p);
+        outer.scale.setScalar(THREE.MathUtils.lerp(startScale, endScale, p));
+
+        const tilt = 1 - p;
+        outer.rotation.x = THREE.MathUtils.lerp(1.05, Math.PI / 2, p) + pointer.y * 0.35 * tilt + Math.sin(time * 0.6) * 0.06 * tilt;
+        outer.rotation.y = pointer.x * 0.45 * tilt;
+        outer.rotation.z = THREE.MathUtils.lerp(-0.25, 0, p);
+
+        velocity *= 0.94;
+        angle += 0.004 + velocity;
+        spin.rotation.y = angle;
+
+        renderer.render(scene, camera);
+      });
+    }
+  }
+</script>
+
+<style>
+  .ring-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: var(--z-content);
+    pointer-events: none;
+  }
+
+  .hero {
+    position: relative;
+    height: 100svh;
+    overflow: hidden;
+    cursor: grab;
+  }
+
+  .hero:active {
+    cursor: grabbing;
+  }
+
+  .hero__word {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: calc(var(--space-8) * -0.4);
+    text-align: center;
+    /* One-off: the wordmark is sized to the viewport width, not the type scale. */
+    font-size: 31vw;
+    line-height: 1;
+    letter-spacing: var(--tracking-display);
+    font-weight: var(--weight-medium);
+    white-space: nowrap;
+  }
+
+  .hero__o.is-ring {
+    color: transparent;
+  }
+
+  .hero__note {
+    position: absolute;
+    inset-block-start: 22%;
+    inset-inline-end: calc(var(--margin) + var(--space-8));
+    transform: rotate(-6deg);
+  }
+
+  .hero__tag {
+    position: absolute;
+    inset-block-start: var(--space-13);
+    inset-inline-start: var(--margin);
+    max-width: var(--space-21);
+  }
+
+  .hero__hint {
+    position: absolute;
+    inset-block-start: var(--space-8);
+    inset-inline-end: var(--margin);
+  }
+
+  .after {
+    position: relative;
+    z-index: var(--z-content);
+    padding-block: var(--space-21);
+    background: var(--color-bg);
+  }
+
+  .after__intro {
+    display: grid;
+    gap: var(--space-2);
+    max-width: calc(var(--measure) * var(--phi-major) * 1.6);
+    margin-block-end: var(--space-13);
+  }
+
+  .after__grid {
+    row-gap: var(--space-5);
+  }
+
+  .card {
+    grid-column: span 6;
+  }
+
+  .card__link {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .card__img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / var(--phi);
+    object-fit: cover;
+  }
+
+  .card__meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  @media (min-width: 768px) {
+    .card {
+      grid-column: span 4;
+    }
+  }
+</style>

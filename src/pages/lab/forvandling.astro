@@ -1,0 +1,271 @@
+---
+import Lab from "../../layouts/Lab.astro";
+import { getLabProducts } from "../../lab/data";
+import { getProducts } from "../../lib/catalog";
+
+const products = await getLabProducts(1400);
+const details = Object.fromEntries((await getProducts()).map((p) => [p.slug, p.description ?? ""]));
+const data = products.map((p) => ({ ...p, description: details[p.slug] }));
+---
+
+<Lab slug="forvandling">
+  <main class="container shop" data-grid-view>
+    <header class="shop__head">
+      <h1 class="t-title">Smycken</h1>
+      <p class="t-label t-muted">Klicka på ett smycke</p>
+    </header>
+    <ul role="list" class="grid shop__grid">
+      {products.map((p) => (
+        <li class="card">
+          <a class="photo-reveal card__link" href={`/smycken/${p.slug}/`} data-open={p.slug}>
+            <img class="card__img photo" src={p.src} width={p.width} height={p.height} alt="" data-img={p.slug} />
+            <span class="card__meta">
+              <span class="t-body" data-name={p.slug}>{p.title}</span>
+              <span class="t-label t-muted t-num">{p.price}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </main>
+
+  <article class="detail container grid" data-detail hidden aria-live="polite">
+    <button class="detail__back t-label" type="button" data-close>← Alla smycken</button>
+    <img class="detail__img" data-detail-img alt="" />
+    <div class="detail__info flow">
+      <p class="t-label t-muted" data-detail-kind></p>
+      <h2 class="t-display" data-detail-title></h2>
+      <p class="t-lead t-num" data-detail-price></p>
+      <p class="t-body t-muted detail__text" data-detail-text></p>
+      <div class="detail__thumbs" data-detail-thumbs></div>
+    </div>
+  </article>
+
+  <script is:inline type="application/json" id="transform-data" set:html={JSON.stringify(data)} />
+</Lab>
+
+<script>
+  type Item = { slug: string; title: string; kind: string; price: string; src: string; gallery: string[]; description: string };
+  const items: Item[] = JSON.parse(document.getElementById("transform-data")!.textContent!);
+  const bySlug = Object.fromEntries(items.map((i) => [i.slug, i]));
+
+  const gridView = document.querySelector<HTMLElement>("[data-grid-view]")!;
+  const detail = document.querySelector<HTMLElement>("[data-detail]")!;
+  const detailImg = detail.querySelector<HTMLImageElement>("[data-detail-img]")!;
+  const detailTitle = detail.querySelector<HTMLElement>("[data-detail-title]")!;
+  const thumbs = detail.querySelector<HTMLElement>("[data-detail-thumbs]")!;
+  let openSlug: string | null = null;
+  let scrollY = 0;
+
+  // Wrap a DOM change in a view transition where supported; otherwise just change it.
+  const transition = (change: () => void) => {
+    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) change();
+    else document.startViewTransition(change);
+  };
+
+  // Only one element at a time may carry a given view-transition-name.
+  const name = (el: HTMLElement | null, value: string) => el && (el.style.viewTransitionName = value);
+
+  function open(slug: string, push = true) {
+    const item = bySlug[slug];
+    const cardImg = document.querySelector<HTMLElement>(`[data-img="${slug}"]`);
+    const cardName = document.querySelector<HTMLElement>(`[data-name="${slug}"]`);
+    name(cardImg, "piece-image");
+    name(cardName, "piece-title");
+    scrollY = window.scrollY;
+
+    transition(() => {
+      name(cardImg, "");
+      name(cardName, "");
+      detailImg.src = item.src;
+      detailImg.alt = `${item.title}, ${item.kind}`;
+      detailTitle.textContent = item.title;
+      detail.querySelector("[data-detail-kind]")!.textContent = item.kind;
+      detail.querySelector("[data-detail-price]")!.textContent = item.price;
+      detail.querySelector("[data-detail-text]")!.textContent = item.description;
+      thumbs.replaceChildren(
+        ...item.gallery.slice(1, 5).map((src) => {
+          const t = document.createElement("img");
+          t.src = src;
+          t.alt = "";
+          return t;
+        }),
+      );
+      name(detailImg, "piece-image");
+      name(detailTitle, "piece-title");
+      gridView.hidden = true;
+      detail.hidden = false;
+      window.scrollTo(0, 0);
+    });
+    openSlug = slug;
+    if (push) history.pushState({ slug }, "", `#${slug}`);
+  }
+
+  function close(pop = false) {
+    if (!openSlug) return;
+    const cardImg = document.querySelector<HTMLElement>(`[data-img="${openSlug}"]`);
+    const cardName = document.querySelector<HTMLElement>(`[data-name="${openSlug}"]`);
+    transition(() => {
+      name(detailImg, "");
+      name(detailTitle, "");
+      detail.hidden = true;
+      gridView.hidden = false;
+      window.scrollTo(0, scrollY);
+      name(cardImg, "piece-image");
+      name(cardName, "piece-title");
+    });
+    // Release the names once the transition has captured them.
+    setTimeout(() => {
+      name(cardImg, "");
+      name(cardName, "");
+    }, 1200);
+    openSlug = null;
+    if (!pop) history.back();
+  }
+
+  document.querySelectorAll<HTMLAnchorElement>("[data-open]").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey) return; // new-tab clicks still go to the real page
+      event.preventDefault();
+      open(link.dataset.open!);
+    });
+  });
+  detail.querySelector("[data-close]")!.addEventListener("click", () => close());
+  addEventListener("keydown", (e) => e.key === "Escape" && close());
+  addEventListener("popstate", (e) => (e.state?.slug ? open(e.state.slug, false) : close(true)));
+</script>
+
+<style>
+  .shop {
+    padding-block: var(--space-13);
+  }
+
+  .shop__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-block-end: var(--space-5);
+  }
+
+  .shop__grid {
+    row-gap: var(--space-5);
+  }
+
+  .card {
+    grid-column: span 6;
+  }
+
+  .card__link {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .card__img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / var(--phi);
+    object-fit: cover;
+  }
+
+  .card__meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .detail {
+    padding-block: var(--space-13);
+    row-gap: var(--space-5);
+    align-items: start;
+  }
+
+  .detail__back {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .detail__img {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / var(--phi-sqrt);
+    object-fit: cover;
+  }
+
+  .detail__info {
+    grid-column: 1 / -1;
+  }
+
+  .detail__text {
+    max-width: var(--measure);
+  }
+
+  .detail__thumbs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-1);
+  }
+
+  .detail__thumbs :global(img) {
+    aspect-ratio: 1;
+    object-fit: cover;
+    filter: var(--photo-filter-rest);
+  }
+
+  @media (min-width: 768px) {
+    .card {
+      grid-column: span 4;
+    }
+
+    .detail__img {
+      grid-column: 1 / span 7;
+      grid-row: 2 / span 2;
+    }
+
+    .detail__info {
+      grid-column: 9 / -1;
+      position: sticky;
+      inset-block-start: var(--space-13);
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .card {
+      grid-column: span 3;
+    }
+  }
+
+  /* The morph: shared pieces glide, everything else cross-fades. Timing from the motion tokens. */
+  :global(::view-transition-group(*)) {
+    animation-duration: var(--duration-987);
+    animation-timing-function: var(--ease-out);
+  }
+
+  :global(::view-transition-old(root)) {
+    animation: var(--duration-377) var(--ease-in) both vt-out;
+  }
+
+  :global(::view-transition-new(root)) {
+    animation: var(--duration-610) var(--ease-out) var(--duration-233) both vt-in;
+  }
+
+  :global(::view-transition-old(piece-image)),
+  :global(::view-transition-new(piece-image)) {
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @keyframes -global-vt-out {
+    to {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
+
+  @keyframes -global-vt-in {
+    from {
+      opacity: 0;
+      transform: translateY(var(--space-3));
+    }
+  }
+</style>
