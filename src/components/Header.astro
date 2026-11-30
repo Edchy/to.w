@@ -1,0 +1,61 @@
+---
+const path = Astro.url.pathname;
+const links = [{ href: "/smycken/", label: "Smycken" }];
+---
+
+<header class="header container">
+  <a class="header__mark t-label" href="/" aria-label="TO·W, startsida">TO·W</a>
+  <nav aria-label="Huvudmeny">
+    <ul role="list" class="header__nav">
+      {links.map(({ href, label }) => (
+        <li>
+          <a class="t-label" href={href} aria-current={path.startsWith(href) ? "page" : undefined}>{label}</a>
+        </li>
+      ))}
+      <li>
+        <button class="t-label t-num" type="button" data-cart-open aria-haspopup="dialog">
+          Varukorg (<span data-cart-count>0</span>)
+        </button>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<script>
+  import { count, onChange, open } from "../scripts/cart";
+
+  const render = () => {
+    document.querySelectorAll("[data-cart-count]").forEach((el) => (el.textContent = String(count())));
+  };
+  render();
+  onChange(render);
+  document.querySelectorAll("[data-cart-open]").forEach((el) => el.addEventListener("click", open));
+</script>
+
+<style>
+  .header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--z-header);
+    height: var(--header-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--color-bg);
+  }
+
+  .header__nav {
+    display: flex;
+    gap: var(--space-3);
+  }
+
+  .header a,
+  .header button {
+    padding-block: var(--space-1);
+  }
+
+  [aria-current="page"] {
+    text-decoration: underline;
+    text-underline-offset: var(--space-1);
+  }
+</style>

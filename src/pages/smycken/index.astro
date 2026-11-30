@@ -1,0 +1,74 @@
+---
+import { Image } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+import { getProducts } from "../../lib/catalog";
+import { formatPrice } from "../../config/shop";
+
+const products = await getProducts();
+---
+
+<Base title="Smycken">
+  <main class="container collection">
+    <ul role="list" class="grid collection__grid">
+      {products.map((p) => (
+        <li class="card">
+          <a class="photo-reveal card__link" href={`/smycken/${p.slug}/`}>
+            {p.images[0] && (
+              <Image src={p.images[0]} alt="" widths={[400, 800]} sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw" class="card__img photo" />
+            )}
+            <span class="card__meta">
+              <span class="t-body">{p.title}</span>
+              <span class="t-label t-muted t-num">{p.price ? formatPrice(p.price) : "Pris kommer"}</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </main>
+</Base>
+
+<style>
+  .collection {
+    padding-block: var(--space-5) var(--space-13);
+  }
+
+  .collection__grid {
+    row-gap: var(--space-5);
+  }
+
+  .card {
+    grid-column: span 6;
+  }
+
+  .card__link {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .card__img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / var(--phi);
+    object-fit: cover;
+    background: var(--color-surface);
+  }
+
+  .card__meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-2);
+  }
+
+  @media (min-width: 768px) {
+    .card {
+      grid-column: span 4;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .card {
+      grid-column: span 3;
+    }
+  }
+</style>

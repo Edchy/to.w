@@ -1,0 +1,206 @@
+---
+import { Image } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+import { getProducts, isPurchasable, type Product } from "../../lib/catalog";
+import { formatPrice, isOneSize } from "../../config/shop";
+
+export async function getStaticPaths() {
+  const products = await getProducts();
+  return products.map((product) => ({ params: { slug: product.slug }, props: { product } }));
+}
+
+const { product } = Astro.props as { product: Product };
+const { title, kind, price, sizes, description, body, material, technique, images, slug } = product;
+const oneSize = isOneSize(sizes);
+const buyable = isPurchasable(product);
+const facts = [
+  ["Material", material],
+  ["Teknik", technique],
+].filter(([, value]) => value && value !== "tba");
+---
+
+<Base title={title}>
+  <main class="container product grid">
+    <div class="product__images">
+      {images.map((src, i) => (
+        <Image
+          src={src}
+          alt={i === 0 ? `${title}${kind ? `, ${kind}` : ""} i återvunnet silver` : ""}
+          widths={[640, 1280]}
+          sizes="(min-width: 768px) 62vw, 100vw"
+          loading={i === 0 ? "eager" : "lazy"}
+          class="product__img photo"
+        />
+      ))}
+    </div>
+
+    <div class="product__info">
+      <div class="flow product__sticky">
+        <p class="t-label t-muted">{kind}</p>
+        <h1 class="t-title">{title}</h1>
+        <p class="t-lead t-num">{price ? formatPrice(price) : "Pris kommer"}</p>
+
+        {buyable && (
+          <form class="buy" data-buy data-id={slug}>
+            {oneSize ? (
+              <input type="hidden" name="size" value={sizes[0] ?? "one size"} />
+            ) : (
+              <fieldset class="sizes">
+                <legend class="t-label">Storlek</legend>
+                <div class="sizes__options">
+                  {sizes.map((size) => (
+                    <label class="size">
+                      <input type="radio" name="size" value={size} required />
+                      <span class="t-label t-num">{size}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+            <button class="buy__button t-label" type="submit">Lägg i varukorgen</button>
+          </form>
+        )}
+
+        {description && <p class="t-body">{description}</p>}
+        {body && <p class="t-body t-muted">{body}</p>}
+
+        {facts.length > 0 && (
+          <dl class="facts">
+            {facts.map(([label, value]) => (
+              <>
+                <dt class="t-label t-muted">{label}</dt>
+                <dd class="t-body">{value}</dd>
+              </>
+            ))}
+          </dl>
+        )}
+      </div>
+    </div>
+  </main>
+</Base>
+
+<script>
+  import { add, open } from "../../scripts/cart";
+
+  document.querySelectorAll<HTMLFormElement>("[data-buy]").forEach((form) => {
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const size = new FormData(form).get("size");
+      if (typeof size !== "string") return;
+      add(form.dataset.id!, size);
+      open();
+    });
+  });
+</script>
+
+<style>
+  .product {
+    padding-block: var(--space-5) var(--space-13);
+    row-gap: var(--space-5);
+  }
+
+  .product__images,
+  .product__info {
+    grid-column: 1 / -1;
+  }
+
+  .product__images {
+    display: grid;
+    gap: var(--gutter);
+  }
+
+  .product__img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / var(--phi);
+    object-fit: cover;
+    background: var(--color-surface);
+  }
+
+  .product__info .t-body {
+    max-width: var(--measure);
+  }
+
+  .product__sticky {
+    position: sticky;
+    inset-block-start: calc(var(--header-height) + var(--space-3));
+  }
+
+  .buy {
+    display: grid;
+    gap: var(--space-3);
+    --flow: var(--space-5);
+  }
+
+  .sizes {
+    border: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .sizes__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+
+  .size {
+    position: relative;
+  }
+
+  .size input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+  }
+
+  .size span {
+    display: grid;
+    place-items: center;
+    min-width: var(--space-5);
+    height: var(--space-5);
+    padding-inline: var(--space-1);
+    border: var(--border-hairline) solid var(--color-rule-strong);
+    cursor: pointer;
+    transition:
+      background var(--duration-144) var(--ease-out),
+      color var(--duration-144) var(--ease-out);
+  }
+
+  .size input:checked + span {
+    background: var(--color-fg);
+    color: var(--color-bg);
+    border-color: var(--color-fg);
+  }
+
+  .size input:focus-visible + span {
+    outline: var(--border-hairline) solid var(--color-focus);
+    outline-offset: var(--border-hairline);
+  }
+
+  .buy__button {
+    height: var(--space-8);
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-1) var(--space-3);
+    align-items: baseline;
+    padding-block-start: var(--space-3);
+    border-block-start: var(--border-hairline) solid var(--color-rule);
+  }
+
+  @media (min-width: 768px) {
+    .product__images {
+      grid-column: 1 / span 7;
+    }
+
+    .product__info {
+      grid-column: 9 / -1;
+    }
+  }
+</style>
