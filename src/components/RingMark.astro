@@ -15,11 +15,16 @@ type Props = { sequence: "push" | "gather" | "reduce"; tone?: "silver" | "ink" |
 const { sequence, tone = "silver", intro = false } = Astro.props;
 
 // Wordmark candidates (lab only, until one is chosen). "f" flips between them.
+// Soft shapes only: round O, round dot, no sharp corners.
 const faces = [
-  { name: "Jost", family: '"Jost Variable"', weight: 400 },
-  { name: "Instrument Serif", family: '"Instrument Serif"', weight: 400 },
-  { name: "Bodoni Moda", family: '"Bodoni Moda Variable"', weight: 500 },
-  { name: "Geist", family: '"Geist Variable"', weight: 500 },
+  { name: "Josefin Sans", family: '"Josefin Sans Variable"', weight: 300, settings: "normal" },
+  { name: "Quicksand", family: '"Quicksand Variable"', weight: 400, settings: "normal" },
+  { name: "Comfortaa", family: '"Comfortaa Variable"', weight: 300, settings: "normal" },
+  { name: "Outfit", family: '"Outfit Variable"', weight: 300, settings: "normal" },
+  { name: "Urbanist", family: '"Urbanist Variable"', weight: 300, settings: "normal" },
+  { name: "Fraunces, mjuk", family: '"Fraunces Variable"', weight: 300, settings: '"SOFT" 100, "WONK" 0' },
+  { name: "Instrument Serif", family: '"Instrument Serif"', weight: 400, settings: "normal" },
+  { name: "Bodoni Moda", family: '"Bodoni Moda Variable"', weight: 500, settings: "normal" },
 ];
 ---
 
@@ -42,7 +47,12 @@ const faces = [
 </script>
 
 <script>
-  import "@fontsource-variable/jost";
+  import "@fontsource-variable/josefin-sans";
+  import "@fontsource-variable/quicksand";
+  import "@fontsource-variable/comfortaa";
+  import "@fontsource-variable/outfit";
+  import "@fontsource-variable/urbanist";
+  import "@fontsource-variable/fraunces/full.css";
   import "@fontsource-variable/bodoni-moda";
   import "@fontsource/instrument-serif";
   import * as THREE from "three";
@@ -178,12 +188,13 @@ const faces = [
 
     // Wordmark candidates: "f" flips between them; the ring re-measures the new "O".
     const faceLabel = document.querySelector<HTMLElement>("[data-face]")!;
-    const faces = (window as unknown as { __faces: { name: string; family: string; weight: number }[] }).__faces;
+    const faces = (window as unknown as { __faces: { name: string; family: string; weight: number; settings: string }[] }).__faces;
     let face = 0;
     const setFace = (i: number) => {
       face = (i + faces.length) % faces.length;
       word.style.fontFamily = faces[face].family;
       word.style.fontWeight = String(faces[face].weight);
+      word.style.fontVariationSettings = faces[face].settings;
       faceLabel.textContent = `${faces[face].name} · f`;
       document.fonts.load(`${faces[face].weight} 100px ${faces[face].family}`).then(measure);
     };
