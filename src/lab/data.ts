@@ -13,7 +13,18 @@ export type LabProduct = {
   height: number;
   /** Every image of the piece (same size), for galleries. */
   gallery: string[];
+  /** Every image with its size. */
+  photos: { src: string; width: number; height: number }[];
+  description: string;
+  body: string;
+  material: string;
+  technique: string;
+  design: string;
+  sizes: string[];
+  year: string;
 };
+
+const clean = (value?: string) => (value && value.trim() !== "tba" ? value.trim() : "");
 
 /** Products with their first photo prepared for the lab, newest first. */
 export async function getLabProducts(width = 1200): Promise<LabProduct[]> {
@@ -32,6 +43,14 @@ export async function getLabProducts(width = 1200): Promise<LabProduct[]> {
           width: Number(first.attributes.width),
           height: Number(first.attributes.height),
           gallery: [first.src, ...rest.map((r) => r.src)],
+          photos: [first, ...rest].map((r) => ({ src: r.src, width: Number(r.attributes.width), height: Number(r.attributes.height) })),
+          description: clean(p.description),
+          body: clean(p.body),
+          material: clean(p.material),
+          technique: clean(p.technique),
+          design: clean(p.design),
+          sizes: p.sizes,
+          year: p.date.slice(0, 4),
         };
       }),
   );

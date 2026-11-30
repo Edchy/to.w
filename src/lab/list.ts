@@ -8,6 +8,13 @@ export const studies = [
   { slug: "raster", title: "Raster", idea: "1-bit dithering. Bilderna löses upp i punkter och klarnar runt markören." },
   { slug: "typ", title: "Kinetisk typ", idea: "Ingen WebGL. Stor typografi som rör sig med scrollen; bilden följer markören." },
   { slug: "forvandling", title: "Förvandling", idea: "Bilden i rutnätet växer till produktsidan, en sammanhängande rörelse." },
-] as const;
+  { slug: "utstallning", title: "Utställning", idea: "Samlingen: varje smycke får en egen komposition. Storlekar, beskärningar och djup varierar." },
+  { slug: "ljusbord", title: "Ljusbord", idea: "Samlingen: alla bilder på en oändlig yta. Dra och kasta i alla riktningar." },
+  { slug: "ringen", title: "Ringen", idea: "Samlingen: en ring av ringar i 3D. Scrolla eller dra för att vrida." },
+  { slug: "monografi", href: "/lab/monografi/berg/", title: "Monografi", idea: "Produktsidan som ett uppslag: gyllene snittet, bildsekvens, fakta, nästa smycke." },
+  { slug: "objekt", href: "/lab/objekt/berg/", title: "Objekt", idea: "Produktsidan som museiföremål: förstoringsglas, etikett, storlekar som cirklar." },
+] as const satisfies readonly { slug: string; title: string; idea: string; href?: string }[];
 
 export type Study = (typeof studies)[number];
+
+export const studyHref = (study: Study) => ("href" in study ? study.href : `/lab/${study.slug}/`);

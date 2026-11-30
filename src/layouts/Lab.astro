@@ -1,7 +1,7 @@
 ---
 import "../styles/global.css";
 import "lenis/dist/lenis.css";
-import { studies } from "../lab/list";
+import { studies, studyHref } from "../lab/list";
 
 type Props = { slug: string; theme?: "light" | "dark" };
 const { slug, theme = "light" } = Astro.props;
@@ -27,20 +27,20 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
     <slot />
 
     <nav class="lab__nav" aria-label="Studier">
-      <a class="t-label" href={`/lab/${prev.slug}/`} rel="prev" aria-label={`Föregående: ${prev.title}`}>←</a>
+      <a class="t-label" href={studyHref(prev)} rel="prev" aria-label={`Föregående: ${prev.title}`}>←</a>
       <button class="t-label lab__current" type="button" popovertarget="lab-menu" aria-label="Välj studie">
         <span class="t-num">{num(index)} / {num(studies.length - 1)}</span>
         <span>{study.title}</span>
         <span aria-hidden="true">↑</span>
       </button>
-      <a class="t-label" href={`/lab/${next.slug}/`} rel="next" aria-label={`Nästa: ${next.title}`}>→</a>
+      <a class="t-label" href={studyHref(next)} rel="next" aria-label={`Nästa: ${next.title}`}>→</a>
     </nav>
 
     <nav id="lab-menu" class="lab__menu" popover aria-label="Alla studier">
       <ol role="list">
         {studies.map((s, i) => (
           <li>
-            <a class="t-label" href={`/lab/${s.slug}/`} aria-current={i === index ? "page" : undefined}>
+            <a class="t-label" href={studyHref(s)} aria-current={i === index ? "page" : undefined}>
               <span class="t-num t-muted">{num(i)}</span>
               <span>{s.title}</span>
             </a>

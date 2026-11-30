@@ -1,0 +1,213 @@
+---
+import Lab from "../../layouts/Lab.astro";
+import { getLabProducts } from "../../lab/data";
+
+const products = await getLabProducts(1400);
+// Four compositions, cycled. Each one a different relation between image, detail and name.
+const layouts = ["wide", "cross", "pair", "small"] as const;
+---
+
+<Lab slug="utstallning">
+  <main class="expo">
+    <header class="expo__head container">
+      <p class="t-label t-muted">Utställning — {products.length} smycken</p>
+      <h1 class="t-display">Samlingen</h1>
+    </header>
+
+    {products.map((p, i) => {
+      const layout = layouts[i % layouts.length];
+      const detail = p.photos[1] ?? p.photos[0];
+      const href = `/smycken/${p.slug}/`;
+      const n = String(i + 1).padStart(2, "0");
+      return (
+        <article class={`spread spread--${layout} container`} data-spread>
+          <a class="spread__main photo-reveal" href={href} data-speed="-0.06" aria-label={`${p.title}, ${p.price}`}>
+            <span class="spread__frame" data-reveal>
+              <img class="photo" src={p.src} width={p.width} height={p.height} alt="" loading="lazy" />
+            </span>
+          </a>
+          {layout === "pair" && (
+            <a class="spread__detail photo-reveal" href={href} data-speed="0.08" tabindex="-1" aria-hidden="true">
+              <span class="spread__frame spread__frame--macro" data-reveal>
+                <img class="photo" src={detail.src} width={detail.width} height={detail.height} alt="" loading="lazy" />
+              </span>
+            </a>
+          )}
+          <div class="spread__text">
+            <p class="t-label t-muted t-num">{n} — {p.kind}</p>
+            <h2 class="spread__name"><a href={href}>{p.title}</a></h2>
+            <p class="t-label t-num">{p.price}</p>
+            {layout === "small" && p.description && <p class="t-body t-muted spread__desc">{p.description}</p>}
+          </div>
+        </article>
+      );
+    })}
+  </main>
+</Lab>
+
+<script>
+  import { gsap, reduced } from "../../lab/motion";
+
+  if (!reduced) {
+    // Images open like a shutter from the bottom while settling from a slight zoom.
+    document.querySelectorAll<HTMLElement>("[data-reveal]").forEach((frame) => {
+      const img = frame.querySelector("img");
+      // GSAP owns the transform, so the close-up's crop zoom is its end value, not a CSS property.
+      const base = frame.classList.contains("spread__frame--macro") ? 1.5 : 1;
+      gsap
+        .timeline({ scrollTrigger: { trigger: frame, start: "top 88%" } })
+        .from(frame, { clipPath: "inset(100% 0% 0% 0%)", duration: 1.597, ease: "expo.out" })
+        .fromTo(img, { scale: base * 1.25 }, { scale: base, duration: 2.584, ease: "expo.out" }, 0);
+    });
+
+    // Depth: each image drifts at its own speed against the scroll.
+    document.querySelectorAll<HTMLElement>("[data-speed]").forEach((el) => {
+      const speed = Number(el.dataset.speed);
+      gsap.fromTo(
+        el,
+        { yPercent: -speed * 100 },
+        { yPercent: speed * 100, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } },
+      );
+    });
+
+    // Names slide in from the side they sit on.
+    document.querySelectorAll<HTMLElement>(".spread__name").forEach((name) => {
+      gsap.from(name, { xPercent: 12, autoAlpha: 0, duration: 1.597, ease: "expo.out", scrollTrigger: { trigger: name, start: "top 90%" } });
+    });
+  }
+</script>
+
+<style>
+  .expo__head {
+    padding-block: var(--space-21) var(--space-13);
+  }
+
+  .spread {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: var(--space-3);
+    padding-block: var(--space-13);
+    align-items: end;
+  }
+
+  .spread__main,
+  .spread__detail {
+    display: block;
+    grid-column: 1 / -1;
+  }
+
+  .spread__frame {
+    display: block;
+    overflow: hidden;
+  }
+
+  .spread__frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .spread__main .spread__frame {
+    aspect-ratio: 1 / var(--phi-sqrt);
+  }
+
+  /* A close-up: the second photo, cropped in on the texture. */
+  .spread__frame--macro {
+    aspect-ratio: 1;
+  }
+
+  .spread__frame--macro img {
+    transform-origin: 50% 55%;
+    transform: scale(1.5);
+  }
+
+  .spread__text {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: var(--space-1);
+    position: relative;
+    z-index: var(--z-content);
+  }
+
+  .spread__name {
+    font-size: var(--size-display);
+    line-height: var(--lh-display);
+    letter-spacing: var(--tracking-display);
+    font-weight: var(--weight-medium);
+  }
+
+  .spread__desc {
+    max-width: var(--measure);
+  }
+
+  @media (min-width: 768px) {
+    .spread {
+      padding-block: var(--space-13);
+    }
+
+    /* 1 — wide: a landscape image over two thirds, the name in the remaining third. */
+    .spread--wide .spread__main {
+      grid-column: 1 / span 8;
+    }
+
+    .spread--wide .spread__main .spread__frame {
+      aspect-ratio: var(--phi) / 1;
+    }
+
+    .spread--wide .spread__text {
+      grid-column: 9 / -1;
+    }
+
+    /* 2 — cross: a tall image on the right; the name runs across it, inverted where it overlaps. */
+    .spread--cross .spread__main {
+      grid-column: 7 / span 5;
+      grid-row: 1;
+    }
+
+    .spread--cross .spread__main .spread__frame {
+      aspect-ratio: 1 / var(--phi);
+    }
+
+    .spread--cross .spread__text {
+      grid-column: 5 / -1;
+      grid-row: 1;
+      align-self: center;
+      mix-blend-mode: difference;
+      color: var(--mono-0);
+    }
+
+    .spread--cross .spread__name {
+      font-size: var(--type-9);
+      line-height: round(up, var(--type-9), var(--baseline));
+    }
+
+    /* 3 — pair: the piece and a close-up, offset vertically on a 7 / 5 split. */
+    .spread--pair .spread__main {
+      grid-column: 1 / span 7;
+      grid-row: 1 / span 2;
+    }
+
+    .spread--pair .spread__detail {
+      grid-column: 9 / -1;
+      grid-row: 1;
+      align-self: start;
+    }
+
+    .spread--pair .spread__text {
+      grid-column: 9 / -1;
+      grid-row: 2;
+    }
+
+    /* 4 — small: a modest image set to the right of centre, text and description beside it. */
+    .spread--small .spread__main {
+      grid-column: 6 / span 4;
+    }
+
+    .spread--small .spread__text {
+      grid-column: 1 / span 4;
+      grid-row: 1;
+      align-self: start;
+    }
+  }
+</style>

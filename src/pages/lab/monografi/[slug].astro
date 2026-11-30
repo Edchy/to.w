@@ -1,0 +1,471 @@
+---
+import Lab from "../../../layouts/Lab.astro";
+import SizePicker from "../../../components/SizePicker.astro";
+import { getLabProducts, type LabProduct } from "../../../lab/data";
+
+export async function getStaticPaths() {
+  const products = await getLabProducts(1600);
+  return products.map((product, i) => ({
+    params: { slug: product.slug },
+    props: { product, next: products[(i + 1) % products.length] },
+  }));
+}
+
+const { product: p, next } = Astro.props as { product: LabProduct; next: LabProduct };
+const [hero, ...rest] = p.photos;
+const macro = rest[0] ?? hero;
+const pair = rest.length >= 3 ? [rest[1], rest[2]] : [];
+const strip = rest.slice(pair.length ? 3 : 1);
+const lead = p.description.match(/[^.!?]+[.!?]/)?.[0] ?? p.description;
+const facts = [
+  ["Material", p.material],
+  ["Teknik", p.technique],
+  ["Form", p.design],
+  ["År", p.year],
+].filter(([, v]) => v);
+---
+
+<Lab slug="monografi">
+  <main class="mono">
+    <!-- Opening: the golden split. The name crosses the seam. -->
+    <section class="open">
+      <figure class="open__image photo-reveal">
+        <img class="photo" src={hero.src} width={hero.width} height={hero.height} alt={`${p.title}, ${p.kind} i återvunnet silver`} data-hero-img />
+      </figure>
+      <!-- The name crosses the seam: white over the photo, ink over the paper. Two clipped layers, never a colour blend. -->
+      <div class="open__name" data-name>
+        <h1 class="open__layer open__layer--ink">{p.title}</h1>
+        <p class="open__layer open__layer--light" aria-hidden="true">{p.title}</p>
+      </div>
+      <div class="open__panel">
+        <p class="t-label t-muted">{p.kind}</p>
+        <p class="t-lead open__lead">{lead}</p>
+        <form class="buy" data-buy data-id={p.slug}>
+          <SizePicker sizes={p.sizes} />
+          <div class="buy__row">
+            <p class="t-h3 t-num">{p.price}</p>
+            <button class="buy__btn t-label" type="submit" data-buy-btn>Lägg i varukorgen</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Close-up across the full width. -->
+    <figure class="macro" data-macro>
+      <img src={macro.src} width={macro.width} height={macro.height} alt="" loading="lazy" class="photo" data-macro-img />
+    </figure>
+
+    {p.description && (
+      <section class="story container grid">
+        <p class="t-label t-muted story__label">Om {p.title}</p>
+        <p class="t-h2 story__text" data-words>{p.description}</p>
+      </section>
+    )}
+
+    {pair.length > 0 && (
+      <section class="pair container grid">
+        {pair.map((photo, i) => (
+          <figure class={`pair__${i ? "b" : "a"}`}>
+            <img class="photo" src={photo.src} width={photo.width} height={photo.height} alt="" loading="lazy" />
+          </figure>
+        ))}
+      </section>
+    )}
+
+    <section class="ledger container grid">
+      <h2 class="t-label ledger__title">Fakta</h2>
+      <dl class="ledger__list">
+        {facts.map(([label, value]) => (
+          <div class="ledger__row">
+            <dt class="t-label t-muted">{label}</dt>
+            <dd class="t-body">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {p.body && <p class="t-hand-block ledger__note">{p.body}</p>}
+    </section>
+
+    {strip.length > 0 && (
+      <section class="strip" aria-label="Fler bilder">
+        {strip.map((photo) => (
+          <img class="photo" src={photo.src} width={photo.width} height={photo.height} alt="" loading="lazy" />
+        ))}
+      </section>
+    )}
+
+    <a class="next" href={`/lab/monografi/${next.slug}/`} data-next>
+      <span class="t-label t-muted">Nästa smycke</span>
+      <span class="next__name">{next.title} →</span>
+      <img class="next__img" src={next.src} width={next.width} height={next.height} alt="" loading="lazy" />
+    </a>
+  </main>
+
+  <div class="bar" data-bar hidden>
+    <span class="t-label">{p.title}</span>
+    <span class="t-label t-num t-muted">{p.price}</span>
+    <a class="t-label bar__btn" href="#top" data-bar-btn>Välj storlek ↑</a>
+  </div>
+</Lab>
+
+<script>
+  import { gsap, ScrollTrigger, reduced, lenis } from "../../../lab/motion";
+  import { add } from "../../../scripts/cart";
+
+  // Buy: the real cart; the lab has no drawer, so the button confirms in place.
+  const form = document.querySelector<HTMLFormElement>("[data-buy]")!;
+  const btn = form.querySelector<HTMLButtonElement>("[data-buy-btn]")!;
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const size = new FormData(form).get("size");
+    if (typeof size !== "string") return;
+    add(form.dataset.id!, size);
+    btn.textContent = "Tillagd ✓";
+    setTimeout(() => (btn.textContent = "Lägg i varukorgen"), 2584);
+  });
+
+  // The bar appears once the buy form has scrolled away.
+  const bar = document.querySelector<HTMLElement>("[data-bar]")!;
+  new IntersectionObserver(([entry]) => {
+    bar.hidden = false;
+    bar.classList.toggle("is-on", !entry.isIntersecting && entry.boundingClientRect.top < 0);
+  }).observe(form);
+  document.querySelector("[data-bar-btn]")!.addEventListener("click", (e) => {
+    e.preventDefault();
+    lenis ? lenis.scrollTo(0) : scrollTo({ top: 0 });
+  });
+
+  if (!reduced) {
+    // Opening: the name rises, the photo settles.
+    gsap.from("[data-name]", { yPercent: 40, autoAlpha: 0, duration: 1.597, ease: "expo.out", delay: 0.1 });
+    gsap.from("[data-hero-img]", { scale: 1.15, duration: 2.584, ease: "expo.out" });
+
+    // The close-up drifts inside its frame.
+    gsap.fromTo(
+      "[data-macro-img]",
+      { yPercent: -7, scale: 1.2 },
+      { yPercent: 7, scale: 1.2, ease: "none", scrollTrigger: { trigger: "[data-macro]", start: "top bottom", end: "bottom top", scrub: true } },
+    );
+
+    // The description darkens word by word as it is read.
+    const text = document.querySelector<HTMLElement>("[data-words]");
+    if (text) {
+      text.innerHTML = text.textContent!.split(" ").map((w) => `<span class="word">${w}</span>`).join(" ");
+      gsap.fromTo(
+        text.querySelectorAll(".word"),
+        { opacity: 0.15 },
+        { opacity: 1, stagger: 0.1, ease: "none", scrollTrigger: { trigger: text, start: "top 80%", end: "bottom 45%", scrub: true } },
+      );
+    }
+
+    gsap.utils.toArray<HTMLElement>(".pair figure").forEach((fig, i) => {
+      gsap.fromTo(fig, { yPercent: i ? 14 : 0 }, { yPercent: i ? -14 : 0, ease: "none", scrollTrigger: { trigger: fig, scrub: true } });
+    });
+  }
+  ScrollTrigger.refresh();
+</script>
+
+<style>
+  /* ── Opening ─────────────────────────────── */
+  .open {
+    position: relative;
+    display: grid;
+    min-height: 100svh;
+  }
+
+  .open__image {
+    margin: 0;
+    overflow: hidden;
+    height: 61.8svh;
+  }
+
+  .open__image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .open__name {
+    --seam-y: 62%;
+    --seam-x: 0;
+    position: absolute;
+    z-index: var(--z-content);
+    inset-block-start: calc(61.8svh - var(--lh-display) * 0.62);
+    inset-inline-start: var(--margin);
+    display: grid;
+    font-size: var(--size-display);
+    line-height: var(--lh-display);
+    letter-spacing: var(--tracking-display);
+    font-weight: var(--weight-medium);
+    pointer-events: none;
+  }
+
+  .open__layer {
+    grid-area: 1 / 1;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+
+  /* Phone: the seam is horizontal (photo above). */
+  .open__layer--light {
+    color: var(--mono-0);
+    clip-path: inset(0 0 calc(100% - var(--seam-y)) 0);
+  }
+
+  .open__layer--ink {
+    color: var(--color-fg);
+    clip-path: inset(var(--seam-y) 0 0 0);
+  }
+
+  .open__panel {
+    display: grid;
+    align-content: end;
+    gap: var(--space-3);
+    padding: var(--space-8) var(--margin) var(--space-13);
+  }
+
+  .open__lead {
+    max-width: var(--measure);
+  }
+
+  .buy {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .buy__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-block-start: var(--space-2);
+    border-block-start: var(--border-hairline) solid var(--color-rule);
+  }
+
+  .buy__btn {
+    height: var(--space-8);
+    padding-inline: var(--space-5);
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
+
+  /* ── Close-up ────────────────────────────── */
+  .macro {
+    margin: 0;
+    height: 61.8svh;
+    overflow: hidden;
+  }
+
+  .macro img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.2);
+  }
+
+  /* ── Story ───────────────────────────────── */
+  .story {
+    padding-block: var(--space-21);
+    row-gap: var(--space-3);
+  }
+
+  .story__label,
+  .story__text {
+    grid-column: 1 / -1;
+  }
+
+  .story__text :global(.word) {
+    display: inline;
+  }
+
+  /* ── Pair ────────────────────────────────── */
+  .pair {
+    padding-block: var(--space-8) var(--space-21);
+    row-gap: var(--space-3);
+    align-items: start;
+  }
+
+  .pair figure {
+    margin: 0;
+    grid-column: 1 / -1;
+  }
+
+  .pair img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / var(--phi-sqrt);
+    object-fit: cover;
+  }
+
+  /* ── Ledger ──────────────────────────────── */
+  .ledger {
+    padding-block: var(--space-13);
+    row-gap: var(--space-3);
+    border-block-start: var(--border-hairline) solid var(--color-fg);
+  }
+
+  .ledger__title,
+  .ledger__list,
+  .ledger__note {
+    grid-column: 1 / -1;
+  }
+
+  .ledger__row {
+    display: grid;
+    grid-template-columns: var(--space-13) 1fr;
+    gap: var(--gutter);
+    padding-block: var(--space-2);
+    border-block-end: var(--border-hairline) solid var(--color-rule);
+  }
+
+  .ledger__note {
+    transform: rotate(-2deg);
+    max-width: 32ch;
+  }
+
+  /* ── Strip ───────────────────────────────── */
+  .strip {
+    display: flex;
+    gap: var(--gutter);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: var(--space-5) var(--margin) var(--space-13);
+    scrollbar-width: none;
+  }
+
+  .strip img {
+    flex: none;
+    height: 61.8svh;
+    width: auto;
+    aspect-ratio: 1 / var(--phi-sqrt);
+    object-fit: cover;
+    scroll-snap-align: start;
+  }
+
+  /* ── Next ────────────────────────────────── */
+  .next {
+    position: relative;
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-21) var(--margin) var(--space-21);
+    border-block-start: var(--border-hairline) solid var(--color-fg);
+    overflow: hidden;
+  }
+
+  .next__name {
+    font-size: var(--size-display);
+    line-height: var(--lh-display);
+    letter-spacing: var(--tracking-display);
+    font-weight: var(--weight-medium);
+    position: relative;
+    z-index: var(--z-content);
+    mix-blend-mode: difference;
+    color: var(--mono-0);
+  }
+
+  .next__img {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: var(--margin);
+    width: calc(100% * var(--phi-minor));
+    height: 100%;
+    object-fit: cover;
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path var(--duration-610) var(--ease-out);
+  }
+
+  .next:hover .next__img,
+  .next:focus-visible .next__img {
+    clip-path: inset(0 0 0 0);
+  }
+
+  /* ── Sticky bar ──────────────────────────── */
+  .bar {
+    position: fixed;
+    inset-block-end: var(--space-3);
+    inset-inline-end: var(--margin);
+    z-index: var(--z-header);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-inline-start: var(--space-2);
+    background: var(--color-bg);
+    border: var(--border-hairline) solid var(--color-fg);
+    translate: 0 calc(100% + var(--space-5));
+    transition: translate var(--duration-610) var(--ease-out);
+  }
+
+  .bar:global(.is-on) {
+    translate: 0 0;
+  }
+
+  .bar__btn {
+    padding: var(--space-1) var(--space-2);
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
+
+  /* ── Wider screens: the golden split ─────── */
+  @media (min-width: 768px) {
+    .open {
+      grid-template-columns: var(--split-major) var(--split-minor);
+      height: 100svh;
+    }
+
+    .open__image {
+      height: 100%;
+    }
+
+    /* Wider: the seam is vertical, 2.2ch into the name. */
+    .open__name {
+      inset-block-start: auto;
+      inset-block-end: var(--space-13);
+      inset-inline-start: calc(var(--split-major) - 2.2ch);
+      font-size: var(--type-9);
+      line-height: round(up, var(--type-9), var(--baseline));
+      white-space: nowrap;
+    }
+
+    .open__layer--light {
+      clip-path: inset(0 calc(100% - 2.2ch) 0 0);
+    }
+
+    .open__layer--ink {
+      clip-path: inset(0 0 0 2.2ch);
+    }
+
+    .open__panel {
+      align-content: start;
+      padding-block-start: var(--space-13);
+    }
+
+    .story__label {
+      grid-column: 1 / span 2;
+    }
+
+    .story__text {
+      grid-column: 3 / span 9;
+    }
+
+    .pair__a {
+      grid-column: 1 / span 7;
+    }
+
+    .pair__b {
+      grid-column: 9 / -1;
+      margin-block-start: var(--space-21);
+    }
+
+    .ledger__title {
+      grid-column: 1 / span 2;
+    }
+
+    .ledger__list {
+      grid-column: 3 / span 6;
+    }
+
+    .ledger__note {
+      grid-column: 10 / -1;
+      align-self: center;
+    }
+  }
+</style>

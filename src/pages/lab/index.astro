@@ -1,6 +1,6 @@
 ---
 import "../../styles/global.css";
-import { studies } from "../../lab/list";
+import { studies, studyHref } from "../../lab/list";
 const num = (i: number) => String(i + 1).padStart(2, "0");
 ---
 
@@ -17,7 +17,7 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
     <main class="container index">
       <header class="index__head">
         <p class="t-label t-muted">TO·W — konceptlabb</p>
-        <h1 class="t-title">Åtta riktningar, <span class="t-hand">välj en</span></h1>
+        <h1 class="t-title">Riktningar, <span class="t-hand">välj</span></h1>
         <p class="t-body t-muted index__lede">
           Samma system, samma smycken. Varje studie prövar en idé om rörelse och djup. Bläddra med ← →.
         </p>
@@ -25,7 +25,7 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
       <ol role="list" class="index__list">
         {studies.map((s, i) => (
           <li>
-            <a class="study" href={`/lab/${s.slug}/`}>
+            <a class="study" href={studyHref(s)}>
               <span class="t-label t-muted t-num">{num(i)}</span>
               <span class="t-h2">{s.title}</span>
               <span class="t-body t-muted study__idea">{s.idea}</span>

@@ -150,6 +150,9 @@
 
   --header-height: var(--space-8);
 
+  /* Ring-size circles: on-screen px per mm of inner diameter (proportional, not true size). */
+  --ring-scale: 0.1875rem; /* 3px */
+
   /* ─────────────────────────────────────────────────────────
      6. MOTION — Fibonacci milliseconds
   ───────────────────────────────────────────────────────── */

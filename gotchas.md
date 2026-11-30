@@ -6,3 +6,6 @@ _Log mistakes and hard-won lessons here so they don't repeat._
 - A second ScrollTrigger on an element another trigger pins (`pin: true`) never updated here. Drive secondary tweens from the pinning trigger's `onUpdate` (a paused timeline + `.progress()`).
 - An inline span's bounding box is the font's content area, not the glyph ink. To place something on a letter, measure with canvas `measureText` (`actualBoundingBox*`, `fontBoundingBoxAscent`).
 - At heading sizes, a `.t-hand` phrase (scaled ×√φ, line-height 0) that wraps onto its own line collides with the line above. Keep hand phrases in headings short or on their own line (`.t-hand-block`).
+- In scoped Astro CSS, `.parent > *` compiles to `.parent[data-astro-cid] > *[data-astro-cid]`, so it outranks a later `.child` rule inside a media query. Set defaults on the named classes, not on `> *`.
+- `mix-blend-mode: difference` over a colour photo produces colours (white on blue-grey turns orange). For text crossing a photo in a monochrome design, use two clipped layers (light over the photo, ink over the paper).
+- GSAP 3 sets the CSS individual-transform properties (`scale`, `translate`, `rotate`) to `none` on any element it tweens. A CSS `scale: …` on such an element is silently lost: animate or set that scale through GSAP (or put it on a wrapper).

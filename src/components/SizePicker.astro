@@ -1,0 +1,101 @@
+---
+/**
+ * Ring sizes as circles drawn in proportion to their inner diameter.
+ * Assumes Swedish sizing: the size number is the inner diameter in millimetres.
+ */
+type Props = { sizes: string[]; name?: string };
+const { sizes, name = "size" } = Astro.props;
+const numeric = sizes.filter((s) => !Number.isNaN(Number(s)));
+---
+
+{numeric.length > 0 ? (
+  <fieldset class="sizes" data-sizes>
+    <legend class="t-label">Storlek <span class="t-muted t-num" data-size-readout>— välj</span></legend>
+    <div class="sizes__row">
+      {numeric.map((size) => (
+        <label class="size" style={`--d: ${size}`}>
+          <input type="radio" name={name} value={size} required />
+          <span class="size__ring" aria-hidden="true" />
+          <span class="t-label t-num size__n">{size}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+) : (
+  <input type="hidden" name={name} value={sizes[0] ?? "one size"} />
+)}
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-sizes]").forEach((set) => {
+    const readout = set.querySelector("[data-size-readout]")!;
+    set.addEventListener("change", (e) => {
+      const value = (e.target as HTMLInputElement).value;
+      readout.textContent = `— Ø ${value} mm`;
+    });
+  });
+</script>
+
+<style>
+  .sizes {
+    border: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .sizes__row {
+    display: flex;
+    align-items: end;
+    gap: var(--space-2);
+  }
+
+  .size {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-1);
+    cursor: pointer;
+  }
+
+  .size input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .size__ring {
+    width: calc(var(--d) * var(--ring-scale));
+    aspect-ratio: 1;
+    border-radius: var(--radius-round);
+    border: var(--border-hairline) solid var(--color-rule-strong);
+    transition:
+      border-width var(--duration-233) var(--ease-out),
+      border-color var(--duration-233) var(--ease-out),
+      scale var(--duration-377) var(--ease-out);
+  }
+
+  .size:hover .size__ring {
+    border-color: var(--color-fg);
+  }
+
+  /* Selected: the circle becomes a band, like the ring itself. */
+  .size input:checked ~ .size__ring {
+    border-width: var(--space-1);
+    border-color: var(--color-fg);
+    scale: 1.08;
+  }
+
+  .size input:focus-visible ~ .size__ring {
+    outline: var(--border-hairline) solid var(--color-focus);
+    outline-offset: var(--space-1);
+  }
+
+  .size__n {
+    color: var(--color-fg-muted);
+  }
+
+  .size input:checked ~ .size__n {
+    color: var(--color-fg);
+  }
+</style>
