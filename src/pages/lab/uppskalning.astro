@@ -1,29 +1,38 @@
 ---
 import Base from "../../layouts/Base.astro";
-// Test page, not a study: the original kaiser photo against a Real-ESRGAN ×4 upscale (resized to ×2).
+// Test page, not a study: originals against a Real-ESRGAN ×4 upscale (resized to ×2).
+const pairs = [
+  { before: "/lab/upscale/berg-1-original.jpg", after: "/lab/upscale/berg-1-x2.jpg", w: 1620, h: 1080 },
+  { before: "/lab/upscale/kaiser-original.avif", after: "/lab/upscale/kaiser-x2.jpg", w: 1620, h: 1080 },
+];
 ---
 
 <Base title="Uppskalning — test">
-  <main class="cmp" data-cmp>
-    <img class="cmp__img" src="/lab/upscale/kaiser-original.avif" width="1620" height="1080" alt="Original, 1620 × 1080" />
-    <div class="cmp__after" data-after>
-      <img class="cmp__img" src="/lab/upscale/kaiser-x2.jpg" width="3240" height="2160" alt="Uppskalad, 3240 × 2160" />
-    </div>
-    <span class="cmp__line" data-line aria-hidden="true"></span>
-    <p class="cmp__tag cmp__tag--l t-label">Original</p>
-    <p class="cmp__tag cmp__tag--r t-label">Uppskalad</p>
+  <main>
+    {pairs.map((pair) => (
+      <section class="cmp" data-cmp>
+        <img class="cmp__img" src={pair.before} width={pair.w} height={pair.h} alt="Original" />
+        <div class="cmp__after">
+          <img class="cmp__img" src={pair.after} width={pair.w * 2} height={pair.h * 2} alt="Uppskalad" />
+        </div>
+        <span class="cmp__line" aria-hidden="true"></span>
+        <p class="cmp__tag cmp__tag--l t-label">Original</p>
+        <p class="cmp__tag cmp__tag--r t-label">Uppskalad</p>
+      </section>
+    ))}
   </main>
 </Base>
 
 <script>
-  const cmp = document.querySelector<HTMLElement>("[data-cmp]")!;
-  const set = (x: number) => {
-    const r = cmp.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, (x - r.left) / r.width)) * 100;
-    cmp.style.setProperty("--split", `${p}%`);
-  };
-  cmp.addEventListener("pointermove", (e) => set(e.clientX));
-  cmp.addEventListener("pointerdown", (e) => set(e.clientX));
+  document.querySelectorAll<HTMLElement>("[data-cmp]").forEach((cmp) => {
+    const set = (x: number) => {
+      const r = cmp.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (x - r.left) / r.width)) * 100;
+      cmp.style.setProperty("--split", `${p}%`);
+    };
+    cmp.addEventListener("pointermove", (e) => set(e.clientX));
+    cmp.addEventListener("pointerdown", (e) => set(e.clientX));
+  });
 </script>
 
 <style>
@@ -33,7 +42,7 @@ import Base from "../../layouts/Base.astro";
     height: 100svh;
     overflow: hidden;
     cursor: ew-resize;
-    touch-action: none;
+    touch-action: pan-y;
   }
 
   .cmp__img {
