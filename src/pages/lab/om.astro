@@ -1,0 +1,147 @@
+---
+// Om: Tove's greeting as the headline, rising line by line; the workshop film opens from a window to
+// the full width as you scroll; then her story in columns with the portrait.
+import "lenis/dist/lenis.css";
+import { Image } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+import { CONTACT_EMAIL_HREF } from "../../config/site";
+import portrait from "../../assets/img/om/portrait.avif";
+
+const lines = ["Hej! Mitt namn", "är Tove Wätte."];
+---
+
+<Base title="Om">
+  <main class="about">
+    <h1 class="about__title container">
+      {lines.map((line) => <span class="about__line"><span data-rise>{line}</span></span>)}
+    </h1>
+
+    <figure class="about__film" data-film>
+      <video
+        src="/video/om-verkstad-960.mp4"
+        poster="/video/om-verkstad-poster.jpg"
+        width="960"
+        height="540"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        aria-label="Tove Wätte arbetar med silver i verkstaden."
+      ></video>
+    </figure>
+
+    <div class="about__text container">
+      <p class="t-lead about__intro">Jag är silversmed och har arbetat med hantverket i ungefär elva år. Exakt hur jag hittade hit är svårt att säga, men jag har alltid drivits av nyfikenhet och av lusten att lära mig nya saker, helst med händerna. Att forma något från grunden, bit för bit, är där jag trivs som bäst.</p>
+      <p class="t-body about__a">Min favoritmetod är gjutning. Det är ett hantverk där värme, tid och precision möts, och där slutresultatet aldrig går att förutsäga helt. Det är just det som gör varje smycke unikt.</p>
+      <p class="t-body about__b">Det som engagerar mig mest är tanken på att ge något gammalt nytt liv. Jag smälter ner gammalt silver och guld. Inget går till spillo, och varje smycke bär på en historia även innan det hamnar hos dig. Allt jag gör tillverkas för hand, med omsorg om både material och detaljer. Jag vill att mina smycken ska kännas personliga, hålla över tid och vara något man vill bära i många år.</p>
+      <figure class="about__portrait photo-reveal" data-drift>
+        <Image class="photo" src={portrait} alt="Tove Wätte håller händerna framför ansiktet och bär flera silverringar." widths={[600, 1200]} sizes="(min-width: 768px) 30vw, 100vw" />
+      </figure>
+      <p class="t-lead about__close">Välkommen in. Titta runt, och <a href={CONTACT_EMAIL_HREF}>hör gärna av dig</a> om du har frågor eller funderingar kring ett smycke, eller om du vill ha något gjort efter dina egna önskemål.</p>
+    </div>
+  </main>
+</Base>
+
+<script>
+  import { gsap, reduced } from "../../lab/motion";
+
+  if (reduced) {
+    document.querySelectorAll<HTMLVideoElement>("[data-film] video").forEach((v) => {
+      v.removeAttribute("autoplay");
+      v.pause();
+    });
+  } else {
+    gsap.from("[data-rise]", { yPercent: 110, duration: 1.597, ease: "expo.out", stagger: 0.144, delay: 0.2 });
+    // The film opens from a window in the middle to the full width.
+    gsap.fromTo(
+      "[data-film]",
+      { clipPath: "inset(0% 23.6% 0% 23.6%)" },
+      { clipPath: "inset(0% 0% 0% 0%)", ease: "none", scrollTrigger: { trigger: "[data-film]", start: "top 80%", end: "top 10%", scrub: true } },
+    );
+    gsap.fromTo("[data-drift]", { yPercent: 10 }, { yPercent: -10, ease: "none", scrollTrigger: { trigger: "[data-drift]", start: "top bottom", end: "bottom top", scrub: true } });
+  }
+</script>
+
+<style>
+  .about {
+    padding-block: var(--space-13) var(--space-21);
+  }
+
+  .about__title {
+    font-size: var(--type-9);
+    line-height: round(up, calc(var(--type-9) * var(--leading-display)), var(--baseline));
+    letter-spacing: var(--tracking-display);
+    font-weight: var(--weight-medium);
+    padding-block-end: var(--space-13);
+  }
+
+  .about__line {
+    display: block;
+    overflow: hidden;
+  }
+
+  .about__line > span {
+    display: inline-block;
+  }
+
+  .about__film video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    filter: var(--photo-filter-rest);
+  }
+
+  .about__text {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: var(--space-8);
+    padding-block-start: var(--space-13);
+    align-items: start;
+  }
+
+  :where(.about__text > *) {
+    grid-column: 1 / -1;
+  }
+
+  .about__text a {
+    text-decoration: underline;
+    text-underline-offset: var(--space-1);
+  }
+
+  .about__portrait img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / var(--phi-sqrt);
+    object-fit: cover;
+  }
+
+  @media (min-width: 768px) {
+    .about__intro {
+      grid-column: 1 / span 7;
+    }
+
+    .about__a {
+      grid-column: 1 / span 4;
+      grid-row: 2;
+    }
+
+    .about__b {
+      grid-column: 5 / span 4;
+      grid-row: 2;
+    }
+
+    .about__portrait {
+      grid-column: 9 / -1;
+      grid-row: 1 / span 3;
+    }
+
+    .about__close {
+      grid-column: 1 / span 7;
+      grid-row: 3;
+    }
+  }
+</style>

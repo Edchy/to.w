@@ -22,6 +22,8 @@ export type LabProduct = {
   design: string;
   sizes: string[];
   year: string;
+  /** Flagged as new ("nytt" in the data): shown under Nyheter. */
+  isNew: boolean;
 };
 
 const clean = (value?: string) => (value && value.trim() !== "tba" ? value.trim() : "");
@@ -51,6 +53,7 @@ export async function getLabProducts(width = 1200): Promise<LabProduct[]> {
           design: clean(p.design),
           sizes: p.sizes,
           year: p.date.slice(0, 4),
+          isNew: Boolean(p.nytt),
         };
       }),
   );

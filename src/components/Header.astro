@@ -1,10 +1,16 @@
 ---
+// The site header: the mark, three pages and the cart. It slides away while you scroll down and
+// comes back as soon as you scroll up.
 const path = Astro.url.pathname;
-const links = [{ href: "/smycken/", label: "Smycken" }];
+const links = [
+  { href: "/smycken/", label: "Smycken" },
+  { href: "/lab/kurser/", label: "Kurser" },
+  { href: "/lab/om/", label: "Om" },
+];
 ---
 
-<header class="header container">
-  <a class="header__mark t-label" href="/" aria-label="TO·W, startsida">TO·W</a>
+<header class="header container" data-header>
+  <a class="header__mark t-label" href="/lab/hem/" aria-label="TO·W, startsida">TO·W</a>
   <nav aria-label="Huvudmeny">
     <ul role="list" class="header__nav">
       {links.map(({ href, label }) => (
@@ -14,7 +20,7 @@ const links = [{ href: "/smycken/", label: "Smycken" }];
       ))}
       <li>
         <button class="t-label t-num" type="button" data-cart-open aria-haspopup="dialog">
-          Varukorg (<span data-cart-count>0</span>)
+          Varukorg <span data-cart-count>0</span>
         </button>
       </li>
     </ul>
@@ -30,18 +36,40 @@ const links = [{ href: "/smycken/", label: "Smycken" }];
   render();
   onChange(render);
   document.querySelectorAll("[data-cart-open]").forEach((el) => el.addEventListener("click", open));
+
+  // Away on the way down, back on the way up (and always at the top, and while it has focus).
+  const header = document.querySelector<HTMLElement>("[data-header]")!;
+  let lastY = scrollY;
+  addEventListener(
+    "scroll",
+    () => {
+      const y = scrollY;
+      const away = y > lastY && y > header.offsetHeight && !header.contains(document.activeElement);
+      header.classList.toggle("is-away", away);
+      lastY = y;
+    },
+    { passive: true },
+  );
 </script>
 
 <style>
   .header {
-    position: sticky;
+    position: fixed;
     inset-block-start: 0;
+    inset-inline: 0;
     z-index: var(--z-header);
     height: var(--header-height);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: var(--color-bg);
+    /* The header floats over every page; difference keeps it readable on paper, ink and photos. */
+    color: var(--mono-0);
+    mix-blend-mode: difference;
+    transition: translate var(--duration-610) var(--ease-out);
+  }
+
+  .header:global(.is-away) {
+    translate: 0 -100%;
   }
 
   .header__nav {
@@ -57,5 +85,11 @@ const links = [{ href: "/smycken/", label: "Smycken" }];
   [aria-current="page"] {
     text-decoration: underline;
     text-underline-offset: var(--space-1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .header {
+      transition: none;
+    }
   }
 </style>

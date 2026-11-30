@@ -1,0 +1,82 @@
+---
+// Instagram: the handle, large, with four posts scattered round it like prints, each drifting at its own speed.
+import { Image } from "astro:assets";
+import trattoria from "../../assets/img/instagram/trattoria.jpg";
+import sheep from "../../assets/img/instagram/sheep.jpg";
+import flower from "../../assets/img/instagram/flower.jpg";
+import blur from "../../assets/img/instagram/blur.jpg";
+
+const profileUrl = "https://instagram.com/tovewatte";
+const posts = [
+  { src: flower, alt: "En hand med silverring håller en gul blomma mot svart bakgrund.", speed: -0.2 },
+  { src: trattoria, alt: "En gul bil framför en trattoria.", speed: 0.15 },
+  { src: blur, alt: "En suddig hand håller upp en silverring mot en vit vägg.", speed: -0.1 },
+  { src: sheep, alt: "Två får som betar hö.", speed: 0.25 },
+];
+---
+
+<section class="insta" aria-label="Instagram">
+  <a class="insta__handle" href={profileUrl}>@tovewatte</a>
+  {posts.map((post, i) => (
+    <a class={`insta__post insta__post--${i} photo-reveal`} href={profileUrl} tabindex="-1" aria-hidden="true" data-speed={post.speed}>
+      <Image class="photo" src={post.src} alt={post.alt} widths={[400, 800]} sizes="(min-width: 768px) 22vw, 40vw" />
+    </a>
+  ))}
+</section>
+
+<script>
+  import { gsap, reduced } from "../../lab/motion";
+
+  if (!reduced) {
+    document.querySelectorAll<HTMLElement>(".insta__post").forEach((el) => {
+      const speed = Number(el.dataset.speed);
+      gsap.fromTo(el, { yPercent: -speed * 150 }, { yPercent: speed * 150, ease: "none", scrollTrigger: { trigger: ".insta", start: "top bottom", end: "bottom top", scrub: true } });
+    });
+  }
+</script>
+
+<style>
+  .insta {
+    position: relative;
+    min-height: 130svh;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+
+  .insta__handle {
+    position: relative;
+    z-index: var(--z-content);
+    font-size: var(--size-display);
+    line-height: var(--lh-display);
+    letter-spacing: var(--tracking-display);
+    font-weight: var(--weight-medium);
+    mix-blend-mode: difference;
+    color: var(--mono-0);
+  }
+
+  .insta__post {
+    position: absolute;
+    display: block;
+    width: 38vw;
+  }
+
+  .insta__post img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / var(--phi-sqrt);
+    object-fit: cover;
+  }
+
+  /* Four places on the golden grid round the handle. */
+  .insta__post--0 { inset-block-start: 8%; inset-inline-start: var(--margin); }
+  .insta__post--1 { inset-block-start: 14%; inset-inline-end: 8%; width: 30vw; }
+  .insta__post--2 { inset-block-end: 10%; inset-inline-start: 20%; width: 26vw; }
+  .insta__post--3 { inset-block-end: 6%; inset-inline-end: var(--margin); }
+
+  @media (min-width: 768px) {
+    .insta__post { width: 21vw; }
+    .insta__post--1 { width: 16vw; inset-inline-end: 18%; }
+    .insta__post--2 { width: 13vw; inset-inline-start: 30%; }
+  }
+</style>

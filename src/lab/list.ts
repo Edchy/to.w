@@ -15,6 +15,9 @@ export const studies = [
   { slug: "objekt", href: "/lab/objekt/berg/", title: "Objekt", idea: "Produktsidan som museiföremål: förstoringsglas, etikett, storlekar som cirklar." },
   { slug: "o-punkt", title: "O· först", idea: "Loggan O· ensam och stor; scrolla så krymper den på plats och T och W glider in." },
   { slug: "o-punkt-kvar", title: "O· kvar", idea: "TO·W först; scrolla så lämnar T och W och O· växer till hjälten." },
+  { slug: "hem", href: "/lab/hem/", title: "Hem", idea: "Hela startsidan i det nya utseendet: O·, Nyheter, Samarbete, Smycken, kurs, Instagram, sidfot." },
+  { slug: "om", href: "/lab/om/", title: "Om", idea: "Om-sidan: hälsningen, verkstadsfilmen som öppnar sig, texten med porträttet." },
+  { slug: "kurser", href: "/lab/kurser/", title: "Kurser", idea: "Kurssidan: kursen som uppslag och intresseanmälan." },
 ] as const satisfies readonly { slug: string; title: string; idea: string; href?: string }[];
 
 export type Study = (typeof studies)[number];

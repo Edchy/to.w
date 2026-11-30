@@ -2,9 +2,11 @@
 import "../styles/global.css";
 import Header from "../components/Header.astro";
 import CartDrawer from "../components/CartDrawer.astro";
+import Footer from "../components/Footer.astro";
 
-type Props = { title?: string; theme?: "light" | "dark" };
-const { title, theme = "light" } = Astro.props;
+// flush: the page starts under the header (a full-screen hero); otherwise it starts below it.
+type Props = { title?: string; theme?: "light" | "dark"; flush?: boolean };
+const { title, theme = "light", flush = false } = Astro.props;
 const pageTitle = title ? `${title} | TO·W` : "TO·W | Silversmycken";
 ---
 
@@ -19,7 +21,10 @@ const pageTitle = title ? `${title} | TO·W` : "TO·W | Silversmycken";
   </head>
   <body>
     <Header />
-    <slot />
+    <div class:list={["page", { "page--flush": flush }]}>
+      <slot />
+    </div>
+    <Footer />
     <CartDrawer />
 
     <div class="debug-grid" aria-hidden="true">
@@ -46,5 +51,20 @@ const pageTitle = title ? `${title} | TO·W` : "TO·W | Silversmycken";
         document.querySelectorAll(".photo").forEach((el) => io.observe(el));
       }
     </script>
+  
+    <style>
+      /* The page covers the footer, which lies underneath and is uncovered at the end. */
+      .page {
+        position: relative;
+        z-index: var(--z-content);
+        min-height: 100svh;
+        padding-block-start: var(--header-height);
+        background: var(--color-bg);
+      }
+
+      .page--flush {
+        padding-block-start: 0;
+      }
+    </style>
   </body>
 </html>
