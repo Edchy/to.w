@@ -2,8 +2,8 @@
 /**
  * A word written by hand with a pen: single strokes from the Hershey plotter font (futural), roughened
  * (each letter leans, sits and sizes a little differently; the line wobbles) and smoothed into curves.
- * The script writes it stroke by stroke when the element gets a "scribble:write" event and wipes it on
- * "scribble:erase". Without motion it is simply there.
+ * It is written stroke by stroke as far as a "scribble:progress" event says (detail: 0–1), so the
+ * page's scroll holds the pen. Without motion it is simply there.
  */
 import hershey from "hersheytext";
 
@@ -18,6 +18,7 @@ const jitter = (n: number) => (rand() - 0.5) * 2 * n;
 type Pt = [number, number];
 const font = hershey.getFontData("futural");
 const ADVANCE = 1.68; // Hershey widths → coordinate units, as the library renders them
+const TRACKING = 4.5; // extra room between letters, in the same units (x-height ≈ 14)
 
 const strokes: Pt[][] = [];
 let x = 0;
@@ -53,7 +54,7 @@ for (const ch of text) {
       }),
     );
   }
-  x += advance + jitter(0.8);
+  x += advance + TRACKING + jitter(0.8);
 }
 
 // Catmull–Rom through the points, as cubic Béziers: the hand never draws a dead-straight segment.
@@ -95,12 +96,11 @@ const h = Math.max(...all.map((p) => p[1])) - minY + pad;
       const len = path.getTotalLength();
       // Hidden until the pen reaches it (a round cap would leave a dot at length zero).
       gsap.set(path, { strokeDasharray: len, strokeDashoffset: len, autoAlpha: 0 });
-      // A quick hand: time by length, with a lift of the pen between strokes.
-      tl.set(path, { autoAlpha: 1 }, ">0.03");
-      tl.to(path, { strokeDashoffset: 0, duration: 0.04 + len * 0.005, ease: "power1.inOut" });
+      // The pen moves at one speed (time = length), straight on to the next stroke.
+      tl.set(path, { autoAlpha: 1 });
+      tl.to(path, { strokeDashoffset: 0, duration: len, ease: "none" });
     }
-    svg.addEventListener("scribble:write", () => tl.timeScale(1).play());
-    svg.addEventListener("scribble:erase", () => tl.timeScale(4).reverse());
+    svg.addEventListener("scribble:progress", (e) => tl.progress((e as CustomEvent<number>).detail));
   });
 </script>
 
@@ -111,7 +111,7 @@ const h = Math.max(...all.map((p) => p[1])) - minY + pad;
     fill: none;
     stroke: currentColor;
     /* In font units (x-height ≈ 14): a felt-tip, not a hairline. */
-    stroke-width: 1.5;
+    stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
   }

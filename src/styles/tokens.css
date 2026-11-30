@@ -10,7 +10,7 @@
  *              baseline with CSS round(), so any size, fluid or not, stays on the grid.
  *   Layout     12 columns; the golden split 61.8 / 38.2 for asymmetric compositions.
  *   Motion     Durations are Fibonacci milliseconds (89 … 1597).
- *   Colour     Monochrome. Ink, paper and five greys; no accent.
+ *   Colour     Monochrome. Ink, paper and five greys; the logo blue as the one accent (being tried).
  *
  * Breakpoints (media queries can't read variables; these are the only widths used):
  *   (min-width: 768px)   — tablet and up
@@ -38,6 +38,7 @@
   --mono-4: oklch(52% 0 0);    /* muted text — 5.6:1 on paper */
   --mono-5: oklch(32% 0 0);    /* secondary ink */
   --mono-6: oklch(16% 0 0);    /* ink */
+  --logo-blue: rgb(0, 60, 248); /* from the live site */
 
   /* Type scale: 1rem × √φⁿ */
   --type--2: 0.618rem;     /* 9.9px */
