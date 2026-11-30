@@ -5,11 +5,13 @@
  *   push    — starts as "T·W"; the ring comes down and pushes the T aside to take the O's place.
  *   gather  — starts as the logo "O·", hero-sized; it shrinks into place and the T and W slide in.
  *   reduce  — starts as "TO·W"; the T and W leave and "O·" grows into the hero.
+ * intro: opens with the ring already in the hand (dark, close, the poem readable); the first part of the
+ * scroll sets it down and the sequence follows.
  * Press the ring to pick it up and read the engraving inside (turn, tilt, wheel to zoom).
  */
 // tone: "silver" (polished) or "ink" (dark as the dot; it turns silver when you pick it up).
-type Props = { sequence: "push" | "gather" | "reduce"; tone?: "silver" | "ink" };
-const { sequence, tone = "silver" } = Astro.props;
+type Props = { sequence: "push" | "gather" | "reduce"; tone?: "silver" | "ink"; intro?: boolean };
+const { sequence, tone = "silver", intro = false } = Astro.props;
 
 // Wordmark candidates (lab only, until one is chosen). "f" flips between them.
 const faces = [
@@ -20,11 +22,11 @@ const faces = [
 ];
 ---
 
-<div class="backdrop" data-backdrop aria-hidden="true"></div>
+<div class="backdrop" data-backdrop data-intro={intro ? "" : undefined} aria-hidden="true"></div>
 <canvas class="ring-canvas" data-ring-canvas aria-hidden="true"></canvas>
 <p class="face t-label t-muted" data-face aria-hidden="true"></p>
 
-<section class="hero" data-hero data-sequence={sequence} data-tone={tone}>
+<section class="hero" data-hero data-sequence={sequence} data-tone={tone} data-intro={intro ? "" : undefined}>
   <h1 class="hero__word" aria-label="TO·W" data-word>
     <span aria-hidden="true" class="hero__t" data-t>T</span><span aria-hidden="true" class="hero__o" data-o>O</span><span
       aria-hidden="true"
@@ -58,9 +60,15 @@ const faces = [
   const dotEl = document.querySelector<HTMLElement>("[data-dot]")!;
   const wEl = document.querySelector<HTMLElement>("[data-w]")!;
   const backdrop = document.querySelector<HTMLElement>("[data-backdrop]")!;
+  const intro = hero.dataset.intro !== undefined;
+  // With the intro, the first part of the pinned scroll belongs to setting the ring down.
+  const INTRO = 0.35;
 
   // No ring (no WebGL, or reduced motion): the O is an ordinary letter and the mark stands still.
-  if (!canRun) hero.classList.add("is-static");
+  if (!canRun) {
+    hero.classList.add("is-static");
+    backdrop.style.opacity = "0";
+  }
 
   if (canRun) {
     const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
@@ -186,7 +194,7 @@ const faces = [
       ScrollTrigger.create({
         trigger: hero,
         start: "top top",
-        end: "+=120%",
+        end: intro ? "+=180%" : "+=120%",
         pin: true,
         scrub: 1,
         onUpdate: (self) => {
@@ -213,10 +221,6 @@ const faces = [
         last = { x: e.clientX, y: e.clientY };
         document.documentElement.classList.add("is-holding");
         gsap.to(hold, { lift: 1, duration: 0.987, ease: "expo.out", overwrite: "auto" });
-        if (material) {
-          gsap.to(material.normalScale, { x: 2.6, y: 2.6, duration: 0.987, ease: "expo.out" });
-          gsap.to(material.color, { r: silver.r, g: silver.g, b: silver.b, duration: 0.987, ease: "expo.out" });
-        }
       });
 
       const release = () => {
@@ -224,10 +228,6 @@ const faces = [
         held = false;
         document.documentElement.classList.remove("is-holding");
         gsap.to(hold, { lift: 0, tilt: 0, zoom: 1, duration: 1.597, ease: "expo.inOut", overwrite: "auto" });
-        if (material) {
-          gsap.to(material.normalScale, { x: 1, y: 1, duration: 1.597, ease: "expo.inOut" });
-          gsap.to(material.color, { r: rest.r, g: rest.g, b: rest.b, duration: 1.597, ease: "expo.inOut" });
-        }
       };
       addEventListener("pointerup", release);
       addEventListener("pointercancel", release);
@@ -308,12 +308,20 @@ const faces = [
       gsap.ticker.add((time) => {
         const o = oSlot.getBoundingClientRect();
         const heroTop = hero.getBoundingClientRect().top;
-        const p = ease(state.p);
+        // Intro: in the hand at the top, set down over the first part; the sequence runs on the rest.
+        const down = intro ? gsap.utils.clamp(0, 1, state.p / INTRO) : 1;
+        const p = ease(intro ? gsap.utils.clamp(0, 1, (state.p - INTRO) / (1 - INTRO)) : state.p);
         const pose =
           sequence === "push" ? push(p, o) : sequence === "gather" ? logo(p, o, heroTop) : logo(1 - p, o, heroTop);
 
         const u = viewHeight / innerHeight;
-        const l = hold.lift;
+        const l = Math.max(hold.lift, 1 - ease(down));
+
+        // In the hand the engraving is pressed deeper and the metal is silver (an ink ring lightens).
+        if (material) {
+          material.normalScale.setScalar(THREE.MathUtils.lerp(1, 2.6, l));
+          material.color.lerpColors(rest, silver, l);
+        }
 
         // Held: centred, about one and a half screens high (the band's inside fills the view), tilted to look in.
         const heldScale = Math.min(innerWidth, innerHeight) * 1.5 * u * hold.zoom;
@@ -359,6 +367,13 @@ const faces = [
     background: var(--mono-6);
     opacity: 0;
     pointer-events: none;
+  }
+
+  /* Intro: dark from the first paint, before the ring has loaded. */
+  @media (prefers-reduced-motion: no-preference) {
+    .backdrop[data-intro] {
+      opacity: 1;
+    }
   }
 
   .ring-canvas {
