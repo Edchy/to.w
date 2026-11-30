@@ -8,22 +8,23 @@ const products = await getLabProducts(1200);
 <Lab slug="relief" theme="dark">
   <canvas class="gl" data-gl-canvas aria-hidden="true"></canvas>
 
-  <main class="container relief">
+  <main class="relief">
     <h1 class="visually-hidden">Smycken</h1>
 
-    <ul role="list" class="grid relief__grid">
-      {products.map((p) => (
-        <li class="tile">
-          <a class="photo-reveal tile__link" href={`/smycken/${p.slug}/`}>
-            <img class="tile__img" data-gl src={p.src} width={p.width} height={p.height} data-w={p.width} data-h={p.height} alt="" loading="lazy" />
-            <span class="tile__meta">
-              <span class="t-body">{p.title}</span>
-              <span class="t-label t-muted t-num">{p.price}</span>
-            </span>
+    <!-- A vitrine: one piece per screen, large, placed differently each time on the golden grid. -->
+    <ol role="list" class="relief__list">
+      {products.map((p, i) => (
+        <li class={`case case--${i % 3} container`}>
+          <a class="photo-reveal case__link" href={`/smycken/${p.slug}/`} aria-label={`${p.title}, ${p.price}`}>
+            <img class="case__img" data-gl src={p.src} width={p.width} height={p.height} data-w={p.width} data-h={p.height} alt="" loading="lazy" />
           </a>
+          <div class="case__text">
+            <h2 class="case__name"><a href={`/smycken/${p.slug}/`}>{p.title}</a></h2>
+            <p class="t-label t-muted t-num">{p.price}</p>
+          </div>
         </li>
       ))}
-    </ul>
+    </ol>
   </main>
 </Lab>
 
@@ -92,45 +93,92 @@ const products = await getLabProducts(1200);
   }
 
   .relief {
-    padding-block: var(--space-21);
     cursor: crosshair;
   }
 
-  .relief__grid {
-    row-gap: var(--space-5);
+  .case {
+    min-height: 100svh;
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: var(--space-3);
+    align-content: center;
+    padding-block: var(--space-8);
   }
 
-  .tile {
+  .case__link {
+    display: block;
     grid-column: 1 / -1;
   }
 
-  .tile__link {
+  .case__img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / var(--phi-sqrt);
+    object-fit: cover;
+  }
+
+  .case__text {
+    grid-column: 1 / -1;
     display: grid;
     gap: var(--space-1);
   }
 
-  .tile__img {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1;
-    object-fit: cover;
-  }
-
-  .tile__meta {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
+  .case__name {
+    font-size: var(--size-title);
+    line-height: var(--lh-title);
+    letter-spacing: var(--tracking-display);
   }
 
   @media (min-width: 768px) {
-    .tile {
-      grid-column: span 6;
+    .case {
+      align-items: end;
     }
-  }
 
-  @media (min-width: 1280px) {
-    .tile {
-      grid-column: span 4;
+    /* Image height ties to the screen (61.8% of it), so each piece fills its vitrine. */
+    .case__img {
+      width: auto;
+      height: 61.8svh;
+      max-width: 100%;
+    }
+
+    /* 0 — image left of centre, name to its right. */
+    .case--0 .case__link {
+      grid-column: 2 / span 6;
+    }
+
+    .case--0 .case__text {
+      grid-column: 9 / -1;
+    }
+
+    /* 1 — image centred and tall, name low on the left. */
+    .case--1 .case__link {
+      grid-column: 5 / span 5;
+      grid-row: 1;
+      justify-self: center;
+    }
+
+    .case--1 .case__img {
+      height: 76.4svh;
+    }
+
+    .case--1 .case__text {
+      grid-column: 1 / span 4;
+      grid-row: 1;
+    }
+
+    /* 2 — image right, name on the left, set flush right against it. */
+    .case--2 .case__link {
+      grid-column: 7 / -1;
+      grid-row: 1;
+      justify-self: end;
+    }
+
+    .case--2 .case__text {
+      grid-column: 1 / span 6;
+      grid-row: 1;
+      justify-items: end;
+      text-align: end;
     }
   }
 </style>

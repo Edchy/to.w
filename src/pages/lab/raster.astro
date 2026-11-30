@@ -8,28 +8,31 @@ const products = await getLabProducts(1200);
 <Lab slug="raster">
   <canvas class="gl" data-gl-canvas aria-hidden="true"></canvas>
 
-  <main class="container raster">
+  <main class="raster">
     <h1 class="visually-hidden">Smycken</h1>
 
-    <ul role="list" class="grid raster__grid">
-      {products.map((p, i) => (
-        <li class={`cell ${i % 5 === 0 ? "cell--wide" : ""}`}>
-          <a class="photo-reveal cell__link" href={`/smycken/${p.slug}/`}>
-            <img class="cell__img" data-gl src={p.src} width={p.width} height={p.height} data-w={p.width} data-h={p.height} alt="" loading="lazy" />
-            <span class="cell__meta t-label">
-              <span>{p.title}</span>
-              <span class="t-num">{p.price}</span>
-            </span>
-          </a>
-        </li>
-      ))}
-    </ul>
+    <!-- A reel: the section pins and the strip slides past, photos at varying heights on one baseline. -->
+    <section class="reel" data-reel>
+      <ul role="list" class="reel__track" data-track>
+        {products.map((p, i) => (
+          <li class={`frame frame--${i % 4}`}>
+            <a class="photo-reveal frame__link" href={`/smycken/${p.slug}/`}>
+              <img class="frame__img" data-gl src={p.src} width={p.width} height={p.height} data-w={p.width} data-h={p.height} alt="" loading="lazy" />
+              <span class="frame__meta t-label">
+                <span>{p.title}</span>
+                <span class="t-num t-muted">{p.price}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
   </main>
 </Lab>
 
 <script>
   import { imageLayer, canRun, tokenColor } from "../../lab/gl";
-  import { ScrollTrigger } from "../../lab/motion";
+  import { gsap } from "../../lab/motion";
 
   const fragment = /* glsl */ `
     uniform sampler2D uTex;
@@ -69,15 +72,32 @@ const products = await getLabProducts(1200);
       uniforms: () => ({ uInk: { value: ink }, uPaper: { value: paper } }),
     });
 
-    for (const plane of planes) {
-      ScrollTrigger.create({
-        trigger: plane.img,
-        start: "top bottom",
-        end: "center 55%",
-        scrub: true,
-        onUpdate: (self) => (plane.uniforms.uProgress.value = self.progress),
-      });
-    }
+    // Dots go coarse → fine as a photo travels in from the right edge towards the left third.
+    for (const plane of planes) plane.uniforms.uProgress.value = 0;
+    gsap.ticker.add(() => {
+      for (const plane of planes) {
+        const t = 1 - (plane.rect.left - innerWidth * 0.2) / (innerWidth * 0.8);
+        plane.uniforms.uProgress.value = gsap.utils.clamp(0, 1, t);
+      }
+    });
+  }
+</script>
+
+<script>
+  import { gsap, reduced } from "../../lab/motion";
+
+  // Pin the reel and turn vertical scroll into horizontal travel.
+  const reel = document.querySelector<HTMLElement>("[data-reel]")!;
+  const track = document.querySelector<HTMLElement>("[data-track]")!;
+  if (!reduced) {
+    const distance = () => track.scrollWidth - innerWidth;
+    gsap.to(track, {
+      x: () => -distance(),
+      ease: "none",
+      scrollTrigger: { trigger: reel, start: "top top", end: () => `+=${distance()}`, pin: true, scrub: 1, invalidateOnRefresh: true },
+    });
+  } else {
+    reel.classList.add("is-static");
   }
 </script>
 
@@ -91,53 +111,67 @@ const products = await getLabProducts(1200);
     pointer-events: none;
   }
 
-  .raster {
-    padding-block: var(--space-21);
+  .reel {
+    height: 100svh;
+    overflow: hidden;
+    display: flex;
+    align-items: end;
+    padding-block-end: var(--space-13);
   }
 
-  .raster__grid {
-    row-gap: var(--space-3);
+  /* Reduced motion: an ordinary horizontal scroller instead of the pinned reel. */
+  .reel:global(.is-static) {
+    overflow-x: auto;
   }
 
-  .cell {
-    grid-column: span 6;
+  .reel__track {
+    display: flex;
+    align-items: end;
+    gap: var(--space-5);
+    padding-inline: var(--margin);
+    width: max-content;
+    flex-shrink: 0;
   }
 
-  .cell__link {
+  .frame {
+    flex-shrink: 0;
+  }
+
+  .frame__link {
     display: grid;
     gap: var(--space-1);
   }
 
-  .cell__img {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1;
+  .frame__img {
+    width: auto;
     object-fit: cover;
   }
 
-  .cell__meta {
-    display: flex;
-    justify-content: space-between;
+  /* Four heights on the golden scale, all standing on one baseline. */
+  .frame--0 .frame__img {
+    height: 61.8svh;
+    aspect-ratio: 1 / var(--phi-sqrt);
   }
 
-  @media (min-width: 768px) {
-    .cell {
-      grid-column: span 3;
-    }
+  .frame--1 .frame__img {
+    height: 38.2svh;
+    aspect-ratio: 1;
+  }
 
-    .cell--wide {
-      grid-column: span 6;
-      grid-row: span 2;
-    }
+  .frame--2 .frame__img {
+    height: 50svh;
+    aspect-ratio: var(--phi) / 1;
+  }
 
-    .cell--wide .cell__img {
-      aspect-ratio: auto;
-      height: 100%;
-    }
+  .frame--3 .frame__img {
+    height: 23.6svh;
+    aspect-ratio: 1 / var(--phi);
+  }
 
-    .cell--wide .cell__link {
-      height: 100%;
-      grid-template-rows: 1fr auto;
-    }
+  .frame__meta {
+    display: flex;
+    white-space: nowrap;
+    justify-content: space-between;
+    gap: var(--space-2);
   }
 </style>
