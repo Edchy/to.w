@@ -17,11 +17,13 @@ const posts = [
 
 <section class="insta" aria-label="Instagram">
   <a class="insta__handle" href={profileUrl}>@tovewatte</a>
+  <div class="insta__field">
   {posts.map((post, i) => (
     <a class={`insta__post insta__post--${i} photo-reveal`} href={profileUrl} tabindex="-1" aria-hidden="true" data-speed={post.speed}>
       <Image class="photo" src={post.src} alt={post.alt} widths={[400, 800]} sizes="(min-width: 768px) 22vw, 40vw" />
     </a>
   ))}
+  </div>
 </section>
 
 <script>
@@ -55,10 +57,17 @@ const posts = [
     color: var(--mono-0);
   }
 
+  /* The prints are scattered within the content width (the container's inner box), not the screen. */
+  .insta__field {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: max(var(--margin), calc((100% - var(--container-max)) / 2 + var(--margin)));
+  }
+
   .insta__post {
     position: absolute;
     display: block;
-    width: 38vw;
+    width: 40%;
   }
 
   .insta__post img {
@@ -69,14 +78,14 @@ const posts = [
   }
 
   /* Four places on the golden grid round the handle. */
-  .insta__post--0 { inset-block-start: 8%; inset-inline-start: var(--margin); }
-  .insta__post--1 { inset-block-start: 14%; inset-inline-end: 8%; width: 30vw; }
-  .insta__post--2 { inset-block-end: 10%; inset-inline-start: 20%; width: 26vw; }
-  .insta__post--3 { inset-block-end: 6%; inset-inline-end: var(--margin); }
+  .insta__post--0 { inset-block-start: 8%; inset-inline-start: 0; }
+  .insta__post--1 { inset-block-start: 14%; inset-inline-end: 8%; width: 32%; }
+  .insta__post--2 { inset-block-end: 10%; inset-inline-start: 20%; width: 28%; }
+  .insta__post--3 { inset-block-end: 6%; inset-inline-end: 0; }
 
   @media (min-width: 768px) {
-    .insta__post { width: 21vw; }
-    .insta__post--1 { width: 16vw; inset-inline-end: 18%; }
-    .insta__post--2 { width: 13vw; inset-inline-start: 30%; }
+    .insta__post { width: 22%; }
+    .insta__post--1 { width: 17%; inset-inline-end: 18%; }
+    .insta__post--2 { width: 14%; inset-inline-start: 30%; }
   }
 </style>

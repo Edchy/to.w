@@ -85,8 +85,8 @@ const links = [
   }
 
   .footer__mark {
-    /* One-off: the mark spans the page width. */
-    font-size: 33vw;
+    /* One-off: the mark spans the page width, up to the container's. */
+    font-size: min(33vw, calc(var(--container-max) * 0.33));
     line-height: 0.75;
     letter-spacing: var(--tracking-display);
     font-weight: var(--weight-medium);
