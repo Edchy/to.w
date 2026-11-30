@@ -53,6 +53,10 @@ const num = (i: number) => String(i + 1).padStart(2, "0");
     </nav>
 
     <script>
+      // Studies are scroll-driven choreographies: always start them from the top, not mid-animation.
+      history.scrollRestoration = "manual";
+      scrollTo(0, 0);
+
       // Arrow keys flip between studies.
       addEventListener("keydown", (event) => {
         if (event.target instanceof HTMLInputElement) return;
