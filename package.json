@@ -35,6 +35,7 @@
     "typescript": "^6.0.3"
   },
   "devDependencies": {
-    "@types/three": "^0.187.0"
+    "@types/three": "^0.187.0",
+    "hersheytext": "^2.0.0"
   }
 }
