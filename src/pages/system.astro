@@ -279,12 +279,13 @@ const durations = [89, 144, 233, 377, 610, 987, 1597];
 
   .space {
     display: grid;
-    grid-template-columns: var(--space-13) 1fr var(--space-8);
+    grid-template-columns: var(--space-13) minmax(0, 1fr) var(--space-5);
     align-items: center;
     gap: var(--gutter);
   }
 
   .space__bar {
+    max-width: 100%;
     height: var(--space-1);
     background: var(--color-fg);
   }
