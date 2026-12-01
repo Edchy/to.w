@@ -154,17 +154,49 @@ h3 {
   text-transform: uppercase;
 }
 
-/* A homepage section and its one small title (the label style, quiet). These two set the page's
-   rhythm, and no section sets its own: --space-8 above and below each section (so --space-13 + 3
-   between two), --space-5 from the title to what it names. Inside a section: --space-2 / --space-3. */
+/* A homepage section and its title. These two set the page's rhythm, and no section sets its own:
+   --space-8 above and below each section (so --space-13 + 3 between two), --space-5 from the title to
+   what it names. Inside a section: --space-2 / --space-3. */
 .section {
   padding-block: var(--space-8);
 }
 
+/* The title: in her hand, big, centred and a little tilted, in a colour each section picks
+   (--eyebrow-color; the logo blue if it doesn't). It writes itself in, left to right, as it comes up. */
 .eyebrow {
+  --eyebrow-size: calc(var(--size-title) * var(--hand-scale));
+  width: fit-content;
   margin-block-end: var(--space-5);
-  font-size: var(--type--2);
-  color: var(--color-fg-muted);
+  font-family: var(--font-hand);
+  font-weight: var(--weight-regular);
+  font-size: var(--eyebrow-size);
+  line-height: round(up, calc(var(--eyebrow-size) * var(--leading-heading)), var(--baseline));
+  letter-spacing: 0;
+  text-align: center;
+  color: var(--eyebrow-color, var(--logo-blue));
+  /* The hand's line is a fine pen; a touch of stroke makes it a marker at this size. */
+  -webkit-text-stroke: 0.025em currentColor;
+  rotate: -2deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .eyebrow {
+      animation: eyebrow-write linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 35%;
+    }
+  }
+}
+
+@keyframes eyebrow-write {
+  from {
+    clip-path: inset(-20% 100% -20% 0);
+  }
+
+  to {
+    clip-path: inset(-20% 0 -20% 0);
+  }
 }
 
 /* Handwriting: the artist's hand. Scaled up inline so it keeps the parent's line-height (rhythm intact). */
