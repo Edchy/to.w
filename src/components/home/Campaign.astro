@@ -1,16 +1,12 @@
 ---
 // Samarbete: Chronic but Iconic, the necklace made with Domino Stålvant for Barndiabetesfonden.
-// A dark section in the exhibition's language (09), three compositions:
-//   1. the title runs across the tall photo, inverted where it overlaps;
-//   2. the story beside the pendant close-up;
-//   3. the chain wide, with how to buy it beside it.
-// One reading size (lead) for the story and the price; the facts quieter (body, muted); caps only
-// on the button.
+// A dark section, about one screen tall, in the exhibition's language (09): the tall photo on the
+// right, the title running across it (inverted where they overlap, at a size that grows with the
+// screen), and the story, the facts and the button bottom left, ending where the photo ends.
+// Text: the title, one body size, the button's caps.
 import { Image } from "astro:assets";
 import { CONTACT_EMAIL_HREF } from "../../config/site";
 import necklace from "../../assets/img/collaboration/chronic-but-iconic-necklace.jpg";
-import chain from "../../assets/img/collaboration/chronic-but-iconic-chain.jpg";
-import pendant from "../../assets/img/collaboration/chronic-but-iconic-pendant.jpg";
 
 const orderBody = [
   "Jag vill beställa halsbandet Chronic but Iconic (850 kr inkl. frakt).",
@@ -23,44 +19,23 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Beställn
 ---
 
 <section class="campaign" data-theme="dark" aria-labelledby="campaign-title">
-  <div class="cb cb--cross container">
-    <figure class="cb__photo photo-reveal" data-cb-speed="-0.06">
-      <span class="cb__frame" data-cb-reveal>
-        <Image class="photo" src={necklace} alt="Chronic but Iconic-halsbandet." widths={[800, 1400]} sizes="(min-width: 768px) 42vw, 100vw" />
-      </span>
-    </figure>
-    <h2 class="cb__title" id="campaign-title">
-      <span class="cb__line"><span data-rise>Chronic</span></span>
-      <span class="cb__line"><span data-rise>but <i>Iconic</i></span></span>
-    </h2>
-  </div>
+  <div class="cb container">
+  <figure class="cb__photo photo-reveal">
+    <span class="cb__frame" data-cb-reveal>
+      <Image class="photo" src={necklace} alt="Chronic but Iconic-halsbandet: en rund berlock i silver på en tunn kedja." widths={[800, 1400]} sizes="(min-width: 768px) 40vw, 100vw" />
+    </span>
+  </figure>
 
-  <div class="cb cb--story container">
-    <p class="cb__story t-lead">
-      Ett halsband för Barndiabetesfonden, gjort tillsammans med <a href="https://www.instagram.com/dominostalvant/">Domino Stålvant</a>. Berlocken bär orden chronic but iconic: det går att leva med en kronisk sjukdom och ändå vara stark, stolt och helt unik. 240 kr av varje halsband går direkt till fonden.
-    </p>
-    <figure class="cb__photo photo-reveal" data-cb-speed="0.06">
-      <span class="cb__frame" data-cb-reveal>
-        <Image class="photo" src={pendant} alt="Berlock i silver med orden chronic but iconic ingraverade." widths={[800, 1400]} sizes="(min-width: 768px) 42vw, 100vw" />
-      </span>
-    </figure>
-  </div>
+  <h2 class="cb__title" id="campaign-title">
+    <span class="cb__line"><span data-rise>Chronic</span></span>
+    <span class="cb__pair"><span class="cb__line"><span data-rise>but</span></span> <span class="cb__line"><span data-rise><i>Iconic</i></span></span></span>
+  </h2>
 
-  <div class="cb cb--buy container">
-    <figure class="cb__photo photo-reveal" data-cb-speed="-0.04">
-      <span class="cb__frame" data-cb-reveal>
-        <Image class="photo" src={chain} alt="Hänget på sin silverkedja mot en blågrå bakgrund." widths={[1000, 1800]} sizes="(min-width: 768px) 66vw, 100vw" />
-      </span>
-    </figure>
-    <div class="cb__buy">
-      <p class="t-lead t-num">850 kr inkl. frakt</p>
-      <ul role="list" class="cb__facts t-body">
-        <li>Berlock i återvunnet sterling silver, ca 15 × 15 mm</li>
-        <li>Kedja i sterling silver, 45 cm</li>
-        <li>Leveranstid ca 2–3 veckor</li>
-      </ul>
-      <a class="cb__btn t-label" href={orderHref}>Beställ via e-post ↗</a>
-    </div>
+  <div class="cb__info t-body">
+    <p>Ett halsband för Barndiabetesfonden, gjort tillsammans med <a href="https://www.instagram.com/dominostalvant/">Domino Stålvant</a>. Berlocken bär orden chronic but iconic: det går att leva med en kronisk sjukdom och ändå vara stark, stolt och helt unik. 240 kr av varje halsband går direkt till fonden.</p>
+    <p class="cb__facts"><span class="t-num">850 kr</span> inkl. frakt. Berlock i återvunnet sterling silver, ca 15 × 15 mm, kedja 45 cm. Leverans ca 2–3 veckor.</p>
+    <a class="cb__btn t-label" href={orderHref}>Beställ via e-post ↗</a>
+  </div>
   </div>
 </section>
 
@@ -76,23 +51,14 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Beställn
       scrollTrigger: { trigger: ".cb__title", start: "top 80%" },
     });
 
-    // As in the exhibition: each photo opens like a shutter while settling from a slight zoom,
-    // and drifts at its own speed.
-    document.querySelectorAll<HTMLElement>(".campaign [data-cb-reveal]").forEach((frame) => {
-      const img = frame.querySelector("img");
+    // As in the exhibition: the photo opens like a shutter while settling from a slight zoom.
+    const frame = document.querySelector<HTMLElement>("[data-cb-reveal]");
+    if (frame) {
       gsap
         .timeline({ scrollTrigger: { trigger: frame, start: "top 88%" } })
         .from(frame, { clipPath: "inset(100% 0% 0% 0%)", duration: 1.597, ease: "expo.out" })
-        .fromTo(img, { scale: 1.25 }, { scale: 1, duration: 2.584, ease: "expo.out" }, 0);
-    });
-    document.querySelectorAll<HTMLElement>(".campaign [data-cb-speed]").forEach((el) => {
-      const speed = Number(el.dataset.cbSpeed);
-      gsap.fromTo(
-        el,
-        { yPercent: -speed * 100 },
-        { yPercent: speed * 100, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } },
-      );
-    });
+        .fromTo(frame.querySelector("img"), { scale: 1.25 }, { scale: 1, duration: 2.584, ease: "expo.out" }, 0);
+    }
   }
 </script>
 
@@ -100,7 +66,6 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Beställn
   .campaign {
     background: var(--color-bg);
     color: var(--color-fg);
-    padding-block: var(--space-13);
   }
 
   .cb {
@@ -109,16 +74,22 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Beställn
     column-gap: var(--gutter);
     row-gap: var(--space-5);
     padding-block: var(--space-13);
-    align-items: center;
   }
 
-  :where(.cb > *) {
+  .cb__photo,
+  .cb__title,
+  .cb__info {
     grid-column: 1 / -1;
+  }
+
+  .cb__photo {
+    grid-row: 1;
   }
 
   .cb__frame {
     display: block;
     overflow: hidden;
+    aspect-ratio: 1 / var(--phi);
   }
 
   .cb__frame img {
@@ -127,16 +98,16 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Beställn
     object-fit: cover;
   }
 
-  /* 1 — the title over the tall photo. */
-  .cb--cross .cb__frame {
-    aspect-ratio: 1 / var(--phi);
-  }
-
+  /* One-off: the title grows with the screen and always runs across the photo. On a phone it takes
+     three lines (Chronic / but / Iconic), so it can be as wide as the screen; from 768 "but Iconic"
+     share a line, up to a golden step over the largest type size. */
   .cb__title {
+    grid-row: 1;
+    align-self: end;
     position: relative;
     z-index: var(--z-content);
-    font-size: var(--type-9);
-    line-height: round(up, calc(var(--type-9) * var(--leading-display)), var(--baseline));
+    font-size: 23vw;
+    line-height: 0.9;
     letter-spacing: var(--tracking-display);
     font-weight: var(--weight-medium);
     color: var(--mono-0);
@@ -153,35 +124,24 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Beställn
     display: inline-block;
   }
 
-  /* 2 — the story and the close-up. */
-  .cb--story .cb__frame {
-    aspect-ratio: 1;
-  }
-
-  .cb__story {
+  .cb__info {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3);
     max-width: var(--measure);
   }
 
-  .cb__story a {
+  .cb__info a:not(.cb__btn) {
     text-decoration: underline;
     text-underline-offset: var(--space-1);
   }
 
-  /* 3 — the chain and how to buy it. */
-  .cb--buy .cb__frame {
-    aspect-ratio: var(--phi) / 1;
-  }
-
-  .cb__buy {
-    display: grid;
-    justify-items: start;
-    gap: var(--space-3);
-  }
-
   .cb__facts {
-    display: grid;
-    gap: var(--space-1);
     color: var(--color-fg-muted);
+  }
+
+  .cb__facts .t-num {
+    color: var(--color-fg);
   }
 
   .cb__btn {
@@ -195,36 +155,44 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Beställn
   }
 
   @media (min-width: 768px) {
-    .cb--cross .cb__photo {
-      grid-column: 7 / span 5;
-      grid-row: 1;
+    /* One screen: the photo is as tall as the screen allows; title on top, the rest at its foot. */
+    .cb {
+      grid-template-rows: auto 1fr;
+      min-height: 100svh;
+      row-gap: var(--space-8);
+    }
+
+    /* The photo is exactly as tall as the title and the text beside it (top to top, foot to foot),
+       and starts left of centre so the title runs across it. */
+    .cb__photo {
+      position: relative;
+      grid-column: 6 / -1;
+      grid-row: 1 / span 2;
+    }
+
+    /* Out of the flow, so the text alone sets the height; the photo fills it, its width following. */
+    .cb__frame {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      height: 100%;
     }
 
     .cb__title {
-      grid-column: 2 / -1;
+      grid-column: 1 / -1;
       grid-row: 1;
+      align-self: start;
+      font-size: min(15vw, calc(var(--type-9) * var(--phi)));
     }
 
-    .cb__story {
-      grid-column: 2 / span 5;
-      grid-row: 1;
+    .cb__pair .cb__line {
+      display: inline-block;
     }
 
-    .cb--story .cb__photo {
-      grid-column: 8 / span 4;
-      grid-row: 1;
-    }
-
-    .cb--buy {
-      align-items: end;
-    }
-
-    .cb--buy .cb__photo {
-      grid-column: 1 / span 8;
-    }
-
-    .cb__buy {
-      grid-column: 9 / -1;
+    .cb__info {
+      grid-column: 1 / span 5;
+      grid-row: 2;
+      align-self: end;
     }
   }
 </style>

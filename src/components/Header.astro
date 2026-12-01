@@ -139,12 +139,32 @@ const links = [
       const y = scrollY;
       const away = y > lastY && y > header.offsetHeight && !header.contains(document.activeElement);
       header.classList.toggle("is-away", away);
-      // Past the top the mark and the buttons carry their own paper, so they never sit on the page's text.
-      header.classList.toggle("is-solid", y > header.offsetHeight);
       lastY = y;
+      tone();
     },
     { passive: true },
   );
+
+  // The header takes the theme of whatever lies under its middle: ink on paper, paper on ink. It sets
+  // its own data-theme, so the colour tokens swap and it eases over.
+  let toning = 0;
+  const tone = () => {
+    if (toning) return;
+    toning = requestAnimationFrame(() => {
+      toning = 0;
+      const y = header.offsetHeight / 2;
+      // Skip the header itself and anything without size (browser extensions add empty elements).
+      const under = document.elementsFromPoint(innerWidth / 2, y).find((el) => {
+        if (header.contains(el)) return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      });
+      const theme = under?.closest<HTMLElement>("[data-theme]")?.dataset.theme ?? "light";
+      if (header.dataset.theme !== theme) header.dataset.theme = theme;
+    });
+  };
+  tone();
+  addEventListener("resize", tone);
 </script>
 
 <style>
@@ -157,34 +177,14 @@ const links = [
     display: flex;
     align-items: center;
     justify-content: space-between;
-    /* The header floats over every page; difference keeps it readable on paper, ink and photos. */
-    color: var(--mono-0);
-    mix-blend-mode: difference;
-    transition: translate var(--duration-610) var(--ease-out);
+    color: var(--color-fg);
+    transition:
+      translate var(--duration-610) var(--ease-out),
+      color var(--duration-377) var(--ease-out);
   }
 
   .header:global(.is-away) {
     translate: 0 -100%;
-  }
-
-  /* Past the top the bar stays see-through, but the mark and the buttons each carry a little paper,
-     so they stand clear of the text scrolling under them. The padding is taken back with a negative
-     margin, so the words don't move. */
-  .header:global(.is-solid) {
-    color: var(--color-fg);
-    mix-blend-mode: normal;
-  }
-
-  .header a,
-  .header button {
-    margin-inline: calc(var(--space-1) * -1);
-    padding-inline: var(--space-1);
-    transition: background-color var(--duration-233) var(--ease-out);
-  }
-
-  .header:global(.is-solid) a,
-  .header:global(.is-solid) button {
-    background: var(--color-bg);
   }
 
   .header__end {
