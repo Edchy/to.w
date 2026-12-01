@@ -12,8 +12,8 @@
 // tone: "silver" (polished), "ink" (dark as the dot; it turns silver when you pick it up), or "settle"
 // (silver above, darkening to ink as it comes down into its place in the word).
 // scribble: a word written by hand under the mark once the ring has taken its place (push and gather).
-// smile: after the scribble, a smiley drawn in the ring (a lab idea: ?smil=streck, just the face in
-// blue; ?smil=fylld, the inside painted blue first and the face on top in paper).
+// smile: after the scribble, a smiley drawn in the ring: the inside painted blue first and the face on
+// top in paper (?smil=streck instead: just the face, in blue).
 type Props = { sequence: "push" | "gather" | "reduce"; tone?: "silver" | "ink" | "settle"; intro?: boolean; scribble?: string; smile?: boolean };
 const { sequence, tone = "silver", intro = false, scribble, smile = false } = Astro.props;
 
@@ -121,9 +121,9 @@ const faces = [
   // The word under the mark, then the "'s" after the W.
   const scribbleEl = hero.querySelector<SVGSVGElement>(".hero__scribble");
   const sEl = hero.querySelector<SVGSVGElement>(".hero__s");
-  // The smiley in the ring, after the "'s": painted first in the "fylld" version (?smil=fylld).
+  // The smiley in the ring, after the "'s": painted first, unless ?smil=streck.
   const smileEl = hero.querySelector<SVGSVGElement>("[data-smile]");
-  const filled = new URLSearchParams(location.search).get("smil") === "fylld";
+  const filled = new URLSearchParams(location.search).get("smil") !== "streck";
   if (smileEl) smileEl.dataset.variant = filled ? "fylld" : "streck";
   const smileStrokes = smileEl
     ? [...smileEl.querySelectorAll<SVGPathElement>(filled ? "path" : ".hero__face")].map((path) => {
