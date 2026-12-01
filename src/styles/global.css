@@ -1,6 +1,6 @@
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
-@import "@fontsource/nothing-you-could-do/latin-400.css";
+@import "@fontsource/gaegu/latin-400.css"; /* the hand face being tried (was Nothing You Could Do) */
 @import "./tokens.css";
 
 /* ── Reset ───────────────────────────────────────────── */

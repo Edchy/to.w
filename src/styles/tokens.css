@@ -57,7 +57,7 @@
   /* Font families */
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", monospace;
-  --font-hand: "Nothing You Could Do", "Bradley Hand", cursive;
+  --font-hand: "Gaegu", "Bradley Hand", cursive; /* trying Gaegu; was "Nothing You Could Do" */
 
   /* ─────────────────────────────────────────────────────────
      2. SPACING — Fibonacci × baseline

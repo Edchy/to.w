@@ -51,12 +51,16 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
     </div>
 
     <h2 class="cb__title" id={titleId}>
-      {lines.map((line) => (
-        <span class="cb__row">
-          {line.map((w) => {
-            const { text, italic } = word(w);
-            return <span class="cb__line"><span data-rise>{italic ? <i>{text}</i> : text}</span></span>;
-          })}
+      {["base", "over"].map((layer) => (
+        <span class={`cb__words cb__words--${layer}`} aria-hidden={layer === "over" ? "true" : undefined} data-words={layer}>
+          {lines.map((line) => (
+            <span class="cb__row">
+              {line.map((w) => {
+                const { text, italic } = word(w);
+                return <span class="cb__line"><span data-rise>{italic ? <i>{text}</i> : text}</span></span>;
+              })}
+            </span>
+          ))}
         </span>
       ))}
     </h2>
@@ -72,15 +76,33 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
 <script>
   import { gsap, reduced } from "../../lab/motion";
 
+  // The blue copy of the title shows only where the title lies over the big photo: it is cut to the
+  // photo's rectangle, measured against the title.
+  document.querySelectorAll<HTMLElement>("[data-collab]").forEach((section) => {
+    const title = section.querySelector<HTMLElement>(".cb__title")!;
+    const over = section.querySelector<HTMLElement>('[data-words="over"]')!;
+    const photo = section.querySelector<HTMLElement>(".cb__photo--main .cb__frame")!;
+    const cut = () => {
+      const t = title.getBoundingClientRect();
+      const p = photo.getBoundingClientRect();
+      over.style.clipPath = `inset(${p.top - t.top}px ${t.right - p.right}px ${t.bottom - p.bottom}px ${p.left - t.left}px)`;
+    };
+    new ResizeObserver(cut).observe(section);
+    cut();
+  });
+
   if (!reduced) {
     document.querySelectorAll<HTMLElement>("[data-collab]").forEach((section) => {
-      gsap.from(section.querySelectorAll("[data-rise]"), {
-        yPercent: 110,
-        duration: 1.597,
-        ease: "expo.out",
-        stagger: 0.144,
-        scrollTrigger: { trigger: section.querySelector(".cb__title"), start: "top 80%" },
-      });
+      // Both layers of the title rise together, word for word.
+      section.querySelectorAll("[data-words]").forEach((layer) =>
+        gsap.from(layer.querySelectorAll("[data-rise]"), {
+          yPercent: 110,
+          duration: 1.597,
+          ease: "expo.out",
+          stagger: 0.144,
+          scrollTrigger: { trigger: section.querySelector(".cb__title"), start: "top 80%" },
+        }),
+      );
 
       // As in the exhibition: each photo opens like a shutter while settling from a slight zoom,
       // the ones beside the big one a beat after it.
@@ -160,8 +182,20 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
     line-height: 0.9;
     letter-spacing: var(--tracking-display);
     font-weight: var(--weight-medium);
-    color: var(--mono-0);
-    mix-blend-mode: difference;
+  }
+
+  /* Two layers of the same words: ink, and over it the blue, shown only over the photo (see the script;
+     until it has measured, the blue stays hidden). */
+  .cb__words {
+    display: block;
+  }
+
+  .cb__words--over {
+    position: absolute;
+    inset: 0;
+    color: var(--logo-blue);
+    clip-path: inset(100%);
+    pointer-events: none;
   }
 
   /* Each word is a window it rises into. The window reaches a little past the letters (and is taken
