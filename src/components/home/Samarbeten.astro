@@ -1,9 +1,10 @@
 ---
-// Samarbeten: the current collab (src/data/collabs.ts) and the earlier ones (src/data/history.ts) in one
-// pinned stage. Each owns one of the room's grounds and pours in over the last as you scroll: a circle
-// of colour growing from an edge. Its photos sit in the room's shapes (arch, circle, blob) and drift at
-// different depths; its text is small, bottom left. The current one carries its price and the button.
-// Reduced motion: the collabs simply follow one another, each a screen of its colour.
+// Samarbeten: the current collab (src/data/collabs.ts) and the earlier ones (src/data/history.ts) on one
+// screen, the newest showing. "← 1 / 4 →" (or a swipe) pours the next in over it: its ground, from the
+// room's palette, grows as a circle from an edge; its photos, in the room's shapes (arch, circle, blob),
+// rise in at different depths and turn from grey to colour. Scrolling past, they drift by depth. The
+// stage itself pours in as the section arrives. Its text is small, bottom left; the current one carries
+// its price and the button.
 import { Image } from "astro:assets";
 import { CONTACT_EMAIL_HREF } from "../../config/site";
 import { collabs } from "../../data/collabs";
@@ -57,26 +58,20 @@ const GROUNDS = [
 // Where the photos sit: shape, place on a phone (m…) and from 768 (in % of the stage; width in % of
 // the screen), and depth (how far it drifts).
 const SLOTS = [
-  { shape: "arch", mx: 6, my: 12, mw: 40, x: 46, y: 12, w: 21, depth: 1 },
-  { shape: "circle", mx: 54, my: 15, mw: 34, x: 71, y: 8, w: 16, depth: 0.6 },
-  { shape: "blob", mx: 60, my: 31, mw: 26, x: 73, y: 52, w: 14, depth: 1.5 },
-  { shape: "circle", mx: 44, my: 38, mw: 18, x: 56, y: 64, w: 10, depth: 0.8 },
+  { shape: "arch", mx: 6, my: 22, mw: 36, x: 46, y: 12, w: 21, depth: 1 },
+  { shape: "circle", mx: 56, my: 23, mw: 30, x: 71, y: 8, w: 16, depth: 0.6 },
+  { shape: "blob", mx: 58, my: 38, mw: 22, x: 73, y: 52, w: 14, depth: 1.5 },
+  { shape: "circle", mx: 40, my: 44, mw: 15, x: 56, y: 64, w: 10, depth: 0.8 },
 ];
 ---
 
-<section class="sam" aria-labelledby="sam-title" style={`--n: ${items.length}`} data-sam>
+<section class="sam" aria-labelledby="sam-title" data-sam>
   <div class="sam__stage">
     {items.map((item, i) => {
       const g = GROUNDS[i % GROUNDS.length];
       return (
-        <article class="sam__layer" style={`--ground: var(${g.ground})`} data-theme={g.dark ? "dark" : undefined} data-from={g.from} data-layer>
+        <article class="sam__layer" style={`--ground: var(${g.ground})`} inert={i > 0} aria-label={`${i + 1} av ${items.length}: ${item.title}`} data-theme={g.dark ? "dark" : undefined} data-from={g.from} data-dark={g.dark ? "" : undefined} data-layer>
           <div class="sam__inner container">
-            {i === 0 ? (
-              <h2 class="eyebrow t-label sam__eyebrow" id="sam-title">Samarbeten</h2>
-            ) : (
-              <p class="eyebrow t-label sam__eyebrow" aria-hidden="true">Samarbeten</p>
-            )}
-
             <div class="sam__text">
               <h3 class="t-h2 sam__title">
                 {item.title}
@@ -116,6 +111,14 @@ const SLOTS = [
         </article>
       );
     })}
+    <div class="sam__nav container" data-theme={GROUNDS[0].dark ? "dark" : undefined} data-nav>
+      <h2 class="eyebrow t-label sam__eyebrow" id="sam-title">Samarbeten</h2>
+      <div class="sam__steps">
+        <button class="sam__arrow t-label" type="button" data-step="-1" aria-label="Föregående samarbete">←</button>
+        <p class="t-label t-num" aria-live="polite"><span data-count>1</span> / {items.length}</p>
+        <button class="sam__arrow t-label" type="button" data-step="1" aria-label="Nästa samarbete">→</button>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -134,35 +137,82 @@ const SLOTS = [
     });
   });
 
-  if (section && !reduce) {
+  if (section) {
+    const stage = section.querySelector<HTMLElement>(".sam__stage")!;
+    const nav = section.querySelector<HTMLElement>("[data-nav]")!;
+    const count = section.querySelector<HTMLElement>("[data-count]")!;
     const layers = [...section.querySelectorAll<HTMLElement>("[data-layer]")];
     const media = layers.map((l) => [...l.querySelectorAll<HTMLElement>("[data-depth]")]);
     const clamp = (v: number) => Math.min(1, Math.max(0, v));
     const smooth = (v: number) => v * v * (3 - 2 * v);
-    const POUR = 0.55; // screens of scroll a colour takes to pour in
+    const POUR = 1400; // ms for a colour to pour in
 
-    // l: screens since this layer started pouring. The first pours as the section arrives, the rest
-    // one screen apart while it's pinned.
-    const tick = () => {
-      const top = section.getBoundingClientRect().top;
+    // How far each layer has poured in (0–1); the first is in from the start.
+    const poured: number[] = layers.map((_, i) => (i === 0 ? 1 : 0));
+    let current = 0;
+    let started = 0;
+
+    const draw = () => {
       const vh = innerHeight;
-      const t = -top / vh;
-      let active = 0;
+      const top = section.getBoundingClientRect().top;
+      // The stage pours in as the section arrives; then everything drifts by depth as it scrolls past.
+      const arrive = reduce ? 1 : smooth(clamp((vh * 0.9 - top) / (vh * 0.6)));
+      stage.style.clipPath = arrive >= 1 ? "none" : `circle(${(arrive * 150).toFixed(2)}% at 50% 100%)`;
+      const pass = clamp((vh - top) / (vh * 2)); // 0 as it enters, 1 as it leaves
       layers.forEach((layer, i) => {
-        const l = t - i + 0.6;
-        const f = smooth(clamp(l / POUR));
-        if (f > 0.5) active = i;
+        const f = poured[i];
         layer.style.clipPath = f >= 1 ? "none" : `circle(${(f * 150).toFixed(2)}% at ${layer.dataset.from})`;
-        const colour = smooth(clamp((l - 0.35) / 0.3));
+        const colour = smooth(clamp((f - 0.5) / 0.5)) * smooth(clamp((arrive - 0.6) / 0.4));
         media[i].forEach((m) => {
           const depth = Number(m.dataset.depth);
-          const y = ((0.5 - l) * 0.18 + (1 - f) * 0.25) * depth * vh;
-          m.style.translate = `0 ${y.toFixed(1)}px`;
+          const y = ((0.5 - pass) * 0.25 + (1 - f) * 0.3) * depth * vh;
+          m.style.translate = `0 ${reduce ? 0 : y.toFixed(1)}px`;
           m.style.filter = `grayscale(${(1 - colour).toFixed(3)})`;
         });
       });
-      layers.forEach((layer, i) => layer.classList.toggle("is-active", i === active));
     };
+
+    // Pour layer n in over the one showing.
+    const animate = (now: number) => {
+      const f = reduce ? 1 : smooth(clamp((now - started) / POUR));
+      poured[current] = f;
+      draw();
+      if (f < 1) requestAnimationFrame(animate);
+    };
+    const go = (n: number) => {
+      const next = (n + layers.length) % layers.length;
+      if (next === current) return;
+      layers[current].querySelectorAll("video").forEach((v) => v.pause());
+      layers.forEach((layer, i) => {
+        layer.style.zIndex = i === next ? "2" : i === current ? "1" : "0";
+        layer.inert = i !== next;
+      });
+      current = next;
+      poured[current] = 0;
+      count.textContent = String(current + 1);
+      if (layers[current].hasAttribute("data-dark")) nav.dataset.theme = "dark";
+      else delete nav.dataset.theme;
+      started = performance.now();
+      requestAnimationFrame(animate);
+    };
+
+    section.querySelectorAll<HTMLButtonElement>("[data-step]").forEach((b) =>
+      b.addEventListener("click", () => go(current + Number(b.dataset.step))),
+    );
+
+    // A sideways swipe on a touch screen steps too.
+    let from: { x: number; y: number } | null = null;
+    stage.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "touch") from = { x: e.clientX, y: e.clientY };
+    });
+    stage.addEventListener("pointerup", (e) => {
+      if (!from) return;
+      const dx = e.clientX - from.x;
+      const dy = e.clientY - from.y;
+      from = null;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) go(current + (dx < 0 ? 1 : -1));
+    });
+    stage.addEventListener("pointercancel", () => (from = null));
 
     let queued = false;
     const request = () => {
@@ -170,35 +220,22 @@ const SLOTS = [
       queued = true;
       requestAnimationFrame(() => {
         queued = false;
-        tick();
+        draw();
       });
     };
     addEventListener("scroll", request, { passive: true });
     addEventListener("resize", request);
-    tick();
-
-    // Tabbing into a collab that isn't showing scrolls to it.
-    layers.forEach((layer, i) =>
-      layer.addEventListener("focusin", () => {
-        if (layer.classList.contains("is-active")) return;
-        scrollTo({ top: section.getBoundingClientRect().top + scrollY + (i + 0.1) * innerHeight, behavior: "instant" });
-      }),
-    );
+    draw();
   }
 </script>
 
 <style>
-  /* One screen to arrive in, then one screen per collab, and a little to rest on the last. */
-  .sam {
-    position: relative;
-    height: calc((var(--n) + 0.4) * 100svh);
-  }
-
+  /* One screen; the collabs take turns on it. */
   .sam__stage {
-    position: sticky;
-    top: 0;
+    position: relative;
     height: 100svh;
     overflow: hidden;
+    touch-action: pan-y;
   }
 
   .sam__layer {
@@ -207,24 +244,55 @@ const SLOTS = [
     background: var(--ground);
     color: var(--color-fg);
     clip-path: circle(0);
-    pointer-events: none;
     /* Its own stacking, so its text never rises above the layer poured over it (once the clip is off). */
     isolation: isolate;
-  }
-
-  .sam__layer.is-active {
-    pointer-events: auto;
   }
 
   .sam__inner {
     position: relative;
     height: 100%;
-    padding-block: var(--space-8);
+    padding-block: var(--space-13) var(--space-8);
+  }
+
+  /* The heading and "← 1 / 4 →" across the top, over every layer, in the showing one's ink. */
+  .sam__nav {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: calc(var(--z-content) + 2); /* over the layers (0–2) */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    /* Clear of the fixed header (one --space-8 tall). */
+    padding-block-start: var(--space-13);
+    color: var(--color-fg);
+    pointer-events: none;
   }
 
   .sam__eyebrow {
-    position: relative;
-    z-index: var(--z-content);
+    margin: 0;
+  }
+
+  .sam__steps {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    pointer-events: auto;
+  }
+
+  .sam__arrow {
+    width: var(--space-5);
+    height: var(--space-5);
+    border: var(--border-hairline) solid currentColor;
+    border-radius: var(--radius-round);
+    transition:
+      background-color var(--duration-233) var(--ease-out),
+      color var(--duration-233) var(--ease-out);
+  }
+
+  .sam__arrow:hover,
+  .sam__arrow:focus-visible {
+    background: var(--color-fg);
+    color: var(--color-bg);
   }
 
   /* The text, small and quiet, at the bottom left (under the photos on a phone). */
@@ -373,29 +441,6 @@ const SLOTS = [
       left: calc(var(--x) * 1%);
       top: calc(var(--y) * 1%);
       width: calc(var(--w) * min(1vw, 1.6svh));
-    }
-  }
-
-  /* No pinning: each collab is a screen of its colour, one after another. */
-  @media (prefers-reduced-motion: reduce) {
-    .sam {
-      height: auto;
-    }
-
-    .sam__stage {
-      position: static;
-      height: auto;
-    }
-
-    .sam__layer {
-      position: relative;
-      min-height: 100svh;
-      clip-path: none;
-      pointer-events: auto;
-    }
-
-    .sam__inner {
-      min-height: 100svh;
     }
   }
 </style>
