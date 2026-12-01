@@ -397,6 +397,8 @@ const faces = [
             written = w;
             scribbleEl.dispatchEvent(new CustomEvent("scribble:progress", { detail: w }));
           }
+          // It sits over the ring's layer: out of the way while the ring is in the hand.
+          scribbleEl.style.opacity = String(1 - l);
         }
 
         // Screen circle for hit testing (outer diameter = scale).
@@ -506,15 +508,17 @@ const faces = [
     inset-block-end: var(--space-13);
   }
 
-  /* Under the mark, from the dot rightwards, like a note in pen. */
+  /* Big, across the foot of the mark and over the ring, like pen scrawled on the screen. */
   .hero :global(.hero__scribble) {
     position: absolute;
-    z-index: var(--z-content);
+    /* Above the ring's canvas, below the header. */
+    z-index: calc(var(--z-header) - 1);
     inset-inline-start: 50%;
-    inset-block-end: var(--space-3);
+    inset-block-end: var(--space-8);
     /* One-off: sized to the viewport like the mark. */
-    width: 30vw;
-    rotate: -3deg;
+    width: 64vw;
+    translate: -44% 0;
+    rotate: -5deg;
     color: var(--logo-blue);
     pointer-events: none;
   }

@@ -1,0 +1,118 @@
+---
+import Lab from "../../layouts/Lab.astro";
+---
+
+<Lab slug="penna">
+  <main class="pen">
+    <h1 class="visually-hidden">Skriv silversmycken för hand</h1>
+    <svg class="pen__paper" data-paper aria-label="Skrivyta"></svg>
+    <div class="pen__tools">
+      <button class="t-label" type="button" data-undo>Ångra</button>
+      <button class="t-label" type="button" data-clear>Rensa</button>
+      <button class="t-label pen__save" type="button" data-save>Spara</button>
+      <a class="t-label" href="/lab/hem/">Se den →</a>
+    </div>
+  </main>
+</Lab>
+
+<script>
+  import { smooth, normalise, HAND_KEY, type Pt, type Strokes } from "../../lab/pen";
+
+  const paper = document.querySelector<SVGSVGElement>("[data-paper]")!;
+  const save = document.querySelector<HTMLButtonElement>("[data-save]")!;
+  const NS = "http://www.w3.org/2000/svg";
+
+  let strokes: Strokes = [];
+  let current: { pts: Pt[]; path: SVGPathElement } | null = null;
+
+  const at = (e: PointerEvent): Pt => {
+    const r = paper.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
+  };
+
+  paper.addEventListener("pointerdown", (e) => {
+    paper.setPointerCapture(e.pointerId);
+    const path = document.createElementNS(NS, "path");
+    paper.append(path);
+    current = { pts: [at(e)], path };
+    path.setAttribute("d", smooth(current.pts));
+  });
+
+  paper.addEventListener("pointermove", (e) => {
+    if (!current) return;
+    // Every sample the device gives, but not points closer than a couple of pixels (they only add wobble).
+    for (const ev of e.getCoalescedEvents?.() ?? [e]) {
+      const p = at(ev);
+      const last = current.pts[current.pts.length - 1];
+      if (Math.hypot(p[0] - last[0], p[1] - last[1]) > 2.5) current.pts.push(p);
+    }
+    current.path.setAttribute("d", smooth(current.pts));
+  });
+
+  const lift = () => {
+    if (!current) return;
+    strokes.push(current.pts);
+    current = null;
+    save.textContent = "Spara";
+  };
+  paper.addEventListener("pointerup", lift);
+  paper.addEventListener("pointercancel", lift);
+
+  document.querySelector("[data-undo]")!.addEventListener("click", () => {
+    strokes.pop();
+    paper.lastElementChild?.remove();
+  });
+
+  document.querySelector("[data-clear]")!.addEventListener("click", () => {
+    strokes = [];
+    paper.replaceChildren();
+    localStorage.removeItem(HAND_KEY);
+  });
+
+  // Kept in this browser (the hero uses it straight away) and copied, so it can be pasted in for good.
+  save.addEventListener("click", async () => {
+    if (!strokes.length) return;
+    const json = JSON.stringify(normalise(strokes));
+    localStorage.setItem(HAND_KEY, json);
+    try {
+      await navigator.clipboard.writeText(json);
+    } catch {}
+    save.textContent = "Sparad ✓";
+  });
+</script>
+
+<style>
+  .pen {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    grid-template-rows: 1fr auto;
+  }
+
+  .pen__paper {
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: crosshair;
+    fill: none;
+    stroke: var(--logo-blue);
+    stroke-width: var(--space-1);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    /* A line to write on, at the golden section. */
+    background: linear-gradient(var(--color-rule), var(--color-rule)) 0 61.8% / 100% var(--border-hairline) no-repeat;
+  }
+
+  .pen__tools {
+    display: flex;
+    gap: var(--space-3);
+    justify-content: center;
+    padding-block: var(--space-3) var(--space-13);
+  }
+
+  .pen__save {
+    padding: var(--space-1) var(--space-2);
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
+</style>
