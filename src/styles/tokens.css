@@ -40,6 +40,13 @@
   --mono-6: oklch(16% 0 0);    /* ink */
   --logo-blue: rgb(0, 60, 248); /* from the live site */
 
+  /* Grounds for the product cutouts only (being tried): bold, poster-like, so silver stands out. */
+  --bg-cobalt: oklch(45% 0.25 264);
+  --bg-tomato: oklch(63% 0.22 30);
+  --bg-lime: oklch(88% 0.2 125);
+  --bg-pink: oklch(78% 0.15 350);
+  --bg-ochre: oklch(75% 0.15 80);
+
   /* Type scale: 1rem × √φⁿ */
   --type--2: 0.618rem;     /* 9.9px */
   --type--1: 0.786rem;     /* 12.6px */
