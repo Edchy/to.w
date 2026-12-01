@@ -139,7 +139,7 @@ const links = [
       const y = scrollY;
       const away = y > lastY && y > header.offsetHeight && !header.contains(document.activeElement);
       header.classList.toggle("is-away", away);
-      // Past the top it carries its own paper, so it never sits on top of the page's text.
+      // Past the top the mark and the buttons carry their own paper, so they never sit on the page's text.
       header.classList.toggle("is-solid", y > header.offsetHeight);
       lastY = y;
     },
@@ -167,10 +167,24 @@ const links = [
     translate: 0 -100%;
   }
 
+  /* Past the top the bar stays see-through, but the mark and the buttons each carry a little paper,
+     so they stand clear of the text scrolling under them. The padding is taken back with a negative
+     margin, so the words don't move. */
   .header:global(.is-solid) {
-    background: var(--color-bg);
     color: var(--color-fg);
     mix-blend-mode: normal;
+  }
+
+  .header a,
+  .header button {
+    margin-inline: calc(var(--space-1) * -1);
+    padding-inline: var(--space-1);
+    transition: background-color var(--duration-233) var(--ease-out);
+  }
+
+  .header:global(.is-solid) a,
+  .header:global(.is-solid) button {
+    background: var(--color-bg);
   }
 
   .header__end {
