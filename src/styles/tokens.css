@@ -39,7 +39,6 @@
   --mono-5: oklch(32% 0 0);    /* secondary ink */
   --mono-6: oklch(16% 0 0);    /* ink */
   --logo-blue: rgb(0, 60, 248); /* from the live site */
-  --logo-blue-light: oklch(74% 0.14 264); /* the same blue lifted, for ink backgrounds */
 
   /* Type scale: 1rem × √φⁿ */
   --type--2: 0.618rem;     /* 9.9px */
@@ -128,7 +127,6 @@
   --color-rule: var(--mono-2);
   --color-rule-strong: var(--mono-3);
   --color-focus: var(--mono-6);
-  --color-accent: var(--logo-blue);
   --color-selection-bg: var(--mono-6);
   --color-selection-fg: var(--mono-0);
 
@@ -211,7 +209,6 @@
   --color-rule: var(--mono-5);
   --color-rule-strong: var(--mono-4);
   --color-focus: var(--mono-0);
-  --color-accent: var(--logo-blue-light);
   --color-selection-bg: var(--mono-0);
   --color-selection-fg: var(--mono-6);
 }

@@ -1,5 +1,5 @@
 ---
-// Samarbete: one collaboration (from src/data/collabs.ts), a dark section about one screen tall in the
+// Samarbete: one collaboration (from src/data/collabs.ts), a paper section about one screen tall in the
 // exhibition's language (09). The big photo, and beside it the others stacked (two or three: their
 // height is shared out, so any count fits); the title runs across the big photo, inverted where they
 // overlap, at a size that grows with the screen; the story, the facts and the button sit bottom left,
@@ -27,7 +27,7 @@ const [storyBefore, storyAfter = ""] = collab.story.split("{partner}");
 const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.order.subject)}&body=${encodeURIComponent(collab.order.body)}`;
 ---
 
-<section class="collab" data-theme="dark" aria-labelledby={titleId} data-collab>
+<section class="collab" aria-labelledby={titleId} data-collab>
   <div class="cb container">
     <div class="cb__photos" style={`--others: ${rest.length}`}>
       <div class="cb__gallery">
@@ -189,7 +189,7 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
     font-family: var(--font-hand);
     font-size: var(--size-lead);
     line-height: 0;
-    color: var(--color-accent);
+    color: var(--logo-blue);
     white-space: nowrap;
   }
 
