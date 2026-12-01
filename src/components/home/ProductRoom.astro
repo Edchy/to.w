@@ -26,7 +26,7 @@ const pieces = await Promise.all(
 const walk = `${Math.max(2, pieces.length) * 50}svh`;
 ---
 
-<section class="proom" aria-labelledby="proom-title" data-proom>
+<section class="proom section" aria-labelledby="proom-title" data-proom>
   <h2 class="eyebrow t-label container proom__title" id="proom-title">Smycken</h2>
 
   <ol role="list" class="proom__list container" data-proom-list>
@@ -272,15 +272,10 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
 </script>
 
 <style>
-  .proom__title {
-    padding-block-start: var(--space-21);
-  }
-
   /* Without WebGL: the pieces as a list (the script hides it when the room runs). */
   .proom__list:not([hidden]) {
     display: grid;
     gap: var(--space-3);
-    padding-block-end: var(--space-21);
   }
 
   .proom__item {

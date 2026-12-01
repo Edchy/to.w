@@ -154,14 +154,15 @@ h3 {
   text-transform: uppercase;
 }
 
-/* A homepage section: generous room above and below, and one small title at the top (the label
-   style, quiet). Every section uses these, so the rhythm stays the same down the page. */
+/* A homepage section and its one small title (the label style, quiet). These two set the page's
+   rhythm, and no section sets its own: --space-8 above and below each section (so --space-13 + 3
+   between two), --space-5 from the title to what it names. Inside a section: --space-2 / --space-3. */
 .section {
-  padding-block: var(--space-21);
+  padding-block: var(--space-8);
 }
 
 .eyebrow {
-  margin-block-end: var(--space-8);
+  margin-block-end: var(--space-5);
   font-size: var(--type--2);
   color: var(--color-fg-muted);
 }
