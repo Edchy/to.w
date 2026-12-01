@@ -5,7 +5,7 @@
 import "lenis/dist/lenis.css";
 import Base from "../../layouts/Base.astro";
 import RingMark from "../../components/RingMark.astro";
-import Campaign from "../../components/home/Campaign.astro";
+import Collab from "../../components/home/Collab.astro";
 import NewPieces from "../../components/home/NewPieces.astro";
 import Exhibition from "../../components/Exhibition.astro";
 import Eget from "../../components/home/Eget.astro";
@@ -20,7 +20,7 @@ const picks = products.filter((p) => !p.isNew).slice(0, 4);
   <RingMark sequence="gather" tone="ink" scribble="silversmycken" />
 
   <div class="rest">
-    <Campaign />
+    <Collab />
     <NewPieces products={products} />
     <section class="picks" aria-labelledby="picks-title">
       <h2 class="visually-hidden" id="picks-title">Smycken</h2>

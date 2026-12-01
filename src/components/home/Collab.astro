@@ -1,0 +1,291 @@
+---
+// Samarbete: one collaboration (from src/data/collabs.ts), a dark section about one screen tall in the
+// exhibition's language (09). The big photo, and beside it the others stacked (two or three: their
+// height is shared out, so any count fits); the title runs across the big photo, inverted where they
+// overlap, at a size that grows with the screen; the story, the facts and the button sit bottom left,
+// ending where the photos end. The partner's name is in the hand face, in blue: it's their collab too.
+// Text: the title, one body size, the button's caps.
+import { Image } from "astro:assets";
+import { CONTACT_EMAIL_HREF } from "../../config/site";
+import { collabs, type Collab } from "../../data/collabs";
+
+type Props = { collab?: Collab };
+const { collab = collabs[0] } = Astro.props;
+const [main, ...rest] = collab.photos;
+const titleId = `collab-${collab.slug}`;
+
+// Words into lines, as titleLines says (a phone gives each word its own line regardless).
+const lines: string[][] = [];
+let at = 0;
+for (const n of collab.titleLines) {
+  lines.push(collab.title.slice(at, at + n));
+  at += n;
+}
+const word = (w: string) => (w.startsWith("*") && w.endsWith("*") ? { text: w.slice(1, -1), italic: true } : { text: w, italic: false });
+
+const [storyBefore, storyAfter = ""] = collab.story.split("{partner}");
+const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.order.subject)}&body=${encodeURIComponent(collab.order.body)}`;
+---
+
+<section class="collab" data-theme="dark" aria-labelledby={titleId} data-collab>
+  <div class="cb container">
+    <div class="cb__photos" style={`--others: ${rest.length}`}>
+      <div class="cb__gallery">
+        <figure class="cb__photo cb__photo--main photo-reveal">
+          <span class="cb__frame" data-cb-reveal>
+            <Image class="photo" src={main.src} alt={main.alt} widths={[800, 1400]} sizes="(min-width: 768px) 40vw, 100vw" />
+          </span>
+        </figure>
+        {rest.length > 0 && (
+          <div class="cb__others">
+            {rest.map((photo) => (
+              <figure class="cb__photo cb__photo--other photo-reveal">
+                <span class="cb__frame" data-cb-reveal>
+                  <Image class="photo" src={photo.src} alt={photo.alt} widths={[400, 800]} sizes="(min-width: 768px) 20vw, 33vw" />
+                </span>
+              </figure>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+
+    <h2 class="cb__title" id={titleId}>
+      {lines.map((line) => (
+        <span class="cb__row">
+          {line.map((w) => {
+            const { text, italic } = word(w);
+            return <span class="cb__line"><span data-rise>{italic ? <i>{text}</i> : text}</span></span>;
+          })}
+        </span>
+      ))}
+    </h2>
+
+    <div class="cb__info t-body">
+      <p>{storyBefore}<a class="cb__partner" href={collab.partner.href}>{collab.partner.name}</a>{storyAfter}</p>
+      <p class="cb__facts"><span class="t-num">{collab.price}</span> {collab.facts}</p>
+      <a class="cb__btn t-label" href={orderHref}>Beställ via e-post ↗</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap, reduced } from "../../lab/motion";
+
+  if (!reduced) {
+    document.querySelectorAll<HTMLElement>("[data-collab]").forEach((section) => {
+      gsap.from(section.querySelectorAll("[data-rise]"), {
+        yPercent: 110,
+        duration: 1.597,
+        ease: "expo.out",
+        stagger: 0.144,
+        scrollTrigger: { trigger: section.querySelector(".cb__title"), start: "top 80%" },
+      });
+
+      // As in the exhibition: each photo opens like a shutter while settling from a slight zoom,
+      // the ones beside the big one a beat after it.
+      section.querySelectorAll<HTMLElement>("[data-cb-reveal]").forEach((frame, i) => {
+        gsap
+          .timeline({ scrollTrigger: { trigger: section.querySelector(".cb__photos"), start: "top 75%" }, delay: i * 0.144 })
+          .from(frame, { clipPath: "inset(100% 0% 0% 0%)", duration: 1.597, ease: "expo.out" })
+          .fromTo(frame.querySelector("img"), { scale: 1.25 }, { scale: 1, duration: 2.584, ease: "expo.out" }, 0);
+      });
+    });
+  }
+</script>
+
+<style>
+  .collab {
+    background: var(--color-bg);
+    color: var(--color-fg);
+  }
+
+  .cb {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: var(--space-5);
+    padding-block: var(--space-13);
+  }
+
+  /* On a phone the wrappers step aside: the big photo, the others in a row under it, then the text. */
+  .cb__photos,
+  .cb__gallery {
+    display: contents;
+  }
+
+  .cb__photo--main,
+  .cb__title {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .cb__others {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: grid;
+    grid-template-columns: repeat(var(--others), minmax(0, 1fr));
+    gap: var(--gutter);
+  }
+
+  .cb__info {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  .cb__frame {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 1 / var(--phi);
+  }
+
+  .cb__photo--other .cb__frame {
+    aspect-ratio: 4 / 5;
+  }
+
+  .cb__frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* One-off: the title grows with the screen and always runs across the big photo. On a phone each
+     word takes a line, so it can be as wide as the screen; from 768 words share lines as the collab
+     says, up to a golden step over the largest type size. */
+  .cb__title {
+    align-self: end;
+    position: relative;
+    z-index: var(--z-content);
+    font-size: 23vw;
+    line-height: 0.9;
+    letter-spacing: var(--tracking-display);
+    font-weight: var(--weight-medium);
+    color: var(--mono-0);
+    mix-blend-mode: difference;
+  }
+
+  /* Each word is a window it rises into. The window reaches a little past the letters (and is taken
+     back with a negative margin), so an italic's overhang isn't cut off. */
+  .cb__line {
+    display: block;
+    overflow: hidden;
+    padding-inline-end: 0.15em;
+    margin-inline-end: -0.15em;
+  }
+
+  .cb__line > span {
+    display: inline-block;
+  }
+
+  .cb__info {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3);
+    max-width: var(--measure);
+  }
+
+  /* The partner, in the hand face and the blue: the one name in the story that should be seen. */
+  .cb__partner {
+    font-family: var(--font-hand);
+    font-size: var(--size-h3);
+    line-height: 0;
+    color: var(--logo-blue);
+    white-space: nowrap;
+  }
+
+  .cb__partner:hover {
+    text-decoration: underline;
+    text-decoration-thickness: var(--border-hairline);
+    text-underline-offset: 0.12em;
+  }
+
+  .cb__facts {
+    color: var(--color-fg-muted);
+  }
+
+  .cb__facts .t-num {
+    color: var(--color-fg);
+  }
+
+  .cb__btn {
+    display: inline-flex;
+    align-items: center;
+    height: var(--space-8);
+    margin-block-start: var(--space-2);
+    padding-inline: var(--space-3);
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
+
+  @media (min-width: 768px) {
+    /* About one screen: the title on top, the rest at its foot; the photos are exactly as tall as the
+       two together (top to top, foot to foot). */
+    .cb {
+      grid-template-rows: auto 1fr;
+      min-height: 100svh;
+      row-gap: var(--space-8);
+    }
+
+    .cb__photos {
+      display: block;
+      position: relative;
+      grid-column: 6 / -1;
+      grid-row: 1 / span 2;
+    }
+
+    /* Out of the flow, so the text alone sets the height. The big photo fills it, its width following;
+       the others share the same height between them, each as wide as its share makes it. */
+    .cb__gallery {
+      display: flex;
+      gap: var(--gutter);
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+    }
+
+    .cb__photo--main .cb__frame {
+      height: 100%;
+    }
+
+    .cb__others {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gutter);
+    }
+
+    .cb__photo--other .cb__frame {
+      height: calc((100% - (var(--others) - 1) * var(--gutter)) / var(--others));
+    }
+
+    .cb__photo--other {
+      height: 100%;
+      display: contents;
+    }
+
+    .cb__title {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      align-self: start;
+      font-size: min(15vw, calc(var(--type-9) * var(--phi)));
+    }
+
+    .cb__row {
+      display: block;
+    }
+
+    .cb__row .cb__line {
+      display: inline-block;
+    }
+
+    /* A word space between words on one line. */
+    .cb__row .cb__line + .cb__line {
+      margin-inline-start: 0.25em;
+    }
+
+    .cb__info {
+      grid-column: 1 / span 5;
+      grid-row: 2;
+      align-self: end;
+    }
+  }
+</style>
