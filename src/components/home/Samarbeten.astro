@@ -143,7 +143,8 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
                   </figure>
                 ) : (
                   <figure class={cls} style={place} data-depth={s.depth}>
-                    <Image class="sam__img" src={m.src} alt={m.alt} widths={[400, 800]} sizes="(min-width: 1280px) 30vw, 50vw" draggable="false" />
+                    {/* A cutout stays lossless (PNG): WebP smears its edge. */}
+                    <Image class="sam__img" src={m.src} alt={m.alt} widths={[400, 800]} sizes="(min-width: 1280px) 30vw, 50vw" format={free ? "png" : "webp"} draggable="false" />
                   </figure>
                 );
               })}
