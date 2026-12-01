@@ -35,10 +35,11 @@ const prints = [
 <footer class="footer" data-theme="dark" data-footer data-variant="signatur">
   <script is:inline>
     (() => {
+      const known = ["signatur", "ord", "ljusbord"];
       const pick = new URLSearchParams(location.search).get("sidfot");
-      if (pick) localStorage.setItem("tow:sidfot", pick);
-      const v = pick || localStorage.getItem("tow:sidfot");
-      if (v) document.currentScript.parentElement.dataset.variant = v;
+      if (known.includes(pick)) localStorage.setItem("tow:sidfot", pick);
+      const v = known.includes(pick) ? pick : localStorage.getItem("tow:sidfot");
+      if (known.includes(v)) document.currentScript.parentElement.dataset.variant = v;
     })();
   </script>
 
