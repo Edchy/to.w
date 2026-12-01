@@ -139,6 +139,8 @@ const links = [
       const y = scrollY;
       const away = y > lastY && y > header.offsetHeight && !header.contains(document.activeElement);
       header.classList.toggle("is-away", away);
+      // Past the top it carries its own paper, so it never sits on top of the page's text.
+      header.classList.toggle("is-solid", y > header.offsetHeight);
       lastY = y;
     },
     { passive: true },
@@ -163,6 +165,12 @@ const links = [
 
   .header:global(.is-away) {
     translate: 0 -100%;
+  }
+
+  .header:global(.is-solid) {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    mix-blend-mode: normal;
   }
 
   .header__end {
