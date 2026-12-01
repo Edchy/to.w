@@ -12,11 +12,11 @@ import type { LabProduct } from "../../lab/data";
 type Props = { products: LabProduct[] };
 const ordered = [...Astro.props.products.filter((p) => p.isNew), ...Astro.props.products.filter((p) => !p.isNew)];
 
-// The cutouts, by piece (the file is named after the piece, without å/ä/ö).
-const files = import.meta.glob<{ default: ImageMetadata }>("../../assets/img/cutouts/*.png", { eager: true });
+// The cutouts, by piece: each lives with the piece's photos, src/content/jewelry/<piece>/<name>-cutout.png.
+const files = import.meta.glob<{ default: ImageMetadata }>("../../content/jewelry/*/*-cutout.png", { eager: true });
 const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const cutoutFor = async (slug: string) => {
-  const file = Object.entries(files).find(([path]) => path.endsWith(`/${plain(slug)}.png`));
+  const file = Object.entries(files).find(([path]) => plain(path.split("/").at(-2)!) === plain(slug));
   return file ? (await getImage({ src: file[1].default, width: 1000, format: "webp" })).src : null;
 };
 const pieces = await Promise.all(
