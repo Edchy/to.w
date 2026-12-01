@@ -518,8 +518,9 @@ const faces = [
     position: absolute;
     inset-inline-start: 100%;
     inset-block-start: 0.06em;
-    height: 0.42em;
-    width: auto;
+    /* Its width is fixed (and its height follows the hand), so any hand ends inside the screen. */
+    width: 0.28em;
+    height: auto;
     margin-inline-start: 0.02em;
     color: var(--logo-blue);
     rotate: -4deg;

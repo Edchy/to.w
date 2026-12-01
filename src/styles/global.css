@@ -15,6 +15,8 @@
 html {
   -webkit-text-size-adjust: none;
   text-size-adjust: none;
+  /* Nothing may push the page sideways. clip, not hidden: it makes no scroll container, so sticky still works. */
+  overflow-x: clip;
 }
 
 body {
