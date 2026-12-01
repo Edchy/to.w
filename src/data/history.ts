@@ -14,7 +14,8 @@ import typEttStripes from "../assets/img/history/typ-ett-stripes.avif";
  * are hers, from earlier versions of the site. In `text`, {name} becomes the link of the same name in
  * `people`. Media: photos, or a video with its poster (played in place).
  */
-export type Media = { src: ImageMetadata; alt: string } | { video: string; poster: ImageMetadata; alt: string };
+/** `cutout`: a photo with its background removed (a PNG), shown free on the ground, not in a shape. */
+export type Media = { src: ImageMetadata; alt: string; cutout?: boolean } | { video: string; poster: ImageMetadata; alt: string };
 export type PastCollab = {
   slug: string;
   title: string;

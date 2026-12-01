@@ -133,7 +133,8 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
               {item.media.slice(0, 4).map((m, j) => {
                 const s = slots[j];
                 const place = `--x:${s.x};--w:${s.w};${s.y === undefined ? "--floor:1" : `--y:${s.y}`}`;
-                const cls = `sam__media sam__media--${s.shape}${s.y === undefined ? " sam__media--floor" : ""}`;
+                const free = "cutout" in m && m.cutout;
+                const cls = `sam__media ${free ? "sam__media--free" : `sam__media--${s.shape}`}${s.y === undefined ? " sam__media--floor" : ""}`;
                 return "video" in m ? (
                   <figure class={cls} style={place} data-depth={s.depth} data-video>
                     <Image class="sam__img" src={m.poster} alt="" widths={[400, 800]} sizes="(min-width: 1280px) 30vw, 50vw" draggable="false" />
@@ -432,6 +433,16 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
   .sam__media--blob {
     aspect-ratio: 1 / 1.1;
     border-radius: 63% 37% 54% 46% / 55% 48% 52% 45%;
+  }
+
+  /* A cutout: no shape, just the piece on the ground. */
+  .sam__media--free {
+    overflow: visible;
+  }
+
+  .sam__media--free .sam__img {
+    height: auto;
+    object-fit: contain;
   }
 
   .sam__img {
