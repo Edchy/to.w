@@ -11,3 +11,5 @@ _Log mistakes and hard-won lessons here so they don't repeat._
 - GSAP 3 sets the CSS individual-transform properties (`scale`, `translate`, `rotate`) to `none` on any element it tweens. A CSS `scale: …` on such an element is silently lost: animate or set that scale through GSAP (or put it on a wrapper).
 - `@astrojs/netlify` 7 always starts Netlify's edge-function emulator in `astro dev`; with the installed Deno it fails (`unexpected argument '--allow-scripts'`) and logs an unhandled rejection. The adapter has no option for it, so `astro.config.mjs` loads the adapter only for builds; the dev server serves the `prerender = false` API without it.
 - Again (Om, Kurser): a default like `.section > * { grid-column: 1 / -1 }` outranks `.child` placements in media queries once Astro scopes both. Write such defaults as `:where(.section > *)`.
+
+- **Dev server missed edits made by a script.** Files rewritten with python/sed sometimes keep being served stale by `astro dev`. Run `touch <file>` and check the served module with curl before judging a change in the browser.
