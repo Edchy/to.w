@@ -2,7 +2,6 @@ import type { ImageMetadata } from "astro";
 import necklace from "../assets/img/collaboration/chronic-but-iconic-necklace.jpg";
 import pendant from "../assets/img/collaboration/chronic-but-iconic-pendant.jpg";
 import chain from "../assets/img/collaboration/chronic-but-iconic-chain.jpg";
-import knot from "../assets/img/collaboration/barndiabetesfonden-knot.png";
 
 /**
  * A collaboration, shown on the homepage by the Collab section. Add a new one here and it takes the
@@ -17,24 +16,18 @@ export type Collab = {
   partner: { name: string; href: string };
   /** The story; {partner} is where the partner's name goes, as a link. */
   story: string;
+  /** The price, shown large beside the button, with a short note after it (e.g. shipping). */
   price: string;
-  /** One line after the price: material, size, delivery. */
-  facts: string;
+  priceNote?: string;
+  /** What it's made of, size, delivery: read at the end of the story. */
+  details: string;
   order: { subject: string; body: string };
   photos: { src: ImageMetadata; alt: string }[];
   /**
-   * A mark laid over the photos in the brand blue (its file is used as a shape), revealed left to right
-   * as you scroll. With `end`, a thread grows out of the partner link's underline and joins the mark
-   * there, so link, thread and mark read as one line:
-   *   at    — the loose end, as fractions of the image (x, y);
-   *   dir   — the way the line runs on from it into the mark (x, y);
-   *   width — the line's thickness there, as a fraction of the image's height.
+   * A knot drawn freehand in the brand blue: the partner link's underline runs on out of the text,
+   * over the photos, ties a knot and leaves off the edge of the screen. `label` names what it is.
    */
-  mark?: {
-    src: ImageMetadata;
-    alt: string;
-    end?: { at: [number, number]; dir: [number, number]; width: number };
-  };
+  knot?: { label: string };
 };
 
 export const collabs: Collab[] = [
@@ -46,7 +39,8 @@ export const collabs: Collab[] = [
     story:
       "Ett halsband för Barndiabetesfonden, gjort tillsammans med {partner}. Berlocken bär orden chronic but iconic: det går att leva med en kronisk sjukdom och ändå vara stark, stolt och helt unik. 240 kr av varje halsband går direkt till fonden.",
     price: "850 kr",
-    facts: "inkl. frakt. Berlock i återvunnet sterling silver, ca 15 × 15 mm, kedja 45 cm. Leverans ca 2–3 veckor.",
+    priceNote: "inkl. frakt",
+    details: "Berlock i återvunnet sterling silver, ca 15 × 15 mm, kedja 45 cm. Leverans ca 2–3 veckor.",
     order: {
       subject: "Beställning: Chronic but Iconic",
       body: ["Jag vill beställa halsbandet Chronic but Iconic (850 kr inkl. frakt).", "", "Antal: 1", "Namn:", "Leveransadress:"].join("\r\n"),
@@ -56,10 +50,6 @@ export const collabs: Collab[] = [
       { src: pendant, alt: "Berlocken på nära håll, med orden chronic but iconic ingraverade." },
       { src: chain, alt: "Hänget på sin silverkedja mot en blågrå bakgrund." },
     ],
-    mark: {
-      src: knot,
-      alt: "Barndiabetesfondens symbol: ett rep med en knut.",
-      end: { at: [0.018, 0.9403], dir: [1, 0.08], width: 0.106 },
-    },
+    knot: { label: "Barndiabetesfondens symbol: en knut." },
   },
 ];

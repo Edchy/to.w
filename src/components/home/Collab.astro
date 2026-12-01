@@ -2,10 +2,10 @@
 // Samarbete: one collaboration (from src/data/collabs.ts), a dark section about one screen tall in the
 // exhibition's language (09). The big photo, and beside it the others stacked (two or three: their
 // height is shared out, so any count fits); the title runs across the big photo, inverted where they
-// overlap, at a size that grows with the screen; the story, the facts and the button sit bottom left,
-// ending where the photos end. The partner's name is in the hand face, in blue: it's their collab too.
-// Text: the title, one body size, the button's caps.
-import { Image, getImage } from "astro:assets";
+// overlap, at a size that grows with the screen; the price and the button, then the story, sit bottom
+// left, ending where the photos end. The partner's name is bold and blue with a hand-drawn underline,
+// and with a knot the underline runs on out of the text and ties it over the photos.
+import { Image } from "astro:assets";
 import { CONTACT_EMAIL_HREF } from "../../config/site";
 import { collabs, type Collab } from "../../data/collabs";
 
@@ -28,9 +28,6 @@ const [storyBefore, afterPartner = ""] = collab.story.split("{partner}");
 const stop = afterPartner.search(/[.!?]\s/);
 const partnerEnd = stop === -1 ? afterPartner : afterPartner.slice(0, stop + 1);
 const storyRest = stop === -1 ? "" : afterPartner.slice(stop + 2);
-// The mark is a shape filled with the brand blue (its image is used as a mask), so it's always the
-// token's blue whatever colour the file is.
-const mark = collab.mark && { ...collab.mark, url: (await getImage({ src: collab.mark.src, width: 1600, format: "png" })).src };
 const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.order.subject)}&body=${encodeURIComponent(collab.order.body)}`;
 ---
 
@@ -56,20 +53,10 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
           </div>
         )}
       </div>
-      {mark && (
-        <span
-          class="cb__mark"
-          role="img"
-          aria-label={mark.alt}
-          style={`--mark: url("${mark.url}"); aspect-ratio: ${mark.src.width} / ${mark.src.height}`}
-          data-mark
-          data-end={mark.end && JSON.stringify(mark.end)}
-        ></span>
-      )}
     </div>
 
-    {mark?.end && (
-      <svg class="cb__thread" aria-hidden="true" data-thread><path class="cb__guide" /><path class="cb__body" /></svg>
+    {collab.knot && (
+      <svg class="cb__thread" role="img" aria-label={collab.knot.label} data-thread><path class="cb__guide" /><path class="cb__body" /></svg>
     )}
 
     <h2 class="cb__title" id={titleId}>
@@ -84,9 +71,11 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
     </h2>
 
     <div class="cb__info t-body">
-      <p>{storyBefore}<a class="cb__partner" href={collab.partner.href}>{collab.partner.name}</a>{partnerEnd}{storyRest && <br />}{storyRest}</p>
-      <p class="cb__facts"><span class="t-num">{collab.price}</span> {collab.facts}</p>
-      <a class="cb__btn t-label" href={orderHref}>Beställ via e-post ↗</a>
+      <div class="cb__buy">
+        <p class="cb__price"><span class="t-lead t-num">{collab.price}</span>{collab.priceNote && <span class="t-muted"> {collab.priceNote}</span>}</p>
+        <a class="cb__btn t-label" href={orderHref}>Beställ via e-post ↗</a>
+      </div>
+      <p>{storyBefore}<a class="cb__partner" href={collab.partner.href}>{collab.partner.name}</a>{partnerEnd}{storyRest && <br />}{storyRest} {collab.details}</p>
     </div>
   </div>
 </section>
@@ -94,131 +83,158 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
 <script>
   import { gsap, reduced } from "../../lab/motion";
 
-  // The link, the thread and the mark as one line. As the partner's name comes up the screen, a thread
-  // grows out of the end of its underline, swelling from the underline's hairline to the mark's own
-  // thickness, and arrives at the mark's loose end; from there the mark is revealed along its length.
-  // One progress, measured from where the link is on screen each frame (so nothing above can put it
-  // out of step), drives both.
+  // The knot, drawn by the scroll. The partner link's underline runs on out of the text as one line,
+  // thin at first and swelling to a rope, ties a knot over the photos and leaves off the edge of the
+  // screen. From 768 it runs straight right from the link to a knot near the foot of the big photo and
+  // on across the others; on a phone (the link under the photos) it runs right to the margin, up it,
+  // and back left over the small photos, so there the knot is mirrored and leaves off the left edge.
+  // It is drawn as one filled shape (its two edges either side of the line), so its width can change.
+  // The knot, traced from Barndiabetesfonden's symbol (in its own units: 1777 × 578, the line ~60
+  // thick): from the loose end up into a big loop, through a figure-eight knot, and out in a wave.
+  // It starts at START running right.
+  const START: [number, number] = [20, 540];
+  const KNOT: [number, number][][] = [
+    [[150, 540], [270, 420], [320, 290]],
+    [[370, 160], [320, 40], [215, 30]],
+    [[110, 25], [60, 120], [95, 190]],
+    [[150, 290], [300, 330], [440, 325]],
+    [[560, 320], [640, 290], [700, 260]],
+    [[740, 200], [820, 230], [850, 310]],
+    [[880, 400], [930, 420], [960, 410]],
+    [[1060, 380], [1070, 250], [960, 215]],
+    [[880, 200], [850, 260], [850, 310]],
+    [[850, 380], [790, 420], [740, 410]],
+    [[660, 390], [640, 320], [700, 305]],
+    [[800, 290], [1000, 300], [1080, 305]],
+    [[1250, 300], [1290, 215], [1370, 215]],
+  ];
+  const WIDTH = 1777;
+  const ROPE = 60;
+
   document.querySelectorAll<HTMLElement>("[data-collab]").forEach((section) => {
     const cb = section.querySelector<HTMLElement>(".cb")!;
     const link = section.querySelector<HTMLElement>(".cb__partner");
-    const mark = section.querySelector<HTMLElement>("[data-mark]");
     const svg = section.querySelector<SVGSVGElement>("[data-thread]");
-    if (!link || !mark) return;
     const path = svg?.querySelector<SVGPathElement>(".cb__guide");
     const body = svg?.querySelector<SVGPathElement>(".cb__body");
-    const end = mark.dataset.end ? (JSON.parse(mark.dataset.end) as { at: [number, number]; dir: [number, number]; width: number }) : null;
+    const main = section.querySelector<HTMLElement>(".cb__photo--main");
+    const others = section.querySelector<HTMLElement>(".cb__others");
+    if (!link || !svg || !path || !body || !main) return;
 
-    // Where things are, relative to the section's grid (recomputed on resize).
-    let rope = 0;
     const HAIRLINE = 1.6;
-    const STEPS = 160;
-    // Along the guide: each sample's place, its width there, and how far along it is.
+    const STEPS = 400;
+    const wide = matchMedia("(min-width: 768px)");
+    // Along the line: each sample's place, its width there, and how far along it is.
     let samples: { x: number; y: number; w: number; s: number }[] = [];
     let total = 0;
-    // From 768 up the mark is turned so its loose end points straight back at the link, and lifted so
-    // that end sits on the underline's line: the thread then runs straight on to the right into it.
-    // On a phone there's no room beside the link, so the mark keeps its place and has no thread.
-    const wide = matchMedia("(min-width: 768px)");
-    let joined = false;
+
     const shape = () => {
-      if (!svg || !path || !body || !end) return;
-      mark.style.rotate = "";
-      mark.style.translate = "";
-      joined = wide.matches;
-      if (!joined) {
-        samples = [];
-        body.setAttribute("d", "");
-        return;
-      }
       const c = cb.getBoundingClientRect();
       const l = link.getBoundingClientRect();
       const em = parseFloat(getComputedStyle(link).fontSize);
+      const rel = (r: DOMRect) => ({ left: r.left - c.left, right: r.right - c.left, top: r.top - c.top, bottom: r.bottom - c.top, width: r.width });
       // The underline's right end (it sits just under the name; see .cb__partner::after).
       const a = { x: l.right - c.left, y: l.bottom - c.top + 0.1 * em };
-      // Turn the mark so the rope leaves its loose end running straight right.
-      const turnDeg = (-Math.atan2(end.dir[1], end.dir[0]) * 180) / Math.PI;
-      mark.style.rotate = `${turnDeg}deg`;
-      mark.style.translate = "0 0";
-      const turn = (turnDeg * Math.PI) / 180;
-      const w = mark.offsetWidth;
-      const h = mark.offsetHeight;
-      const rot = (x: number, y: number) => [x * Math.cos(turn) - y * Math.sin(turn), x * Math.sin(turn) + y * Math.cos(turn)];
-      const m = mark.getBoundingClientRect();
-      const [ox, oy] = rot((end.at[0] - 0.5) * w, (end.at[1] - 0.5) * h);
-      const b0 = { x: m.left + m.width / 2 + ox - c.left, y: m.top + m.height / 2 + oy - c.top };
-      // Lift it onto the underline's line, and keep a little run between the link and the rope.
-      const shiftX = Math.max(0, a.x + em * 3 - b0.x);
-      mark.style.translate = `${shiftX}px ${a.y - b0.y}px`;
-      const b = { x: b0.x + shiftX, y: a.y };
-      rope = end.width * h;
-      const over = rope * 0.6;
-      // Full width a little before the rope, so it meets it straight and whole.
-      const lead = Math.min(rope * 0.5, (b.x - a.x) * 0.3);
-      path.setAttribute("d", `M${a.x},${a.y} L${b.x + over},${a.y}`);
+      const photos = rel(section.querySelector<HTMLElement>(".cb__photos")!.getBoundingClientRect());
+      const o = others ? rel(others.getBoundingClientRect()) : rel(main.getBoundingClientRect());
+      let d = `M${a.x},${a.y}`;
+      let scale: number;
+      let x0: number;
+      let y0: number;
+      let side: number; // 1: left to right; -1: mirrored
+      let edge: number; // where the tail leaves the screen, in the knot's units
+      if (wide.matches) {
+        // Across the photos, the loose end on the underline's line.
+        side = 1;
+        const span = photos.width || c.width * 0.55;
+        scale = (span * 0.8) / WIDTH;
+        x0 = Math.max(a.x + em * 3, photos.left + span * 0.02) - START[0] * scale;
+        y0 = a.y - START[1] * scale;
+        edge = (innerWidth - c.left - x0) / scale + ROPE * 4;
+      } else {
+        // Over the foot of the small photos, mirrored; the line comes up the right margin to it.
+        side = -1;
+        const pad = parseFloat(getComputedStyle(cb).paddingInlineEnd) || 0;
+        const inner = c.width - pad;
+        scale = (inner * 0.92) / WIDTH;
+        const base = o.bottom - scale * 60;
+        x0 = inner * 0.98 + START[0] * scale;
+        y0 = base - START[1] * scale;
+        // Up the middle of the margin, clear of the words.
+        const xr = inner + pad / 2;
+        const r = Math.min(em, pad / 2);
+        // The top turn is wider: the line is nearly a rope by then.
+        const r2 = ROPE * scale * 2;
+        d += ` L${xr - r},${a.y} Q${xr},${a.y} ${xr},${a.y - r} L${xr},${base + r2} C${xr},${base + r2 * 0.45} ${xr - r2 * 0.45},${base} ${xr - r2},${base}`;
+        edge = (x0 + c.left) / scale + ROPE * 4;
+      }
+      const at = ([x, y]: [number, number]) => `${x0 + side * x * scale},${y0 + y * scale}`;
+      d += ` L${at(START)}`;
+      // How long the way in is: the line is full width from where it reaches the knot.
+      path.setAttribute("d", d);
+      const swellTo = path.getTotalLength();
+      for (const seg of KNOT) d += ` C${seg.map(at).join(" ")}`;
+      // The tail: down and up again, then off the edge.
+      d += ` C${at([1480, 215])} ${at([1540, 390])} ${at([1640, 400])}`;
+      d += ` S${at([edge - 200, 260])} ${at([edge, 290])}`;
+      path.setAttribute("d", d);
       total = path.getTotalLength();
-      const swellTo = b.x - a.x - lead;
+      const rope = ROPE * scale;
       const swell = (u: number) => u * u * u * (u * (6 * u - 15) + 10);
       samples = Array.from({ length: STEPS + 1 }, (_, i) => {
-        const at = (total * i) / STEPS;
-        const q = path.getPointAtLength(at);
-        const u = Math.min(1, at / swellTo);
-        return { x: q.x, y: q.y, s: at, w: HAIRLINE + (rope - HAIRLINE) * swell(u) };
+        const s = (total * i) / STEPS;
+        const q = path.getPointAtLength(s);
+        return { x: q.x, y: q.y, s, w: HAIRLINE + (rope - HAIRLINE) * swell(Math.min(1, s / swellTo)) };
       });
     };
 
     const clamp = (t: number) => Math.min(1, Math.max(0, t));
-    const THREAD = 0.45; // the share of the way spent on the thread; the mark has the rest
+    // The line as one filled shape, up to where the pen is, closed there with a round end.
     const draw = (p: number) => {
-      const t = clamp(p / THREAD);
-      const r = clamp((p - THREAD) / (1 - THREAD));
-      // The thread as one filled shape: its two edges, each half its width either side of the guide,
-      // up to where the pen is, closed there with a round end.
-      if (body && samples.length) {
-        const reach = t * total;
-        const pts = samples.filter((q) => q.s < reach);
-        if (t > 0 && pts.length) {
-          const last = samples[pts.length] ?? samples[samples.length - 1];
-          const prev = pts[pts.length - 1];
-          const f = Math.min(1, (reach - prev.s) / Math.max(1e-6, last.s - prev.s));
-          pts.push({ x: prev.x + (last.x - prev.x) * f, y: prev.y + (last.y - prev.y) * f, w: prev.w + (last.w - prev.w) * f, s: reach });
-        }
-        if (pts.length < 2) {
-          body.setAttribute("d", "");
-        } else {
-          const left: string[] = [];
-          const right: string[] = [];
-          pts.forEach((q, i) => {
-            const A = pts[Math.max(0, i - 1)];
-            const B = pts[Math.min(pts.length - 1, i + 1)];
-            const len = Math.hypot(B.x - A.x, B.y - A.y) || 1;
-            const nx = -(B.y - A.y) / len;
-            const ny = (B.x - A.x) / len;
-            left.push(`${q.x + (nx * q.w) / 2},${q.y + (ny * q.w) / 2}`);
-            right.push(`${q.x - (nx * q.w) / 2},${q.y - (ny * q.w) / 2}`);
-          });
-          const r = pts[pts.length - 1].w / 2;
-          body.setAttribute("d", `M${left.join(" L")} A${r},${r} 0 0 1 ${right[right.length - 1]} L${right.reverse().join(" L")} Z`);
-        }
+      const reach = p * total;
+      const pts = samples.filter((q) => q.s < reach);
+      if (p > 0 && pts.length) {
+        const next = samples[pts.length] ?? samples[samples.length - 1];
+        const prev = pts[pts.length - 1];
+        const f = Math.min(1, (reach - prev.s) / Math.max(1e-6, next.s - prev.s));
+        pts.push({ x: prev.x + (next.x - prev.x) * f, y: prev.y + (next.y - prev.y) * f, w: prev.w + (next.w - prev.w) * f, s: reach });
       }
-      // Without a thread, the mark simply has the whole way.
-      const k = end && joined ? r : clamp(p);
-      mark.style.clipPath = `inset(0 ${(1 - k) * 100}% 0 0)`;
+      if (pts.length < 2) {
+        body.setAttribute("d", "");
+        return;
+      }
+      const left: string[] = [];
+      const right: string[] = [];
+      pts.forEach((q, i) => {
+        const A = pts[Math.max(0, i - 1)];
+        const B = pts[Math.min(pts.length - 1, i + 1)];
+        const len = Math.hypot(B.x - A.x, B.y - A.y) || 1;
+        const nx = -(B.y - A.y) / len;
+        const ny = (B.x - A.x) / len;
+        left.push(`${q.x + (nx * q.w) / 2},${q.y + (ny * q.w) / 2}`);
+        right.push(`${q.x - (nx * q.w) / 2},${q.y - (ny * q.w) / 2}`);
+      });
+      const r = pts[pts.length - 1].w / 2;
+      body.setAttribute("d", `M${left.join(" L")} A${r},${r} 0 0 1 ${right[right.length - 1]} L${right.reverse().join(" L")} Z`);
     };
 
     if (reduced) {
-      shape();
-      draw(1);
-      new ResizeObserver(shape).observe(cb);
+      new ResizeObserver(() => {
+        shape();
+        draw(1);
+      }).observe(cb);
       return;
     }
 
-    // From the name at the bottom of the screen until it is a little above the middle.
+    // Drawn from when the name comes onto the screen, and nearly done by the time the whole section
+    // is in view (or, if it's taller than the screen, by the time its foot comes in).
     let frame = 0;
     const update = () => {
       frame = 0;
       const l = link.getBoundingClientRect();
-      draw(clamp((innerHeight * 0.92 - l.top) / (innerHeight * 0.55)));
+      const sec = section.getBoundingClientRect();
+      const run = Math.max(innerHeight * 0.3, (sec.bottom - l.top) * 0.85);
+      draw(clamp((innerHeight * 0.95 - l.top) / run));
     };
     const ask = () => (frame ||= requestAnimationFrame(update));
     new ResizeObserver(() => {
@@ -226,8 +242,10 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
       ask();
     }).observe(cb);
     addEventListener("scroll", ask, { passive: true });
-    shape();
-    update();
+    addEventListener("resize", () => {
+      shape();
+      ask();
+    });
   });
 
   if (!reduced) {
@@ -290,24 +308,7 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
     grid-row: 3;
   }
 
-  /* The mark: the brand blue in the knot's shape. On a phone it straddles the big photo and the row
-     of small ones under it (it shares their row and is lifted half its height). */
-  .cb__mark {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    align-self: start;
-    position: relative;
-    z-index: var(--z-content);
-    width: 92%;
-    justify-self: center;
-    translate: 0 -55%;
-    rotate: -6deg;
-    background: var(--logo-blue);
-    mask: var(--mark) center / contain no-repeat;
-    pointer-events: none;
-  }
-
-  /* The thread from the link to the mark: drawn over everything in the section, in the same blue. */
+  /* The knot: drawn over everything in the section, in the partner link's blue. */
   .cb {
     position: relative;
   }
@@ -387,7 +388,6 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
     max-width: var(--measure);
   }
 
-  /* The partner, in the hand face and the blue: the one name in the story that should be seen. */
   /* The partner: the text's own face, bold and blue, underlined with a loose hand-drawn line instead
      of a straight rule (an SVG stroke used as a mask, so it takes the link's colour). */
   /* The eyebrow names who made it: "Collab", then the partner × TO·W, a little brighter. */
@@ -425,19 +425,19 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
     translate: 0 -0.06em;
   }
 
-  .cb__facts {
-    color: var(--color-fg-muted);
-  }
-
-  .cb__facts .t-num {
-    color: var(--color-fg);
+  /* The price, larger, beside the button: what it costs and how to get it, read together. */
+  .cb__buy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+    margin-block-end: var(--space-3);
   }
 
   .cb__btn {
     display: inline-flex;
     align-items: center;
     height: var(--space-8);
-    margin-block-start: var(--space-2);
     padding-inline: var(--space-3);
     background: var(--color-fg);
     color: var(--color-bg);
@@ -471,16 +471,6 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
 
     .cb__photo--main .cb__frame {
       height: 100%;
-    }
-
-    /* Across the big photo and on over the small one below right; the script turns it and sets its
-       height so the rope's loose end meets the link's underline. */
-    .cb__mark {
-      position: absolute;
-      inset-block-start: 46%;
-      inset-inline-start: 18%;
-      width: 70%;
-      translate: none;
     }
 
     .cb__others {
