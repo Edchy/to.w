@@ -350,7 +350,7 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
     /* Sized by the card, not the screen: about a ninth of its width. */
     --sam-title: clamp(var(--type-5), 11cqw, var(--type-9));
     position: relative;
-    z-index: var(--z-content);
+    z-index: calc(var(--z-content) + 1); /* over the photos, cutouts included */
     font-size: var(--sam-title);
     line-height: round(up, calc(var(--sam-title) * var(--leading-display)), var(--baseline));
     width: max-content;
@@ -437,6 +437,7 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
 
   /* A cutout: no shape, just the piece on the ground. */
   .sam__media--free {
+    z-index: var(--z-content);
     overflow: visible;
   }
 
