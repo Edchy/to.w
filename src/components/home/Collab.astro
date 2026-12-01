@@ -185,18 +185,30 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
   }
 
   /* The partner, in the hand face and the blue: the one name in the story that should be seen. */
+  /* The partner: the text's own face, bold and blue, underlined with a loose hand-drawn line instead
+     of a straight rule (an SVG stroke used as a mask, so it takes the link's colour). */
   .cb__partner {
-    font-family: var(--font-hand);
-    font-size: var(--size-lead);
-    line-height: 0;
+    position: relative;
+    font-weight: var(--weight-semibold);
     color: var(--logo-blue);
+    text-decoration: none;
     white-space: nowrap;
   }
 
-  .cb__partner:hover {
-    text-decoration: underline;
-    text-decoration-thickness: var(--border-hairline);
-    text-underline-offset: 0.12em;
+  .cb__partner::after {
+    content: "";
+    position: absolute;
+    inset-inline: -0.05em;
+    inset-block-end: -0.3em;
+    height: 0.36em;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M1 6.5C9 4.2 15 7.4 24 5.6S38 3.2 47 5.2 61 7.6 70 5.1 85 3.4 92 5.4 97 6.2 99 4.4' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+    transition: translate var(--duration-233) var(--ease-out);
+  }
+
+  /* On hover the line gives a small nudge, like the pen went over it again. */
+  .cb__partner:hover::after {
+    translate: 0 -0.06em;
   }
 
   .cb__facts {
