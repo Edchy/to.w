@@ -1,0 +1,401 @@
+---
+// Samarbeten: the current collab (src/data/collabs.ts) and the earlier ones (src/data/history.ts) in one
+// pinned stage. Each owns one of the room's grounds and pours in over the last as you scroll: a circle
+// of colour growing from an edge. Its photos sit in the room's shapes (arch, circle, blob) and drift at
+// different depths; its text is small, bottom left. The current one carries its price and the button.
+// Reduced motion: the collabs simply follow one another, each a screen of its colour.
+import { Image } from "astro:assets";
+import { CONTACT_EMAIL_HREF } from "../../config/site";
+import { collabs } from "../../data/collabs";
+import { history, type Media } from "../../data/history";
+
+type Part = string | { name: string; href: string };
+type Item = {
+  slug: string;
+  title: string;
+  now?: boolean;
+  parts: Part[];
+  details?: string;
+  buy?: { price: string; note?: string; href: string };
+  more?: { label: string; href: string };
+  media: Media[];
+};
+
+// Text with {name} placeholders into strings and links.
+const split = (text: string, people: { name: string; href: string }[]): Part[] =>
+  text
+    .split(/(\{[^}]+\})/)
+    .filter(Boolean)
+    .map((p) => people.find((who) => `{${who.name}}` === p || (p === "{partner}" && people.length === 1)) ?? p);
+
+const current = collabs[0];
+const items: Item[] = [
+  {
+    slug: current.slug,
+    title: current.title.map((w) => w.replaceAll("*", "")).join(" "),
+    now: true,
+    parts: split(current.story, [current.partner]),
+    details: current.details,
+    buy: {
+      price: current.price,
+      note: current.priceNote,
+      href: `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(current.order.subject)}&body=${encodeURIComponent(current.order.body)}`,
+    },
+    media: current.photos,
+  },
+  ...history.map((c) => ({ slug: c.slug, title: c.title, parts: split(c.text, c.people), more: c.more, media: c.media })),
+];
+
+// Each collab's ground (and whether its ink is light), and the edge its colour pours in from.
+const GROUNDS = [
+  { ground: "--bg-cobalt", dark: true, from: "50% 100%" },
+  { ground: "--bg-pink", dark: false, from: "0% 100%" },
+  { ground: "--bg-ochre", dark: false, from: "100% 0%" },
+  { ground: "--bg-lime", dark: false, from: "50% 100%" },
+];
+
+// Where the photos sit: shape, place on a phone (m…) and from 768 (in % of the stage; width in % of
+// the screen), and depth (how far it drifts).
+const SLOTS = [
+  { shape: "arch", mx: 6, my: 12, mw: 40, x: 46, y: 12, w: 21, depth: 1 },
+  { shape: "circle", mx: 54, my: 15, mw: 34, x: 71, y: 8, w: 16, depth: 0.6 },
+  { shape: "blob", mx: 60, my: 31, mw: 26, x: 73, y: 52, w: 14, depth: 1.5 },
+  { shape: "circle", mx: 44, my: 38, mw: 18, x: 56, y: 64, w: 10, depth: 0.8 },
+];
+---
+
+<section class="sam" aria-labelledby="sam-title" style={`--n: ${items.length}`} data-sam>
+  <div class="sam__stage">
+    {items.map((item, i) => {
+      const g = GROUNDS[i % GROUNDS.length];
+      return (
+        <article class="sam__layer" style={`--ground: var(${g.ground})`} data-theme={g.dark ? "dark" : undefined} data-from={g.from} data-layer>
+          <div class="sam__inner container">
+            {i === 0 ? (
+              <h2 class="eyebrow t-label sam__eyebrow" id="sam-title">Samarbeten</h2>
+            ) : (
+              <p class="eyebrow t-label sam__eyebrow" aria-hidden="true">Samarbeten</p>
+            )}
+
+            <div class="sam__text">
+              <h3 class="t-h2 sam__title">
+                {item.title}
+                {item.now && <span class="t-label sam__now">Nu</span>}
+              </h3>
+              <p class="t-body">
+                {item.parts.map((p) =>
+                  typeof p === "string" ? p : <a class="sam__link" href={p.href} target="_blank" rel="noopener noreferrer">{p.name}</a>,
+                )}
+                {item.details && <span class="t-muted sam__details"> {item.details}</span>}
+              </p>
+              {item.buy && (
+                <div class="sam__buy">
+                  <p><span class="t-lead t-num">{item.buy.price}</span>{item.buy.note && <span class="t-muted"> {item.buy.note}</span>}</p>
+                  <a class="sam__btn t-label" href={item.buy.href}>Beställ via e-post ↗</a>
+                </div>
+              )}
+              {item.more && <a class="t-label sam__more" href={item.more.href} target="_blank" rel="noopener noreferrer">{item.more.label}</a>}
+            </div>
+
+            {item.media.map((m, j) => {
+              const s = SLOTS[j % SLOTS.length];
+              const place = `--mx:${s.mx};--my:${s.my};--mw:${s.mw};--x:${s.x};--y:${s.y};--w:${s.w}`;
+              return "video" in m ? (
+                <figure class={`sam__media sam__media--${s.shape}`} style={place} data-depth={s.depth} data-video>
+                  <Image class="sam__img" src={m.poster} alt="" widths={[400, 800]} sizes="(min-width: 768px) 22vw, 46vw" />
+                  <video class="sam__video" data-src={m.video} playsinline controls preload="none" aria-label={m.alt} hidden></video>
+                  <button class="sam__play" type="button" aria-label={`Spela: ${m.alt}`}></button>
+                </figure>
+              ) : (
+                <figure class={`sam__media sam__media--${s.shape}`} style={place} data-depth={s.depth}>
+                  <Image class="sam__img" src={m.src} alt={m.alt} widths={[400, 800]} sizes="(min-width: 768px) 22vw, 46vw" />
+                </figure>
+              );
+            })}
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</section>
+
+<script>
+  const section = document.querySelector<HTMLElement>("[data-sam]");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Play in place: the poster gives way to the video, which loads only now.
+  document.querySelectorAll<HTMLElement>(".sam [data-video]").forEach((figure) => {
+    const video = figure.querySelector("video")!;
+    figure.querySelector("button")!.addEventListener("click", () => {
+      video.src = video.dataset.src!;
+      video.hidden = false;
+      figure.classList.add("is-playing");
+      video.play();
+    });
+  });
+
+  if (section && !reduce) {
+    const layers = [...section.querySelectorAll<HTMLElement>("[data-layer]")];
+    const media = layers.map((l) => [...l.querySelectorAll<HTMLElement>("[data-depth]")]);
+    const clamp = (v: number) => Math.min(1, Math.max(0, v));
+    const smooth = (v: number) => v * v * (3 - 2 * v);
+    const POUR = 0.55; // screens of scroll a colour takes to pour in
+
+    // l: screens since this layer started pouring. The first pours as the section arrives, the rest
+    // one screen apart while it's pinned.
+    const tick = () => {
+      const top = section.getBoundingClientRect().top;
+      const vh = innerHeight;
+      const t = -top / vh;
+      let active = 0;
+      layers.forEach((layer, i) => {
+        const l = t - i + 0.6;
+        const f = smooth(clamp(l / POUR));
+        if (f > 0.5) active = i;
+        layer.style.clipPath = f >= 1 ? "none" : `circle(${(f * 150).toFixed(2)}% at ${layer.dataset.from})`;
+        const colour = smooth(clamp((l - 0.35) / 0.3));
+        media[i].forEach((m) => {
+          const depth = Number(m.dataset.depth);
+          const y = ((0.5 - l) * 0.18 + (1 - f) * 0.25) * depth * vh;
+          m.style.translate = `0 ${y.toFixed(1)}px`;
+          m.style.filter = `grayscale(${(1 - colour).toFixed(3)})`;
+        });
+      });
+      layers.forEach((layer, i) => layer.classList.toggle("is-active", i === active));
+    };
+
+    let queued = false;
+    const request = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        tick();
+      });
+    };
+    addEventListener("scroll", request, { passive: true });
+    addEventListener("resize", request);
+    tick();
+
+    // Tabbing into a collab that isn't showing scrolls to it.
+    layers.forEach((layer, i) =>
+      layer.addEventListener("focusin", () => {
+        if (layer.classList.contains("is-active")) return;
+        scrollTo({ top: section.getBoundingClientRect().top + scrollY + (i + 0.1) * innerHeight, behavior: "instant" });
+      }),
+    );
+  }
+</script>
+
+<style>
+  /* One screen to arrive in, then one screen per collab, and a little to rest on the last. */
+  .sam {
+    position: relative;
+    height: calc((var(--n) + 0.4) * 100svh);
+  }
+
+  .sam__stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  .sam__layer {
+    position: absolute;
+    inset: 0;
+    background: var(--ground);
+    color: var(--color-fg);
+    clip-path: circle(0);
+    pointer-events: none;
+    /* Its own stacking, so its text never rises above the layer poured over it (once the clip is off). */
+    isolation: isolate;
+  }
+
+  .sam__layer.is-active {
+    pointer-events: auto;
+  }
+
+  .sam__inner {
+    position: relative;
+    height: 100%;
+    padding-block: var(--space-8);
+  }
+
+  .sam__eyebrow {
+    position: relative;
+    z-index: var(--z-content);
+  }
+
+  /* The text, small and quiet, at the bottom left (under the photos on a phone). */
+  .sam__text {
+    position: absolute;
+    inset: auto var(--margin) var(--space-5);
+    z-index: var(--z-content);
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2);
+  }
+
+  /* One step smaller on a phone, where the text shares the screen with the photos. */
+  .sam__title {
+    font-size: var(--size-h3);
+    line-height: var(--lh-h3);
+  }
+
+  .sam__now {
+    margin-inline-start: var(--space-1);
+    color: var(--color-fg-muted);
+  }
+
+  /* Material, size and delivery: from 768 only (a phone has no room for them beside the photos). */
+  .sam__details {
+    display: none;
+  }
+
+  .sam__link {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: var(--border-hairline);
+  }
+
+  .sam__buy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin-block-start: var(--space-1);
+  }
+
+  .sam__btn {
+    display: inline-flex;
+    align-items: center;
+    height: var(--space-5);
+    padding-inline: var(--space-2);
+    border: var(--border-hairline) solid var(--color-fg);
+    transition:
+      background-color var(--duration-233) var(--ease-out),
+      color var(--duration-233) var(--ease-out);
+  }
+
+  .sam__btn:hover,
+  .sam__btn:focus-visible {
+    background: var(--color-fg);
+    color: var(--ground);
+  }
+
+  /* The photos: placed in % of the stage, sized by the screen, cut to the room's shapes. */
+  .sam__media {
+    position: absolute;
+    left: calc(var(--mx) * 1%);
+    top: calc(var(--my) * 1%);
+    width: calc(var(--mw) * 1vw);
+    overflow: hidden;
+    will-change: translate;
+  }
+
+  .sam__media--circle {
+    aspect-ratio: 1;
+    border-radius: var(--radius-round);
+  }
+
+  .sam__media--arch {
+    aspect-ratio: 1 / 1.3;
+    border-radius: 50% 50% 0 0 / 38% 38% 0 0;
+  }
+
+  .sam__media--blob {
+    aspect-ratio: 1 / 1.1;
+    border-radius: 63% 37% 54% 46% / 55% 48% 52% 45%;
+  }
+
+  .sam__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Hidden until played: the reset makes every video a block, which would beat [hidden]. */
+  .sam__video[hidden] {
+    display: none;
+  }
+
+  .sam__video:not([hidden]) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: var(--mono-6);
+  }
+
+  .sam__play {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    width: var(--space-8);
+    height: var(--space-8);
+    border-radius: var(--radius-round);
+    background: var(--mono-0);
+  }
+
+  .sam__play::before {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 54%;
+    translate: -50% -50%;
+    border-style: solid;
+    border-width: calc(var(--space-2) / 1.4) 0 calc(var(--space-2) / 1.4) var(--space-2);
+    border-color: transparent transparent transparent var(--mono-6);
+  }
+
+  .is-playing .sam__play {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .sam__title {
+      font-size: var(--size-h2);
+      line-height: var(--lh-h2);
+    }
+
+    .sam__details {
+      display: inline;
+    }
+
+    .sam__text {
+      max-width: calc(var(--split-minor) - var(--margin));
+      inset-block-end: var(--space-8);
+    }
+
+    .sam__media {
+      left: calc(var(--x) * 1%);
+      top: calc(var(--y) * 1%);
+      width: calc(var(--w) * min(1vw, 1.6svh));
+    }
+  }
+
+  /* No pinning: each collab is a screen of its colour, one after another. */
+  @media (prefers-reduced-motion: reduce) {
+    .sam {
+      height: auto;
+    }
+
+    .sam__stage {
+      position: static;
+      height: auto;
+    }
+
+    .sam__layer {
+      position: relative;
+      min-height: 100svh;
+      clip-path: none;
+      pointer-events: auto;
+    }
+
+    .sam__inner {
+      min-height: 100svh;
+    }
+  }
+</style>

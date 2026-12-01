@@ -22,3 +22,7 @@ the fallback list showed above the room; I only checked the room, scrolled strai
 whole section top to bottom.) The global reset also makes every `video` (and `img`) a block, so a
 hidden video needs an explicit `[hidden] { display: none }`. And a list with `role="list"` loses its
 padding to the reset, so `.container` on an `<ol>` has no side margins: wrap it instead.
+
+- **Stacked layers that drop their clip-path.** A clip-path makes a stacking context; once JS sets it to
+  `none`, children with a z-index escape and paint over the layers on top. Give each layer
+  `isolation: isolate`.
