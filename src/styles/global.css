@@ -161,43 +161,64 @@ h3 {
   padding-block: var(--space-8);
 }
 
-/* The title: in her hand, big, centred and a little tilted, in a colour each section picks
-   (--eyebrow-color; the logo blue if it doesn't). It writes itself in, left to right, as it comes up. */
+/* The title: a badge, a flower (public/badge-flower.svg) in a colour each section picks
+   (--eyebrow-color; the logo blue if it doesn't), the name inside in paper, in the label face. It sits
+   at the content's left edge, tilted, and turns and grows into place as it comes up. */
 .eyebrow {
-  --eyebrow-size: calc(var(--size-title) * var(--hand-scale));
-  width: fit-content;
+  --badge: calc(var(--space-13) + var(--space-3));
+  display: grid;
+  place-items: center;
+  width: var(--badge);
+  aspect-ratio: 1;
   margin-block-end: var(--space-5);
-  font-family: var(--font-hand);
-  font-weight: var(--weight-regular);
-  font-size: var(--eyebrow-size);
-  line-height: round(up, calc(var(--eyebrow-size) * var(--leading-heading)), var(--baseline));
-  letter-spacing: 0;
+  font-family: var(--font-mono);
+  font-size: var(--type--1);
+  line-height: var(--lh-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
   text-align: center;
-  color: var(--eyebrow-color, var(--logo-blue));
-  /* The hand's line is a fine pen; a touch of stroke makes it a marker at this size. */
-  -webkit-text-stroke: 0.025em currentColor;
-  rotate: -2deg;
+  color: var(--mono-0);
+  background: var(--eyebrow-color, var(--logo-blue));
+  mask: url("/badge-flower.svg") center / contain no-repeat;
+  rotate: -8deg;
+}
+
+/* In a container, the badge sits at its content's left edge (not centred in it). */
+.eyebrow.container {
+  width: var(--badge);
+  padding-inline: 0;
+  margin-inline: max(var(--margin), calc((100% - var(--container-max)) / 2 + var(--margin))) auto;
+}
+
+@media (min-width: 768px) {
+  .eyebrow {
+    --badge: var(--space-21);
+    font-size: var(--type-0);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .eyebrow {
-      animation: eyebrow-write linear both;
+      animation: eyebrow-in linear both;
       animation-timeline: view();
-      animation-range: entry 20% cover 35%;
+      animation-range: entry 10% cover 40%;
     }
   }
 }
 
-@keyframes eyebrow-write {
+@keyframes eyebrow-in {
   from {
-    clip-path: inset(-20% 100% -20% 0);
+    rotate: -60deg;
+    scale: 0.4;
   }
 
   to {
-    clip-path: inset(-20% 0 -20% 0);
+    rotate: -8deg;
+    scale: 1;
   }
 }
+
 
 /* Handwriting: the artist's hand. Scaled up inline so it keeps the parent's line-height (rhythm intact). */
 .t-hand {
