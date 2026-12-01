@@ -40,6 +40,7 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
           <span class="cb__frame" data-cb-reveal>
             <Image class="photo" src={main.src} alt={main.alt} widths={[800, 1400]} sizes="(min-width: 768px) 40vw, 100vw" />
           </span>
+          {collab.mark && <Image class="cb__mark" src={collab.mark.src} alt={collab.mark.alt} widths={[600, 1200]} sizes="(min-width: 768px) 30vw, 70vw" />}
         </figure>
         {rest.length > 0 && (
           <div class="cb__others">
@@ -135,6 +136,45 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
   .cb__info {
     grid-column: 1 / -1;
     grid-row: 3;
+  }
+
+  /* The mark lies across the foot of the big photo (clear of the title), a little askew, as if laid
+     on the print. */
+  .cb__photo--main {
+    position: relative;
+  }
+
+  .cb__mark {
+    position: absolute;
+    z-index: var(--z-content);
+    inset-block-end: 7%;
+    inset-inline-start: 50%;
+    width: 84%;
+    height: auto;
+    translate: -50% 0;
+    rotate: -6deg;
+    pointer-events: none;
+  }
+
+  /* It is revealed left to right along the rope as the photo comes into view (CSS scroll timeline,
+     tied to the photo itself; without one it is simply there). */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .cb__mark {
+        animation: mark-in linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 45%;
+      }
+    }
+  }
+
+  @keyframes mark-in {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
   }
 
   .cb__frame {

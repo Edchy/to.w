@@ -2,6 +2,7 @@ import type { ImageMetadata } from "astro";
 import necklace from "../assets/img/collaboration/chronic-but-iconic-necklace.jpg";
 import pendant from "../assets/img/collaboration/chronic-but-iconic-pendant.jpg";
 import chain from "../assets/img/collaboration/chronic-but-iconic-chain.jpg";
+import knot from "../assets/img/collaboration/barndiabetesfonden-knot.png";
 
 /**
  * A collaboration, shown on the homepage by the Collab section. Add a new one here and it takes the
@@ -21,6 +22,8 @@ export type Collab = {
   facts: string;
   order: { subject: string; body: string };
   photos: { src: ImageMetadata; alt: string }[];
+  /** A mark laid over the big photo, revealed left to right as you scroll (a transparent PNG or SVG). */
+  mark?: { src: ImageMetadata; alt: string };
 };
 
 export const collabs: Collab[] = [
@@ -42,5 +45,6 @@ export const collabs: Collab[] = [
       { src: pendant, alt: "Berlocken på nära håll, med orden chronic but iconic ingraverade." },
       { src: chain, alt: "Hänget på sin silverkedja mot en blågrå bakgrund." },
     ],
+    mark: { src: knot, alt: "Barndiabetesfondens symbol: ett rep med en knut." },
   },
 ];
