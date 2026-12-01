@@ -13,3 +13,4 @@ _Log mistakes and hard-won lessons here so they don't repeat._
 - Again (Om, Kurser): a default like `.section > * { grid-column: 1 / -1 }` outranks `.child` placements in media queries once Astro scopes both. Write such defaults as `:where(.section > *)`.
 
 - **Dev server missed edits made by a script.** Files rewritten with python/sed sometimes keep being served stale by `astro dev`. Run `touch <file>` and check the served module with curl before judging a change in the browser.
+- **Global `[data-reveal]` / `[data-speed]` selectors.** Exhibition animates every `[data-reveal]` on the page. A second section using the same attribute gets two "from hidden" tweens and stays hidden. Give each section its own attribute (e.g. `data-cb-reveal`) or scope the query.
