@@ -15,9 +15,10 @@ type Part = string | { name: string; href: string };
 type Item = {
   slug: string;
   title: string;
+  /** The title in words, a word wrapped in *…* set in italics. */
+  words: { text: string; italic: boolean }[];
   now?: boolean;
   parts: Part[];
-  details?: string;
   buy?: { price: string; note?: string; href: string };
   more?: { label: string; href: string };
   media: Media[];
@@ -35,9 +36,9 @@ const items: Item[] = [
   {
     slug: current.slug,
     title: current.title.map((w) => w.replaceAll("*", "")).join(" "),
+    words: current.title.map((w) => ({ text: w.replaceAll("*", ""), italic: w.startsWith("*") })),
     now: true,
     parts: split(current.story, [current.partner]),
-    details: current.details,
     buy: {
       price: current.price,
       note: current.priceNote,
@@ -45,7 +46,14 @@ const items: Item[] = [
     },
     media: current.photos,
   },
-  ...history.map((c) => ({ slug: c.slug, title: c.title, parts: split(c.text, c.people), more: c.more, media: c.media })),
+  ...history.map((c) => ({
+    slug: c.slug,
+    title: c.title,
+    words: c.title.split(" ").map((text) => ({ text, italic: false })),
+    parts: split(c.text, c.people),
+    more: c.more,
+    media: c.media,
+  })),
 ];
 
 // Each collab's ground, the ink its text takes on it, and the edge its colour pours in from.
@@ -98,20 +106,24 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
             data-card
           >
             <div class="sam__text">
-              <h3 class="t-h3">
-                {item.title}
+              <h3 class="t-title sam__title">
+                {item.words.map((w, k) => (
+                  <>
+                    {k > 0 && " "}
+                    {w.italic ? <em>{w.text}</em> : w.text}
+                  </>
+                ))}
                 {item.now && <span class="t-label sam__quiet sam__now">Nu</span>}
               </h3>
               <p class="t-body">
                 {item.parts.map((p) =>
                   typeof p === "string" ? p : <a class="sam__link" href={p.href} target="_blank" rel="noopener noreferrer">{p.name}</a>,
                 )}
-                {item.details && <span class="sam__quiet sam__details"> {item.details}</span>}
               </p>
               {item.buy && (
                 <div class="sam__buy">
-                  <p><span class="t-lead t-num">{item.buy.price}</span>{item.buy.note && <span class="sam__quiet"> {item.buy.note}</span>}</p>
-                  <a class="sam__btn t-label" href={item.buy.href}>Beställ via e-post ↗</a>
+                  <p><span class="t-h3 t-num">{item.buy.price}</span>{item.buy.note && <span class="sam__quiet"> {item.buy.note}</span>}</p>
+                  <a class="sam__btn t-body" href={item.buy.href}>Beställ via e-post ↗</a>
                 </div>
               )}
               {item.more && <a class="t-label sam__more" href={item.more.href} target="_blank" rel="noopener noreferrer">{item.more.label}</a>}
@@ -142,9 +154,9 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
   </div>
 
   <div class="sam__steps container">
-    <button class="sam__arrow t-label" type="button" data-step="-1" aria-label="Föregående samarbete">←</button>
+    <button class="sam__arrow t-lead" type="button" data-step="-1" aria-label="Föregående samarbete">←</button>
     <p class="t-label t-num" aria-live="polite"><span data-count>1</span> / {items.length}</p>
-    <button class="sam__arrow t-label" type="button" data-step="1" aria-label="Nästa samarbete">→</button>
+    <button class="sam__arrow t-lead" type="button" data-step="1" aria-label="Nästa samarbete">→</button>
   </div>
 </section>
 
@@ -181,8 +193,19 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
     let front = 0;
     const place = (i: number) => ((((i - pos) % n) + n + n / 2) % n) - n / 2;
 
+    // Each arrow wears the colours of the card it brings round.
+    const arrows = [...section.querySelectorAll<HTMLElement>("[data-step]")];
+    const paintArrows = (i: number) =>
+      arrows.forEach((a) => {
+        const to = cards[(i + Number(a.dataset.step) + n) % n];
+        a.style.setProperty("--ground", to.style.getPropertyValue("--ground"));
+        a.style.setProperty("--ink", to.style.getPropertyValue("--ink"));
+      });
+    paintArrows(0);
+
     const setFront = (i: number) => {
       if (i === front) return;
+      paintArrows(i);
       cards[front].querySelectorAll("video").forEach((v) => v.pause());
       front = i;
       cards.forEach((c, j) => (c.inert = j !== i));
@@ -305,27 +328,43 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
     grid-area: 1 / 1;
     display: grid;
     grid-template-rows: auto 1fr;
-    overflow: hidden;
     background: var(--ground);
     color: var(--ink);
+    container-type: inline-size;
     clip-path: circle(0);
     backface-visibility: hidden;
     transform-origin: 50% 50%;
   }
 
   /* The photos first on a phone (the text under them); beside the text from 768. */
+  /* The photos are clipped here, not by the card: a card with an aspect-ratio only grows to fit its
+     text while its overflow is visible. */
   .sam__photos {
     position: relative;
+    overflow: hidden;
     order: -1;
     aspect-ratio: 1 / 0.9;
   }
 
+  /* The text: the title big at the top, the story under it, the price and the button at the foot. */
   .sam__text {
-    display: grid;
-    align-content: end;
-    justify-items: start;
-    gap: var(--space-2);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
     padding: var(--space-3);
+  }
+
+  /* The title runs on across the photos (over them) rather than breaking in the text column. */
+  .sam__title {
+    position: relative;
+    z-index: var(--z-content);
+    width: max-content;
+    max-width: calc(100cqw - var(--space-3) * 2);
+  }
+
+  .sam__title em {
+    font-style: italic;
   }
 
   .sam__quiet {
@@ -347,14 +386,20 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-2) var(--space-3);
+    margin-block-start: auto;
+    padding-block-start: var(--space-2);
   }
 
+  /* The one thing to do here: filled in the card's ink, the ground showing through as its text. */
   .sam__btn {
     display: inline-flex;
     align-items: center;
-    height: var(--space-5);
-    padding-inline: var(--space-2);
-    border: var(--border-hairline) solid currentColor;
+    height: var(--space-8);
+    padding-inline: var(--space-3);
+    border: var(--border-hairline) solid var(--ink);
+    background: var(--ink);
+    color: var(--ground);
+    font-weight: var(--weight-medium);
     transition:
       background-color var(--duration-233) var(--ease-out),
       color var(--duration-233) var(--ease-out);
@@ -362,8 +407,8 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
 
   .sam__btn:hover,
   .sam__btn:focus-visible {
-    background: var(--ink);
-    color: var(--ground);
+    background: transparent;
+    color: var(--ink);
   }
 
   /* The photos: placed in % of their area, cut to the room's shapes; the arch stands on the edge. */
@@ -451,25 +496,22 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
     margin-block-start: var(--space-3);
   }
 
+  /* Round, in the colours of the card each brings round. */
   .sam__arrow {
-    width: var(--space-5);
-    height: var(--space-5);
-    border: var(--border-hairline) solid currentColor;
+    width: var(--space-8);
+    height: var(--space-8);
     border-radius: var(--radius-round);
+    background: var(--ground, var(--color-fg));
+    color: var(--ink, var(--color-bg));
     transition:
-      background-color var(--duration-233) var(--ease-out),
-      color var(--duration-233) var(--ease-out);
+      background-color var(--duration-377) var(--ease-out),
+      color var(--duration-377) var(--ease-out),
+      scale var(--duration-233) var(--ease-out);
   }
 
   .sam__arrow:hover,
   .sam__arrow:focus-visible {
-    background: var(--color-fg);
-    color: var(--color-bg);
-  }
-
-  /* Material, size and delivery: from 768 (a phone keeps the card short). */
-  .sam__details {
-    display: none;
+    scale: 1.08;
   }
 
   /* From 768: the text on the left, the photos big on the right; at least 16:10, taller if the text
@@ -478,10 +520,6 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
     .sam {
       --sam-gap: var(--space-3);
       --sam-card: min(84vw, 70svh * 1.6);
-    }
-
-    .sam__details {
-      display: inline;
     }
 
     .sam__card {
