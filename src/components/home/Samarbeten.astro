@@ -346,8 +346,12 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
 
   /* The title runs on across the photos (over them) rather than breaking in the text column. */
   .sam__title {
+    /* Sized by the card, not the screen: about a ninth of its width. */
+    --sam-title: clamp(var(--type-5), 11cqw, var(--type-9));
     position: relative;
     z-index: var(--z-content);
+    font-size: var(--sam-title);
+    line-height: round(up, calc(var(--sam-title) * var(--leading-display)), var(--baseline));
     width: max-content;
     max-width: calc(100cqw - var(--space-3) * 2);
   }
