@@ -1,7 +1,7 @@
 ---
 // Bygget: the site as it is chosen, built up one part at a time from the studies.
-// The homepage: the hero from 14, Samarbete, every piece in 03's room (the new ones first, marked) and
-// the way to all of them, her earlier collabs, "Vill du skapa något eget?" (a banner), Instagram.
+// The homepage: the hero from 14, Samarbete, every piece in 03's room (the new ones first, marked),
+// her earlier collabs, "Vill du skapa något eget?" (a banner), Instagram.
 import "lenis/dist/lenis.css";
 import Base from "../../layouts/Base.astro";
 import RingMark from "../../components/RingMark.astro";
@@ -21,7 +21,6 @@ const products = await getLabProducts(1400);
   <div class="rest">
     <Collab />
     <ProductRoom products={products} />
-    <a class="picks__all container" href="/smycken/">Alla smycken →</a>
     <PastCollabs />
     <Eget />
     <Insta />
@@ -39,13 +38,5 @@ const products = await getLabProducts(1400);
   /* Room on paper after the hero, before the first section comes in. */
   .rest {
     padding-block-start: var(--space-21);
-  }
-
-  .picks__all {
-    display: block;
-    padding-block: var(--space-8);
-    font-size: var(--size-title);
-    line-height: var(--lh-title);
-    letter-spacing: var(--tracking-display);
   }
 </style>
