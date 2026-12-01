@@ -62,9 +62,15 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
           role="img"
           aria-label={mark.alt}
           style={`--mark: url("${mark.url}"); aspect-ratio: ${mark.src.width} / ${mark.src.height}`}
+          data-mark
+          data-end={mark.end && JSON.stringify(mark.end)}
         ></span>
       )}
     </div>
+
+    {mark?.end && (
+      <svg class="cb__thread" aria-hidden="true" data-thread><path class="cb__guide" /></svg>
+    )}
 
     <h2 class="cb__title" id={titleId}>
       {lines.map((line) => (
@@ -87,6 +93,114 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
 
 <script>
   import { gsap, reduced } from "../../lab/motion";
+
+  // The link, the thread and the mark as one line. As the partner's name comes up the screen, a thread
+  // grows out of the end of its underline, swelling from the underline's hairline to the mark's own
+  // thickness, and arrives at the mark's loose end; from there the mark is revealed along its length.
+  // One progress, measured from where the link is on screen each frame (so nothing above can put it
+  // out of step), drives both.
+  document.querySelectorAll<HTMLElement>("[data-collab]").forEach((section) => {
+    const cb = section.querySelector<HTMLElement>(".cb")!;
+    const link = section.querySelector<HTMLElement>(".cb__partner");
+    const mark = section.querySelector<HTMLElement>("[data-mark]");
+    const svg = section.querySelector<SVGSVGElement>("[data-thread]");
+    if (!link || !mark) return;
+    const path = svg?.querySelector("path");
+    const end = mark.dataset.end ? (JSON.parse(mark.dataset.end) as { at: [number, number]; dir: [number, number]; width: number }) : null;
+
+    // Where things are, relative to the section's grid (recomputed on resize).
+    let rope = 0;
+    const HAIRLINE = 1.6;
+    const PIECES = 64;
+    let points: DOMPoint[] = [];
+    const pieces: SVGLineElement[] = [];
+    const shape = () => {
+      if (!svg || !path || !end) return;
+      const c = cb.getBoundingClientRect();
+      const l = link.getBoundingClientRect();
+      const em = parseFloat(getComputedStyle(link).fontSize);
+      // The underline's right end (it sits just under the name; see .cb__partner::after).
+      const a = { x: l.right - c.left, y: l.bottom - c.top + 0.1 * em };
+      // The mark's loose end: its own size (unrotated), turned as the mark is, about its centre.
+      const m = mark.getBoundingClientRect();
+      const w = mark.offsetWidth;
+      const h = mark.offsetHeight;
+      const turn = (parseFloat(getComputedStyle(mark).rotate) || 0) * (Math.PI / 180);
+      const rot = (x: number, y: number) => [x * Math.cos(turn) - y * Math.sin(turn), x * Math.sin(turn) + y * Math.cos(turn)];
+      const [ox, oy] = rot((end.at[0] - 0.5) * w, (end.at[1] - 0.5) * h);
+      const b = { x: m.left + m.width / 2 + ox - c.left, y: m.top + m.height / 2 + oy - c.top };
+      const [dx, dy] = rot(...end.dir);
+      const n = Math.hypot(dx, dy);
+      // Leave the underline going on to the right, out past the end of the text, then swing round and
+      // arrive running the way the rope runs on (so it doesn't cross the words beside it).
+      const text = section.querySelector<HTMLElement>(".cb__info")!.getBoundingClientRect();
+      const clear = Math.max(b.x, text.right - c.left) + em * 2;
+      const k = Math.max(em * 3, Math.hypot(b.x - a.x, b.y - a.y) * 0.4);
+      path.setAttribute(
+        "d",
+        `M${a.x},${a.y} C${clear + k * 0.6},${a.y} ${b.x - (dx / n) * k},${b.y - (dy / n) * k} ${b.x},${b.y}`,
+      );
+      rope = end.width * h;
+      // The thread tapers (hairline at the link, the rope's thickness at the mark): SVG strokes can't,
+      // so it is drawn as short pieces, each a little thicker than the one before.
+      const total = path.getTotalLength();
+      points = Array.from({ length: PIECES + 1 }, (_, i) => path.getPointAtLength((total * i) / PIECES));
+      while (pieces.length < PIECES) {
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        svg.append(line);
+        pieces.push(line);
+      }
+      pieces.forEach((line, i) => {
+        line.setAttribute("x1", String(points[i].x));
+        line.setAttribute("y1", String(points[i].y));
+        line.style.strokeWidth = String(HAIRLINE + (rope - HAIRLINE) * ((i + 0.5) / PIECES) ** 2.5);
+      });
+    };
+
+    const clamp = (t: number) => Math.min(1, Math.max(0, t));
+    const THREAD = 0.45; // the share of the way spent on the thread; the mark has the rest
+    const draw = (p: number) => {
+      const t = clamp(p / THREAD);
+      const r = clamp((p - THREAD) / (1 - THREAD));
+      // The pieces the pen has reached are whole; the one it is on ends where the pen is.
+      const reach = t * PIECES;
+      pieces.forEach((line, i) => {
+        const f = Math.min(1, reach - i);
+        line.style.visibility = f > 0 ? "visible" : "hidden";
+        if (f <= 0) return;
+        const p0 = points[i];
+        const p1 = points[i + 1];
+        line.setAttribute("x2", String(p0.x + (p1.x - p0.x) * f));
+        line.setAttribute("y2", String(p0.y + (p1.y - p0.y) * f));
+      });
+      // Without a thread, the mark simply has the whole way.
+      const k = end ? r : clamp(p);
+      mark.style.clipPath = `inset(0 ${(1 - k) * 100}% 0 0)`;
+    };
+
+    if (reduced) {
+      shape();
+      draw(1);
+      new ResizeObserver(shape).observe(cb);
+      return;
+    }
+
+    // From the name at the bottom of the screen until it is a little above the middle.
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const l = link.getBoundingClientRect();
+      draw(clamp((innerHeight * 0.92 - l.top) / (innerHeight * 0.55)));
+    };
+    const ask = () => (frame ||= requestAnimationFrame(update));
+    new ResizeObserver(() => {
+      shape();
+      ask();
+    }).observe(cb);
+    addEventListener("scroll", ask, { passive: true });
+    shape();
+    update();
+  });
 
   if (!reduced) {
     document.querySelectorAll<HTMLElement>("[data-collab]").forEach((section) => {
@@ -165,25 +279,31 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
     pointer-events: none;
   }
 
-  /* It is revealed left to right along the rope as the photo comes into view (CSS scroll timeline,
-     tied to the photo itself; without one it is simply there). */
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .cb__mark {
-        animation: mark-in linear both;
-        animation-timeline: view();
-        animation-range: entry 0% cover 45%;
-      }
-    }
+  /* The thread from the link to the mark: drawn over everything in the section, in the same blue. */
+  .cb {
+    position: relative;
   }
 
-  @keyframes mark-in {
-    from {
-      clip-path: inset(0 100% 0 0);
-    }
-    to {
-      clip-path: inset(0 0 0 0);
-    }
+  .cb__thread {
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-content);
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    fill: none;
+    stroke: var(--logo-blue);
+    stroke-linecap: round;
+  }
+
+  /* The curve the pieces follow; never drawn itself. */
+  .cb__guide {
+    visibility: hidden;
+  }
+
+  .cb__thread line {
+    visibility: hidden;
   }
 
   .cb__frame {

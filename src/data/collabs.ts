@@ -22,8 +22,19 @@ export type Collab = {
   facts: string;
   order: { subject: string; body: string };
   photos: { src: ImageMetadata; alt: string }[];
-  /** A mark laid over the big photo, revealed left to right as you scroll (a transparent PNG or SVG). */
-  mark?: { src: ImageMetadata; alt: string };
+  /**
+   * A mark laid over the photos in the brand blue (its file is used as a shape), revealed left to right
+   * as you scroll. With `end`, a thread grows out of the partner link's underline and joins the mark
+   * there, so link, thread and mark read as one line:
+   *   at    — the loose end, as fractions of the image (x, y);
+   *   dir   — the way the line runs on from it into the mark (x, y);
+   *   width — the line's thickness there, as a fraction of the image's height.
+   */
+  mark?: {
+    src: ImageMetadata;
+    alt: string;
+    end?: { at: [number, number]; dir: [number, number]; width: number };
+  };
 };
 
 export const collabs: Collab[] = [
@@ -45,6 +56,10 @@ export const collabs: Collab[] = [
       { src: pendant, alt: "Berlocken på nära håll, med orden chronic but iconic ingraverade." },
       { src: chain, alt: "Hänget på sin silverkedja mot en blågrå bakgrund." },
     ],
-    mark: { src: knot, alt: "Barndiabetesfondens symbol: ett rep med en knut." },
+    mark: {
+      src: knot,
+      alt: "Barndiabetesfondens symbol: ett rep med en knut.",
+      end: { at: [0.007, 0.947], dir: [1, -0.1], width: 0.1 },
+    },
   },
 ];
