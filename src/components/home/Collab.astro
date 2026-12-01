@@ -32,7 +32,7 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
 ---
 
 <section class="collab section" data-theme="dark" aria-labelledby={titleId} data-collab>
-  <p class="eyebrow t-label container">Collab</p>
+  <p class="eyebrow t-label container cb__eyebrow">Collab <span class="cb__with">{collab.partner.name} × TO·W</span></p>
   <div class="cb container">
     <div class="cb__photos" style={`--others: ${rest.length}`}>
       <div class="cb__gallery">
@@ -80,7 +80,7 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
   if (!reduced) {
     document.querySelectorAll<HTMLElement>("[data-collab]").forEach((section) => {
       gsap.from(section.querySelectorAll("[data-rise]"), {
-        yPercent: 110,
+        yPercent: 130,
         duration: 1.597,
         ease: "expo.out",
         stagger: 0.144,
@@ -161,7 +161,7 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
     position: relative;
     z-index: var(--z-content);
     font-size: 23vw;
-    line-height: 0.9;
+    line-height: 0.8;
     letter-spacing: var(--tracking-display);
     font-weight: var(--weight-medium);
     color: var(--mono-0);
@@ -169,12 +169,13 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
   }
 
   /* Each word is a window it rises into. The window reaches a little past the letters (and is taken
-     back with a negative margin), so an italic's overhang isn't cut off. */
+     back with a negative margin), so an italic's overhang and, with the tight leading, the tops of the
+     letters aren't cut off. */
   .cb__line {
     display: block;
     overflow: hidden;
-    padding-inline-end: 0.15em;
-    margin-inline-end: -0.15em;
+    padding: 0.12em 0.15em 0.12em 0;
+    margin: -0.12em -0.15em -0.12em 0;
   }
 
   .cb__line > span {
@@ -191,6 +192,17 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
   /* The partner, in the hand face and the blue: the one name in the story that should be seen. */
   /* The partner: the text's own face, bold and blue, underlined with a loose hand-drawn line instead
      of a straight rule (an SVG stroke used as a mask, so it takes the link's colour). */
+  /* The eyebrow names who made it: "Collab", then the partner × TO·W, a little brighter. */
+  .cb__eyebrow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-5);
+  }
+
+  .cb__with {
+    color: var(--color-fg);
+  }
+
   .cb__partner {
     position: relative;
     font-weight: var(--weight-semibold);
