@@ -181,8 +181,8 @@ const walk = `${Math.max(2, hung.length) * 61.8}svh`;
     padding-block-start: var(--space-21);
   }
 
-  /* Without WebGL: the pieces as a list. */
-  .room-new__list {
+  /* Without WebGL: the pieces as a list (the script hides it when the room runs). */
+  .room-new__list:not([hidden]) {
     display: grid;
     gap: var(--space-3);
     padding-block-end: var(--space-21);
