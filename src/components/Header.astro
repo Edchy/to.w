@@ -13,7 +13,7 @@ const path = Astro.url.pathname;
 const photo = async (src: ImageMetadata) => (await getImage({ src, width: 800, format: "webp" })).src;
 const links = [
   { href: "/smycken/", label: "Smycken", photo: await photo(pendant) },
-  { href: "/lab/kurser/", label: "Kurser", photo: await photo(hands) },
+  { href: "/lab/workshop/", label: "Workshop", photo: await photo(hands) },
   { href: "/lab/om/", label: "Om", photo: await photo(portrait) },
   { href: "https://instagram.com/tovewatte", label: "Instagram", photo: await photo(flower), external: true },
 ];

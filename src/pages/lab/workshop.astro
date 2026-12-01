@@ -1,5 +1,5 @@
 ---
-// Kurser: each course as a spread (photo, title, facts, how it works), then the interest form.
+// Workshop: each course as a spread (photo, title, facts, how it works), then the interest form.
 // "Välj den här kursen" picks that course in the form and brings it into view.
 import "lenis/dist/lenis.css";
 import { Image } from "astro:assets";
@@ -15,9 +15,9 @@ const pickValue = (course: Course) => {
 };
 ---
 
-<Base title="Kurser" flush>
+<Base title="Workshop" flush>
   <main class="courses">
-    <h1 class="visually-hidden">Kurser</h1>
+    <h1 class="visually-hidden">Workshop</h1>
 
     {courses.map((course) => (
       <article id={`kurs-${course.slug}`} aria-labelledby={`kurs-${course.slug}-title`}>
@@ -53,7 +53,7 @@ const pickValue = (course: Course) => {
     <section class="signup container" id="anmalan" aria-labelledby="signup-title">
       <h2 class="signup__title" id="signup-title">Anmäl intresse</h2>
       <p class="t-lead signup__lede">Det här är en intresseanmälan, inte en bokning. Platserna fördelas i tur och ordning, och jag hör av mig med datum och detaljer.</p>
-      <form class="form" name="intresseanmalan" method="POST" action="/lab/kurser/" data-netlify="true" netlify-honeypot="bot-field">
+      <form class="form" name="intresseanmalan" method="POST" action="/lab/workshop/" data-netlify="true" netlify-honeypot="bot-field">
         <input type="hidden" name="form-name" value="intresseanmalan" />
         <input type="hidden" name="subject" value="Ny intresseanmälan — kurs" />
         <p class="form__bot" aria-hidden="true">

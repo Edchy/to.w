@@ -19,7 +19,7 @@ export const studies = [
   { slug: "penna", title: "Penna", idea: "Skriv silversmycken för hand; hjälten använder din handstil." },
   { slug: "hem", href: "/lab/hem/", title: "Hem", idea: "Hela startsidan i det nya utseendet: O·, Nyheter, Samarbete, Smycken, kurs, Instagram, sidfot." },
   { slug: "om", href: "/lab/om/", title: "Om", idea: "Om-sidan: hälsningen, verkstadsfilmen som öppnar sig, texten med porträttet." },
-  { slug: "kurser", href: "/lab/kurser/", title: "Kurser", idea: "Kurssidan: kursen som uppslag och intresseanmälan." },
+  { slug: "workshop", href: "/lab/workshop/", title: "Workshop", idea: "Kurssidan: kursen som uppslag och intresseanmälan." },
   { slug: "bygge", href: "/lab/bygge/", title: "Bygget", idea: "Sajten som den väljs, byggd del för del. Hittills: hjälten från 14." },
 ] as const satisfies readonly { slug: string; title: string; idea: string; href?: string }[];
 
