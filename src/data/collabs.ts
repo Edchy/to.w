@@ -59,7 +59,7 @@ export const collabs: Collab[] = [
     mark: {
       src: knot,
       alt: "Barndiabetesfondens symbol: ett rep med en knut.",
-      end: { at: [0.007, 0.947], dir: [1, -0.1], width: 0.1 },
+      end: { at: [0.018, 0.9403], dir: [1, 0.08], width: 0.106 },
     },
   },
 ];

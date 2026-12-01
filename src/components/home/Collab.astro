@@ -69,7 +69,7 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
     </div>
 
     {mark?.end && (
-      <svg class="cb__thread" aria-hidden="true" data-thread><path class="cb__guide" /></svg>
+      <svg class="cb__thread" aria-hidden="true" data-thread><path class="cb__guide" /><path class="cb__body" /></svg>
     )}
 
     <h2 class="cb__title" id={titleId}>
@@ -105,55 +105,65 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
     const mark = section.querySelector<HTMLElement>("[data-mark]");
     const svg = section.querySelector<SVGSVGElement>("[data-thread]");
     if (!link || !mark) return;
-    const path = svg?.querySelector("path");
+    const path = svg?.querySelector<SVGPathElement>(".cb__guide");
+    const body = svg?.querySelector<SVGPathElement>(".cb__body");
     const end = mark.dataset.end ? (JSON.parse(mark.dataset.end) as { at: [number, number]; dir: [number, number]; width: number }) : null;
 
     // Where things are, relative to the section's grid (recomputed on resize).
     let rope = 0;
     const HAIRLINE = 1.6;
-    const PIECES = 64;
-    let points: DOMPoint[] = [];
-    const pieces: SVGLineElement[] = [];
+    const STEPS = 160;
+    // Along the guide: each sample's place, its width there, and how far along it is.
+    let samples: { x: number; y: number; w: number; s: number }[] = [];
+    let total = 0;
+    // From 768 up the mark is turned so its loose end points straight back at the link, and lifted so
+    // that end sits on the underline's line: the thread then runs straight on to the right into it.
+    // On a phone there's no room beside the link, so the mark keeps its place and has no thread.
+    const wide = matchMedia("(min-width: 768px)");
+    let joined = false;
     const shape = () => {
-      if (!svg || !path || !end) return;
+      if (!svg || !path || !body || !end) return;
+      mark.style.rotate = "";
+      mark.style.translate = "";
+      joined = wide.matches;
+      if (!joined) {
+        samples = [];
+        body.setAttribute("d", "");
+        return;
+      }
       const c = cb.getBoundingClientRect();
       const l = link.getBoundingClientRect();
       const em = parseFloat(getComputedStyle(link).fontSize);
       // The underline's right end (it sits just under the name; see .cb__partner::after).
       const a = { x: l.right - c.left, y: l.bottom - c.top + 0.1 * em };
-      // The mark's loose end: its own size (unrotated), turned as the mark is, about its centre.
-      const m = mark.getBoundingClientRect();
+      // Turn the mark so the rope leaves its loose end running straight right.
+      const turnDeg = (-Math.atan2(end.dir[1], end.dir[0]) * 180) / Math.PI;
+      mark.style.rotate = `${turnDeg}deg`;
+      mark.style.translate = "0 0";
+      const turn = (turnDeg * Math.PI) / 180;
       const w = mark.offsetWidth;
       const h = mark.offsetHeight;
-      const turn = (parseFloat(getComputedStyle(mark).rotate) || 0) * (Math.PI / 180);
       const rot = (x: number, y: number) => [x * Math.cos(turn) - y * Math.sin(turn), x * Math.sin(turn) + y * Math.cos(turn)];
+      const m = mark.getBoundingClientRect();
       const [ox, oy] = rot((end.at[0] - 0.5) * w, (end.at[1] - 0.5) * h);
-      const b = { x: m.left + m.width / 2 + ox - c.left, y: m.top + m.height / 2 + oy - c.top };
-      const [dx, dy] = rot(...end.dir);
-      const n = Math.hypot(dx, dy);
-      // Leave the underline going on to the right, out past the end of the text, then swing round and
-      // arrive running the way the rope runs on (so it doesn't cross the words beside it).
-      const text = section.querySelector<HTMLElement>(".cb__info")!.getBoundingClientRect();
-      const clear = Math.max(b.x, text.right - c.left) + em * 2;
-      const k = Math.max(em * 3, Math.hypot(b.x - a.x, b.y - a.y) * 0.4);
-      path.setAttribute(
-        "d",
-        `M${a.x},${a.y} C${clear + k * 0.6},${a.y} ${b.x - (dx / n) * k},${b.y - (dy / n) * k} ${b.x},${b.y}`,
-      );
+      const b0 = { x: m.left + m.width / 2 + ox - c.left, y: m.top + m.height / 2 + oy - c.top };
+      // Lift it onto the underline's line, and keep a little run between the link and the rope.
+      const shiftX = Math.max(0, a.x + em * 3 - b0.x);
+      mark.style.translate = `${shiftX}px ${a.y - b0.y}px`;
+      const b = { x: b0.x + shiftX, y: a.y };
       rope = end.width * h;
-      // The thread tapers (hairline at the link, the rope's thickness at the mark): SVG strokes can't,
-      // so it is drawn as short pieces, each a little thicker than the one before.
-      const total = path.getTotalLength();
-      points = Array.from({ length: PIECES + 1 }, (_, i) => path.getPointAtLength((total * i) / PIECES));
-      while (pieces.length < PIECES) {
-        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
-        svg.append(line);
-        pieces.push(line);
-      }
-      pieces.forEach((line, i) => {
-        line.setAttribute("x1", String(points[i].x));
-        line.setAttribute("y1", String(points[i].y));
-        line.style.strokeWidth = String(HAIRLINE + (rope - HAIRLINE) * ((i + 0.5) / PIECES) ** 2.5);
+      const over = rope * 0.6;
+      // Full width a little before the rope, so it meets it straight and whole.
+      const lead = Math.min(rope * 0.5, (b.x - a.x) * 0.3);
+      path.setAttribute("d", `M${a.x},${a.y} L${b.x + over},${a.y}`);
+      total = path.getTotalLength();
+      const swellTo = b.x - a.x - lead;
+      const swell = (u: number) => u * u * u * (u * (6 * u - 15) + 10);
+      samples = Array.from({ length: STEPS + 1 }, (_, i) => {
+        const at = (total * i) / STEPS;
+        const q = path.getPointAtLength(at);
+        const u = Math.min(1, at / swellTo);
+        return { x: q.x, y: q.y, s: at, w: HAIRLINE + (rope - HAIRLINE) * swell(u) };
       });
     };
 
@@ -162,19 +172,37 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
     const draw = (p: number) => {
       const t = clamp(p / THREAD);
       const r = clamp((p - THREAD) / (1 - THREAD));
-      // The pieces the pen has reached are whole; the one it is on ends where the pen is.
-      const reach = t * PIECES;
-      pieces.forEach((line, i) => {
-        const f = Math.min(1, reach - i);
-        line.style.visibility = f > 0 ? "visible" : "hidden";
-        if (f <= 0) return;
-        const p0 = points[i];
-        const p1 = points[i + 1];
-        line.setAttribute("x2", String(p0.x + (p1.x - p0.x) * f));
-        line.setAttribute("y2", String(p0.y + (p1.y - p0.y) * f));
-      });
+      // The thread as one filled shape: its two edges, each half its width either side of the guide,
+      // up to where the pen is, closed there with a round end.
+      if (body && samples.length) {
+        const reach = t * total;
+        const pts = samples.filter((q) => q.s < reach);
+        if (t > 0 && pts.length) {
+          const last = samples[pts.length] ?? samples[samples.length - 1];
+          const prev = pts[pts.length - 1];
+          const f = Math.min(1, (reach - prev.s) / Math.max(1e-6, last.s - prev.s));
+          pts.push({ x: prev.x + (last.x - prev.x) * f, y: prev.y + (last.y - prev.y) * f, w: prev.w + (last.w - prev.w) * f, s: reach });
+        }
+        if (pts.length < 2) {
+          body.setAttribute("d", "");
+        } else {
+          const left: string[] = [];
+          const right: string[] = [];
+          pts.forEach((q, i) => {
+            const A = pts[Math.max(0, i - 1)];
+            const B = pts[Math.min(pts.length - 1, i + 1)];
+            const len = Math.hypot(B.x - A.x, B.y - A.y) || 1;
+            const nx = -(B.y - A.y) / len;
+            const ny = (B.x - A.x) / len;
+            left.push(`${q.x + (nx * q.w) / 2},${q.y + (ny * q.w) / 2}`);
+            right.push(`${q.x - (nx * q.w) / 2},${q.y - (ny * q.w) / 2}`);
+          });
+          const r = pts[pts.length - 1].w / 2;
+          body.setAttribute("d", `M${left.join(" L")} A${r},${r} 0 0 1 ${right[right.length - 1]} L${right.reverse().join(" L")} Z`);
+        }
+      }
       // Without a thread, the mark simply has the whole way.
-      const k = end ? r : clamp(p);
+      const k = end && joined ? r : clamp(p);
       mark.style.clipPath = `inset(0 ${(1 - k) * 100}% 0 0)`;
     };
 
@@ -297,13 +325,14 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
     stroke-linecap: round;
   }
 
-  /* The curve the pieces follow; never drawn itself. */
+  /* The curve the thread follows; never drawn itself. */
   .cb__guide {
     visibility: hidden;
   }
 
-  .cb__thread line {
-    visibility: hidden;
+  .cb__body {
+    fill: var(--logo-blue);
+    stroke: none;
   }
 
   .cb__frame {
@@ -444,12 +473,13 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
       height: 100%;
     }
 
-    /* From the empty space left of the big photo, across it and on over the small one below right. */
+    /* Across the big photo and on over the small one below right; the script turns it and sets its
+       height so the rope's loose end meets the link's underline. */
     .cb__mark {
       position: absolute;
       inset-block-start: 46%;
-      inset-inline-start: -2%;
-      width: 104%;
+      inset-inline-start: 18%;
+      width: 70%;
       translate: none;
     }
 
