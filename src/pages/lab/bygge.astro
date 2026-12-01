@@ -1,12 +1,12 @@
 ---
 // Bygget: the site as it is chosen, built up one part at a time from the studies.
-// The homepage, in the live site's order: the hero from 14, Samarbete, Nyheter, a few pieces and the
+// The homepage, in the live site's order: the hero from 14, Samarbete, Nyheter (as 03's room), a few pieces and the
 // way to all of them, "Vill du skapa något eget?", Instagram.
 import "lenis/dist/lenis.css";
 import Base from "../../layouts/Base.astro";
 import RingMark from "../../components/RingMark.astro";
 import Collab from "../../components/home/Collab.astro";
-import NewPieces from "../../components/home/NewPieces.astro";
+import NewRoom from "../../components/home/NewRoom.astro";
 import Exhibition from "../../components/Exhibition.astro";
 import Eget from "../../components/home/Eget.astro";
 import Insta from "../../components/home/Insta.astro";
@@ -21,7 +21,7 @@ const picks = products.filter((p) => !p.isNew).slice(0, 4);
 
   <div class="rest">
     <Collab />
-    <NewPieces products={products} />
+    <NewRoom products={products} />
     <section class="picks section" aria-labelledby="picks-title">
       <h2 class="eyebrow t-label container" id="picks-title">Smycken</h2>
       <Exhibition products={picks} />
