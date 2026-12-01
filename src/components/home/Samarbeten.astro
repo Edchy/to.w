@@ -193,19 +193,8 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
     let front = 0;
     const place = (i: number) => ((((i - pos) % n) + n + n / 2) % n) - n / 2;
 
-    // Each arrow wears the colours of the card it brings round.
-    const arrows = [...section.querySelectorAll<HTMLElement>("[data-step]")];
-    const paintArrows = (i: number) =>
-      arrows.forEach((a) => {
-        const to = cards[(i + Number(a.dataset.step) + n) % n];
-        a.style.setProperty("--ground", to.style.getPropertyValue("--ground"));
-        a.style.setProperty("--ink", to.style.getPropertyValue("--ink"));
-      });
-    paintArrows(0);
-
     const setFront = (i: number) => {
       if (i === front) return;
-      paintArrows(i);
       cards[front].querySelectorAll("video").forEach((v) => v.pause());
       front = i;
       cards.forEach((c, j) => (c.inert = j !== i));
@@ -496,22 +485,18 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
     margin-block-start: var(--space-3);
   }
 
-  /* Round, in the colours of the card each brings round. */
+  /* Plain black arrows: no frame, a little dimmer until pointed at. */
   .sam__arrow {
-    width: var(--space-8);
-    height: var(--space-8);
-    border-radius: var(--radius-round);
-    background: var(--ground, var(--color-fg));
-    color: var(--ink, var(--color-bg));
-    transition:
-      background-color var(--duration-377) var(--ease-out),
-      color var(--duration-377) var(--ease-out),
-      scale var(--duration-233) var(--ease-out);
+    width: var(--space-5);
+    height: var(--space-5);
+    color: var(--color-fg);
+    opacity: 0.6;
+    transition: opacity var(--duration-144) var(--ease-out);
   }
 
   .sam__arrow:hover,
   .sam__arrow:focus-visible {
-    scale: 1.08;
+    opacity: 1;
   }
 
   /* From 768: the text on the left, the photos big on the right; at least 16:10, taller if the text
