@@ -23,7 +23,11 @@ for (const n of collab.titleLines) {
 }
 const word = (w: string) => (w.startsWith("*") && w.endsWith("*") ? { text: w.slice(1, -1), italic: true } : { text: w, italic: false });
 
-const [storyBefore, storyAfter = ""] = collab.story.split("{partner}");
+const [storyBefore, afterPartner = ""] = collab.story.split("{partner}");
+// The sentence with the partner's name ends its line; the rest of the story starts on the next.
+const stop = afterPartner.search(/[.!?]\s/);
+const partnerEnd = stop === -1 ? afterPartner : afterPartner.slice(0, stop + 1);
+const storyRest = stop === -1 ? "" : afterPartner.slice(stop + 2);
 const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.order.subject)}&body=${encodeURIComponent(collab.order.body)}`;
 ---
 
@@ -63,7 +67,7 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
     </h2>
 
     <div class="cb__info t-body">
-      <p>{storyBefore}<a class="cb__partner" href={collab.partner.href}>{collab.partner.name}</a>{storyAfter}</p>
+      <p>{storyBefore}<a class="cb__partner" href={collab.partner.href}>{collab.partner.name}</a>{partnerEnd}{storyRest && <br />}{storyRest}</p>
       <p class="cb__facts"><span class="t-num">{collab.price}</span> {collab.facts}</p>
       <a class="cb__btn t-label" href={orderHref}>Beställ via e-post ↗</a>
     </div>
