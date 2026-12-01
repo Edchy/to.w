@@ -162,6 +162,7 @@ h3 {
 
 .eyebrow {
   margin-block-end: var(--space-8);
+  font-size: var(--type--2);
   color: var(--color-fg-muted);
 }
 
