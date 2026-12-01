@@ -22,8 +22,8 @@ const picks = products.filter((p) => !p.isNew).slice(0, 4);
   <div class="rest">
     <Collab />
     <NewPieces products={products} />
-    <section class="picks" aria-labelledby="picks-title">
-      <h2 class="visually-hidden" id="picks-title">Smycken</h2>
+    <section class="picks section" aria-labelledby="picks-title">
+      <h2 class="eyebrow t-label container" id="picks-title">Smycken</h2>
       <Exhibition products={picks} />
       <a class="picks__all container" href="/smycken/">Alla smycken →</a>
     </section>
@@ -40,8 +40,9 @@ const picks = products.filter((p) => !p.isNew).slice(0, 4);
     background: var(--color-bg);
   }
 
-  .picks {
-    padding-block: var(--space-13);
+  /* Room on paper after the hero, before the first section comes in. */
+  .rest {
+    padding-block-start: var(--space-21);
   }
 
   .picks__all {

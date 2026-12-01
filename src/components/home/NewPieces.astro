@@ -20,7 +20,7 @@ const short = (text: string) => {
 ---
 
 <section class="new" aria-labelledby="new-title">
-  <h2 class="new__title container" id="new-title">Nyheter</h2>
+  <h2 class="eyebrow t-label container new__title" id="new-title">Nyheter</h2>
   {fresh.map((p, i) => (
     <article class={`card card--${i % 2}`} data-card>
       <div class="card__inner container" data-card-inner>
@@ -56,12 +56,10 @@ const short = (text: string) => {
 </script>
 
 <style>
+  /* The cards stack to the end of the section, so only the top gets the section's room. */
   .new__title {
-    font-size: var(--size-display);
-    line-height: var(--lh-display);
-    letter-spacing: var(--tracking-display);
-    font-weight: var(--weight-medium);
-    padding-block: var(--space-21) var(--space-8);
+    padding-block-start: var(--space-21);
+    margin-block-end: 0;
   }
 
   .card {
