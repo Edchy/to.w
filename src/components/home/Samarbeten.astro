@@ -1,10 +1,11 @@
 ---
-// Samarbeten: the current collab (src/data/collabs.ts) and the earlier ones (src/data/history.ts) on one
-// screen, the newest showing. "← 1 / 4 →" (or a swipe) pours the next in over it: its ground, from the
-// room's palette, grows as a circle from an edge; its photos, in the room's shapes (arch, circle, blob),
-// rise in at different depths and turn from grey to colour. Scrolling past, they drift by depth. The
-// stage itself pours in as the section arrives. Its text is small, bottom left; the current one carries
-// its price and the button.
+// Samarbeten: the current collab (src/data/collabs.ts) and the earlier ones (src/data/history.ts) as
+// cards on a ring, as in Ringen: the newest faces you and the others stand turned away at its sides, so
+// you can see there are more. Each card is its collab's ground from the room's palette with its photos
+// in the room's shapes (arch, circle, blob). Turn the ring by dragging (or swiping), with "← 1 / 4 →",
+// or by clicking a card at the side; the cards' photos shift by depth as they turn, and only the front
+// one is in colour. The front collab's text sits under the ring. The grounds pour in as circles when
+// the section arrives.
 import { Image } from "astro:assets";
 import { CONTACT_EMAIL_HREF } from "../../config/site";
 import { collabs } from "../../data/collabs";
@@ -47,77 +48,87 @@ const items: Item[] = [
   ...history.map((c) => ({ slug: c.slug, title: c.title, parts: split(c.text, c.people), more: c.more, media: c.media })),
 ];
 
-// Each collab's ground (and whether its ink is light), and the edge its colour pours in from.
+// Each collab's ground, and the edge its colour pours in from as the section arrives.
 const GROUNDS = [
-  { ground: "--bg-cobalt", dark: true, from: "50% 100%" },
-  { ground: "--bg-pink", dark: false, from: "0% 100%" },
-  { ground: "--bg-ochre", dark: false, from: "100% 0%" },
-  { ground: "--bg-lime", dark: false, from: "50% 100%" },
+  { ground: "--bg-cobalt", from: "50% 100%" },
+  { ground: "--bg-pink", from: "0% 100%" },
+  { ground: "--bg-ochre", from: "100% 0%" },
+  { ground: "--bg-lime", from: "50% 100%" },
 ];
 
-// Where the photos sit: shape, place on a phone (m…) and from 768 (in % of the stage; width in % of
-// the screen), and depth (how far it drifts).
+// Where the photos sit on a card (in % of the card), their shape, and depth (how far they shift as
+// the ring turns).
 const SLOTS = [
-  { shape: "arch", mx: 6, my: 22, mw: 36, x: 46, y: 12, w: 21, depth: 1 },
-  { shape: "circle", mx: 56, my: 23, mw: 30, x: 71, y: 8, w: 16, depth: 0.6 },
-  { shape: "blob", mx: 58, my: 38, mw: 22, x: 73, y: 52, w: 14, depth: 1.5 },
-  { shape: "circle", mx: 40, my: 44, mw: 15, x: 56, y: 64, w: 10, depth: 0.8 },
+  { shape: "arch", x: 8, y: 12, w: 34, depth: 1 },
+  { shape: "circle", x: 52, y: 8, w: 28, depth: 0.6 },
+  { shape: "blob", x: 60, y: 54, w: 24, depth: 1.5 },
+  { shape: "circle", x: 42, y: 64, w: 14, depth: 0.8 },
 ];
 ---
 
-<section class="sam" aria-labelledby="sam-title" data-sam>
-  <div class="sam__stage">
-    {items.map((item, i) => {
-      const g = GROUNDS[i % GROUNDS.length];
-      return (
-        <article class="sam__layer" style={`--ground: var(${g.ground})`} inert={i > 0} aria-label={`${i + 1} av ${items.length}: ${item.title}`} data-theme={g.dark ? "dark" : undefined} data-from={g.from} data-dark={g.dark ? "" : undefined} data-layer>
-          <div class="sam__inner container">
-            <div class="sam__text">
-              <h3 class="t-h2 sam__title">
-                {item.title}
-                {item.now && <span class="t-label sam__now">Nu</span>}
-              </h3>
-              <p class="t-body">
-                {item.parts.map((p) =>
-                  typeof p === "string" ? p : <a class="sam__link" href={p.href} target="_blank" rel="noopener noreferrer">{p.name}</a>,
-                )}
-                {item.details && <span class="t-muted sam__details"> {item.details}</span>}
-              </p>
-              {item.buy && (
-                <div class="sam__buy">
-                  <p><span class="t-lead t-num">{item.buy.price}</span>{item.buy.note && <span class="t-muted"> {item.buy.note}</span>}</p>
-                  <a class="sam__btn t-label" href={item.buy.href}>Beställ via e-post ↗</a>
-                </div>
-              )}
-              {item.more && <a class="t-label sam__more" href={item.more.href} target="_blank" rel="noopener noreferrer">{item.more.label}</a>}
-            </div>
+<section class="sam section" aria-labelledby="sam-title" data-sam>
+  <h2 class="eyebrow t-label container" id="sam-title">Samarbeten</h2>
 
+  <div class="sam__scene" data-scene>
+    <div class="sam__ring">
+      {items.map((item, i) => {
+        const g = GROUNDS[i % GROUNDS.length];
+        return (
+          <article
+            class="sam__card"
+            style={`--ground: var(${g.ground})`}
+            aria-label={`${i + 1} av ${items.length}: ${item.title}`}
+            aria-hidden={i > 0 ? "true" : undefined}
+            data-from={g.from}
+            data-card
+          >
             {item.media.map((m, j) => {
               const s = SLOTS[j % SLOTS.length];
-              const place = `--mx:${s.mx};--my:${s.my};--mw:${s.mw};--x:${s.x};--y:${s.y};--w:${s.w}`;
+              const place = `--x:${s.x};--y:${s.y};--w:${s.w}`;
               return "video" in m ? (
                 <figure class={`sam__media sam__media--${s.shape}`} style={place} data-depth={s.depth} data-video>
-                  <Image class="sam__img" src={m.poster} alt="" widths={[400, 800]} sizes="(min-width: 768px) 22vw, 46vw" />
+                  <Image class="sam__img" src={m.poster} alt="" widths={[400, 800]} sizes="(min-width: 768px) 18vw, 28vw" draggable="false" />
                   <video class="sam__video" data-src={m.video} playsinline controls preload="none" aria-label={m.alt} hidden></video>
-                  <button class="sam__play" type="button" aria-label={`Spela: ${m.alt}`}></button>
+                  <button class="sam__play" type="button" aria-label={`Spela: ${m.alt}`} tabindex={i > 0 ? -1 : undefined}></button>
                 </figure>
               ) : (
                 <figure class={`sam__media sam__media--${s.shape}`} style={place} data-depth={s.depth}>
-                  <Image class="sam__img" src={m.src} alt={m.alt} widths={[400, 800]} sizes="(min-width: 768px) 22vw, 46vw" />
+                  <Image class="sam__img" src={m.src} alt={m.alt} widths={[400, 800]} sizes="(min-width: 768px) 18vw, 28vw" draggable="false" />
                 </figure>
               );
             })}
+          </article>
+        );
+      })}
+    </div>
+  </div>
+
+  <div class="sam__below container">
+    {items.map((item, i) => (
+      <div class="sam__text" hidden={i > 0} data-copy>
+        <h3 class="t-h3">
+          {item.title}
+          {item.now && <span class="t-label sam__now">Nu</span>}
+        </h3>
+        <p class="t-body">
+          {item.parts.map((p) =>
+            typeof p === "string" ? p : <a class="sam__link" href={p.href} target="_blank" rel="noopener noreferrer">{p.name}</a>,
+          )}
+          {item.details && <span class="t-muted sam__details"> {item.details}</span>}
+        </p>
+        {item.buy && (
+          <div class="sam__buy">
+            <p><span class="t-lead t-num">{item.buy.price}</span>{item.buy.note && <span class="t-muted"> {item.buy.note}</span>}</p>
+            <a class="sam__btn t-label" href={item.buy.href}>Beställ via e-post ↗</a>
           </div>
-        </article>
-      );
-    })}
-    <div class="sam__nav container" data-theme={GROUNDS[0].dark ? "dark" : undefined} data-nav>
-      <h2 class="eyebrow t-label sam__eyebrow" id="sam-title">Samarbeten</h2>
-      <div class="sam__steps">
-        <button class="sam__arrow t-label" type="button" data-step="-1" aria-label="Föregående samarbete">←</button>
-        <p class="t-label t-num" aria-live="polite"><span data-count>1</span> / {items.length}</p>
-        <button class="sam__arrow t-label" type="button" data-step="1" aria-label="Nästa samarbete">→</button>
+        )}
+        {item.more && <a class="t-label sam__more" href={item.more.href} target="_blank" rel="noopener noreferrer">{item.more.label}</a>}
       </div>
+    ))}
+    <div class="sam__steps">
+      <button class="sam__arrow t-label" type="button" data-step="-1" aria-label="Föregående samarbete" disabled>←</button>
+      <p class="t-label t-num" aria-live="polite"><span data-count>1</span> / {items.length}</p>
+      <button class="sam__arrow t-label" type="button" data-step="1" aria-label="Nästa samarbete">→</button>
     </div>
   </div>
 </section>
@@ -138,187 +149,250 @@ const SLOTS = [
   });
 
   if (section) {
-    const stage = section.querySelector<HTMLElement>(".sam__stage")!;
-    const nav = section.querySelector<HTMLElement>("[data-nav]")!;
+    const scene = section.querySelector<HTMLElement>("[data-scene]")!;
+    const cards = [...section.querySelectorAll<HTMLElement>("[data-card]")];
+    const copies = [...section.querySelectorAll<HTMLElement>("[data-copy]")];
+    const media = cards.map((c) => [...c.querySelectorAll<HTMLElement>("[data-depth]")]);
+    const [prev, next] = [...section.querySelectorAll<HTMLButtonElement>("[data-step]")];
     const count = section.querySelector<HTMLElement>("[data-count]")!;
-    const layers = [...section.querySelectorAll<HTMLElement>("[data-layer]")];
-    const media = layers.map((l) => [...l.querySelectorAll<HTMLElement>("[data-depth]")]);
-    const clamp = (v: number) => Math.min(1, Math.max(0, v));
+    const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
     const smooth = (v: number) => v * v * (3 - 2 * v);
-    const POUR = 1400; // ms for a colour to pour in
+    const STEP = 30; // degrees between cards on the ring
+    const last = cards.length - 1;
 
-    // How far each layer has poured in (0–1); the first is in from the start.
-    const poured: number[] = layers.map((_, i) => (i === 0 ? 1 : 0));
-    let current = 0;
-    let started = 0;
+    // pos: where the ring is turned to, in cards (0 = the first facing you); it eases to target.
+    let pos = 0;
+    let target = 0;
+    let front = 0;
+
+    const setFront = (i: number) => {
+      if (i === front) return;
+      cards[front].querySelectorAll("video").forEach((v) => v.pause());
+      front = i;
+      copies.forEach((c, j) => (c.hidden = j !== i));
+      cards.forEach((c, j) => {
+        c.toggleAttribute("aria-hidden", j !== i);
+        c.querySelectorAll("button").forEach((b) => (b.tabIndex = j === i ? 0 : -1));
+      });
+      count.textContent = String(i + 1);
+      prev.disabled = i === 0;
+      next.disabled = i === last;
+    };
+    const go = (i: number) => (target = clamp(Math.round(i), 0, last));
 
     const draw = () => {
       const vh = innerHeight;
-      const top = section.getBoundingClientRect().top;
-      // The stage pours in as the section arrives; then everything drifts by depth as it scrolls past.
-      const arrive = reduce ? 1 : smooth(clamp((vh * 0.9 - top) / (vh * 0.6)));
-      stage.style.clipPath = arrive >= 1 ? "none" : `circle(${(arrive * 150).toFixed(2)}% at 50% 100%)`;
+      const top = scene.getBoundingClientRect().top;
+      const width = cards[0].offsetWidth;
+      const radius = width * 1.9;
+      // The grounds pour in as the ring arrives, the front one first, then outward.
+      const arrive = reduce ? 1 : clamp((vh * 0.95 - top) / (vh * 0.55), 0, 1.4);
       const pass = clamp((vh - top) / (vh * 2)); // 0 as it enters, 1 as it leaves
-      layers.forEach((layer, i) => {
-        const f = poured[i];
-        layer.style.clipPath = f >= 1 ? "none" : `circle(${(f * 150).toFixed(2)}% at ${layer.dataset.from})`;
-        const colour = smooth(clamp((f - 0.5) / 0.5)) * smooth(clamp((arrive - 0.6) / 0.4));
+      cards.forEach((card, i) => {
+        const d = i - pos; // in cards; 0 = facing you
+        const a = d * STEP;
+        card.style.transform = `translateZ(${-radius}px) rotateY(${a}deg) translateZ(${radius}px)`;
+        card.style.opacity = String(clamp(1.6 - Math.abs(d) * 0.45));
+        const f = smooth(clamp(arrive - Math.abs(i - target) * 0.12));
+        card.style.clipPath = f >= 1 ? "none" : `circle(${(f * 150).toFixed(2)}% at ${card.dataset.from})`;
+        const colour = smooth(clamp(1 - Math.abs(d) * 1.6)) * smooth(clamp((f - 0.6) / 0.4));
         media[i].forEach((m) => {
           const depth = Number(m.dataset.depth);
-          const y = ((0.5 - pass) * 0.25 + (1 - f) * 0.3) * depth * vh;
-          m.style.translate = `0 ${reduce ? 0 : y.toFixed(1)}px`;
+          const x = -d * depth * width * 0.08;
+          const y = (0.5 - pass) * depth * width * 0.12;
+          m.style.translate = reduce ? "none" : `${x.toFixed(1)}px ${y.toFixed(1)}px`;
           m.style.filter = `grayscale(${(1 - colour).toFixed(3)})`;
         });
       });
+      setFront(clamp(Math.round(pos), 0, last));
     };
 
-    // Pour layer n in over the one showing.
-    const animate = (now: number) => {
-      const f = reduce ? 1 : smooth(clamp((now - started) / POUR));
-      poured[current] = f;
+    // Each frame: ease the ring to its target (unless dragged), then draw.
+    let dragging = false;
+    let running = false;
+    const loop = () => {
+      if (!dragging) pos += (target - pos) * (reduce ? 1 : 0.12);
+      if (Math.abs(target - pos) < 0.0005) pos = target;
       draw();
-      if (f < 1) requestAnimationFrame(animate);
-    };
-    const go = (n: number) => {
-      const next = (n + layers.length) % layers.length;
-      if (next === current) return;
-      layers[current].querySelectorAll("video").forEach((v) => v.pause());
-      layers.forEach((layer, i) => {
-        layer.style.zIndex = i === next ? "2" : i === current ? "1" : "0";
-        layer.inert = i !== next;
-      });
-      current = next;
-      poured[current] = 0;
-      count.textContent = String(current + 1);
-      if (layers[current].hasAttribute("data-dark")) nav.dataset.theme = "dark";
-      else delete nav.dataset.theme;
-      started = performance.now();
-      requestAnimationFrame(animate);
+      if (running) requestAnimationFrame(loop);
     };
 
-    section.querySelectorAll<HTMLButtonElement>("[data-step]").forEach((b) =>
-      b.addEventListener("click", () => go(current + Number(b.dataset.step))),
-    );
+    // Only run while near the screen.
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !running) {
+        running = true;
+        requestAnimationFrame(loop);
+      } else if (!e.isIntersecting) running = false;
+    }, { rootMargin: "50% 0px" }).observe(section);
 
-    // A sideways swipe on a touch screen steps too.
-    let from: { x: number; y: number } | null = null;
-    stage.addEventListener("pointerdown", (e) => {
-      if (e.pointerType === "touch") from = { x: e.clientX, y: e.clientY };
+    prev.addEventListener("click", () => go(target - 1));
+    next.addEventListener("click", () => go(target + 1));
+
+    // Drag (or swipe) turns the ring; a card at the side, clicked, comes to the front.
+    let startX = 0;
+    let startPos = 0;
+    let moved = false;
+    scene.addEventListener("pointerdown", (e) => {
+      if ((e.target as HTMLElement).closest("button, video, a")) return;
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      startPos = pos;
     });
-    stage.addEventListener("pointerup", (e) => {
-      if (!from) return;
-      const dx = e.clientX - from.x;
-      const dy = e.clientY - from.y;
-      from = null;
-      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) go(current + (dx < 0 ? 1 : -1));
+    addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 6) moved = true;
+      pos = clamp(startPos - dx / (cards[0].offsetWidth * 0.9), -0.3, last + 0.3);
     });
-    stage.addEventListener("pointercancel", () => (from = null));
-
-    let queued = false;
-    const request = () => {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(() => {
-        queued = false;
-        draw();
-      });
-    };
-    addEventListener("scroll", request, { passive: true });
-    addEventListener("resize", request);
-    draw();
+    addEventListener("pointerup", (e) => {
+      if (!dragging) return;
+      dragging = false;
+      if (moved) return go(pos);
+      const card = (e.target as HTMLElement).closest<HTMLElement>("[data-card]");
+      if (card) go(cards.indexOf(card));
+    });
+    addEventListener("pointercancel", () => {
+      if (dragging) {
+        dragging = false;
+        go(pos);
+      }
+    });
   }
 </script>
 
 <style>
-  /* One screen; the collabs take turns on it. */
-  .sam__stage {
+  /* The ring: full width, so the side cards run off the edges. */
+  .sam__scene {
     position: relative;
-    height: 100svh;
+    display: grid;
+    place-items: center;
     overflow: hidden;
+    padding-block: var(--space-3);
+    perspective: 1800px;
+    cursor: grab;
     touch-action: pan-y;
+    user-select: none;
   }
 
-  .sam__layer {
+  .sam__scene:active {
+    cursor: grabbing;
+  }
+
+  .sam__ring {
+    position: relative;
+    width: var(--sam-card);
+    aspect-ratio: 4 / 5;
+    transform-style: preserve-3d;
+    --sam-card: 72vw;
+  }
+
+  .sam__card {
     position: absolute;
     inset: 0;
+    overflow: hidden;
     background: var(--ground);
-    color: var(--color-fg);
+    backface-visibility: hidden;
     clip-path: circle(0);
-    /* Its own stacking, so its text never rises above the layer poured over it (once the clip is off). */
-    isolation: isolate;
   }
 
-  .sam__inner {
-    position: relative;
-    height: 100%;
-    padding-block: var(--space-13) var(--space-8);
-  }
-
-  /* The heading and "← 1 / 4 →" across the top, over every layer, in the showing one's ink. */
-  .sam__nav {
+  /* The photos: placed in % of the card, cut to the room's shapes. */
+  .sam__media {
     position: absolute;
-    inset: 0 0 auto;
-    z-index: calc(var(--z-content) + 2); /* over the layers (0–2) */
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    /* Clear of the fixed header (one --space-8 tall). */
-    padding-block-start: var(--space-13);
-    color: var(--color-fg);
+    left: calc(var(--x) * 1%);
+    top: calc(var(--y) * 1%);
+    /* A phone's card is taller (4:5), so its photos are a third bigger to fill it. */
+    width: calc(var(--w) * 1.3%);
+    overflow: hidden;
+    will-change: translate;
+  }
+
+  .sam__media--circle {
+    aspect-ratio: 1;
+    border-radius: var(--radius-round);
+  }
+
+  .sam__media--arch {
+    aspect-ratio: 1 / 1.3;
+    border-radius: 50% 50% 0 0 / 38% 38% 0 0;
+  }
+
+  .sam__media--blob {
+    aspect-ratio: 1 / 1.1;
+    border-radius: 63% 37% 54% 46% / 55% 48% 52% 45%;
+  }
+
+  .sam__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
     pointer-events: none;
   }
 
-  .sam__eyebrow {
-    margin: 0;
+  /* Hidden until played: the reset makes every video a block, which would beat [hidden]. */
+  .sam__video[hidden] {
+    display: none;
   }
 
-  .sam__steps {
-    display: flex;
-    align-items: center;
-    gap: var(--space-1);
-    pointer-events: auto;
+  .sam__video:not([hidden]) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: var(--mono-6);
   }
 
-  .sam__arrow {
+  .sam__play {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
     width: var(--space-5);
     height: var(--space-5);
-    border: var(--border-hairline) solid currentColor;
     border-radius: var(--radius-round);
-    transition:
-      background-color var(--duration-233) var(--ease-out),
-      color var(--duration-233) var(--ease-out);
+    background: var(--mono-0);
   }
 
-  .sam__arrow:hover,
-  .sam__arrow:focus-visible {
-    background: var(--color-fg);
-    color: var(--color-bg);
-  }
-
-  /* The text, small and quiet, at the bottom left (under the photos on a phone). */
-  .sam__text {
+  .sam__play::before {
+    content: "";
     position: absolute;
-    inset: auto var(--margin) var(--space-5);
-    z-index: var(--z-content);
+    inset: 50% auto auto 54%;
+    translate: -50% -50%;
+    border-style: solid;
+    border-width: calc(var(--space-1) / 1.1) 0 calc(var(--space-1) / 1.1) var(--space-2);
+    border-color: transparent transparent transparent var(--mono-6);
+  }
+
+  .is-playing .sam__play {
+    display: none;
+  }
+
+  /* Under the ring: the front collab's text, small, and "← 1 / 4 →". */
+  .sam__below {
+    display: grid;
+    gap: var(--space-3);
+    margin-block-start: var(--space-5);
+  }
+
+  .sam__text:not([hidden]) {
     display: grid;
     justify-items: start;
     gap: var(--space-2);
+    max-width: var(--measure);
+    animation: sam-in var(--duration-377) var(--ease-out);
   }
 
-  /* One step smaller on a phone, where the text shares the screen with the photos. */
-  .sam__title {
-    font-size: var(--size-h3);
-    line-height: var(--lh-h3);
+  @keyframes sam-in {
+    from {
+      opacity: 0;
+      translate: 0 var(--space-1);
+    }
   }
 
   .sam__now {
     margin-inline-start: var(--space-1);
     color: var(--color-fg-muted);
-  }
-
-  /* Material, size and delivery: from 768 only (a phone has no room for them beside the photos). */
-  .sam__details {
-    display: none;
   }
 
   .sam__link {
@@ -349,98 +423,59 @@ const SLOTS = [
   .sam__btn:hover,
   .sam__btn:focus-visible {
     background: var(--color-fg);
-    color: var(--ground);
+    color: var(--color-bg);
   }
 
-  /* The photos: placed in % of the stage, sized by the screen, cut to the room's shapes. */
-  .sam__media {
-    position: absolute;
-    left: calc(var(--mx) * 1%);
-    top: calc(var(--my) * 1%);
-    width: calc(var(--mw) * 1vw);
-    overflow: hidden;
-    will-change: translate;
+  .sam__steps {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
   }
 
-  .sam__media--circle {
-    aspect-ratio: 1;
+  .sam__arrow {
+    width: var(--space-5);
+    height: var(--space-5);
+    border: var(--border-hairline) solid currentColor;
     border-radius: var(--radius-round);
+    transition:
+      background-color var(--duration-233) var(--ease-out),
+      color var(--duration-233) var(--ease-out),
+      opacity var(--duration-233) var(--ease-out);
   }
 
-  .sam__media--arch {
-    aspect-ratio: 1 / 1.3;
-    border-radius: 50% 50% 0 0 / 38% 38% 0 0;
+  .sam__arrow:hover:not(:disabled),
+  .sam__arrow:focus-visible {
+    background: var(--color-fg);
+    color: var(--color-bg);
   }
 
-  .sam__media--blob {
-    aspect-ratio: 1 / 1.1;
-    border-radius: 63% 37% 54% 46% / 55% 48% 52% 45%;
+  .sam__arrow:disabled {
+    opacity: 0.3;
+    cursor: default;
   }
 
-  .sam__img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  /* Hidden until played: the reset makes every video a block, which would beat [hidden]. */
-  .sam__video[hidden] {
-    display: none;
-  }
-
-  .sam__video:not([hidden]) {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    background: var(--mono-6);
-  }
-
-  .sam__play {
-    position: absolute;
-    inset: 50% auto auto 50%;
-    translate: -50% -50%;
-    width: var(--space-8);
-    height: var(--space-8);
-    border-radius: var(--radius-round);
-    background: var(--mono-0);
-  }
-
-  .sam__play::before {
-    content: "";
-    position: absolute;
-    inset: 50% auto auto 54%;
-    translate: -50% -50%;
-    border-style: solid;
-    border-width: calc(var(--space-2) / 1.4) 0 calc(var(--space-2) / 1.4) var(--space-2);
-    border-color: transparent transparent transparent var(--mono-6);
-  }
-
-  .is-playing .sam__play {
+  /* Material, size and delivery: from 768 only (a phone keeps the text short). */
+  .sam__details {
     display: none;
   }
 
   @media (min-width: 768px) {
-    .sam__title {
-      font-size: var(--size-h2);
-      line-height: var(--lh-h2);
+    .sam__ring {
+      --sam-card: min(46vw, 70svh * 1.6);
+      aspect-ratio: 16 / 10;
     }
 
     .sam__details {
       display: inline;
     }
 
-    .sam__text {
-      max-width: calc(var(--split-minor) - var(--margin));
-      inset-block-end: var(--space-8);
+    .sam__media {
+      width: calc(var(--w) * 1%);
     }
 
-    .sam__media {
-      left: calc(var(--x) * 1%);
-      top: calc(var(--y) * 1%);
-      width: calc(var(--w) * min(1vw, 1.6svh));
+    .sam__below {
+      grid-template-columns: 1fr auto;
+      align-items: start;
     }
   }
 </style>
