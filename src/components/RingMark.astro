@@ -43,9 +43,11 @@ const faces = [
       aria-hidden="true"
       class="hero__dot"
       data-dot>·</span
-    ><span aria-hidden="true" class="hero__w" data-w>W</span>
+    ><span aria-hidden="true" class="hero__w" data-w
+      >W{scribble && <Scribble text="'s" word="s" class="hero__s" />}</span
+    >
   </h1>
-  {scribble && <Scribble text={scribble} class="hero__scribble" />}
+  {scribble && <Scribble text={scribble} word="silversmycken" class="hero__scribble" />}
 </section>
 
 <script define:vars={{ faces }}>
@@ -82,10 +84,12 @@ const faces = [
   // With the intro, the first part of the pinned scroll belongs to setting the ring down.
   const INTRO = 0.35;
   // With a scribble (push and gather), the last part of the pinned scroll writes it.
-  const scribbleEl = hero.querySelector<SVGSVGElement>("[data-scribble]");
+  // The word under the mark, then the "'s" after the W.
+  const scribbleEl = hero.querySelector<SVGSVGElement>(".hero__scribble");
+  const sEl = hero.querySelector<SVGSVGElement>(".hero__s");
   // Pinned scroll, in % of the screen: the sequence (longer with the intro), then a short stretch to write.
   const PIN = intro ? 180 : 120;
-  const PEN = scribbleEl && sequence !== "reduce" ? 34 : 0;
+  const PEN = scribbleEl && sequence !== "reduce" ? 44 : 0;
   const WRITE = PEN / (PIN + PEN);
 
   // No ring (no WebGL, or reduced motion): the O is an ordinary letter and the mark stands still.
@@ -395,7 +399,9 @@ const faces = [
           const w = gsap.utils.clamp(0, 1, (state.p - (1 - WRITE)) / WRITE);
           if (w !== written) {
             written = w;
-            scribbleEl.dispatchEvent(new CustomEvent("scribble:progress", { detail: w }));
+            // The word over the first three quarters, then a beat, then the "'s".
+            scribbleEl.dispatchEvent(new CustomEvent("scribble:progress", { detail: Math.min(1, w / 0.75) }));
+            sEl?.dispatchEvent(new CustomEvent("scribble:progress", { detail: gsap.utils.clamp(0, 1, (w - 0.8) / 0.2) }));
           }
           // It sits over the ring's layer: out of the way while the ring is in the hand.
           scribbleEl.style.opacity = String(1 - l);
@@ -501,6 +507,22 @@ const faces = [
     letter-spacing: var(--tracking-display);
     font-weight: var(--weight-medium);
     white-space: nowrap;
+  }
+
+  /* The "'s": hung on the W, in em of the mark, so it sits in the same spot at any size. */
+  .hero__w {
+    position: relative;
+  }
+
+  .hero :global(.hero__s) {
+    position: absolute;
+    inset-inline-start: 100%;
+    inset-block-start: 0.06em;
+    height: 0.48em;
+    width: auto;
+    margin-inline-start: 0.02em;
+    color: var(--logo-blue);
+    rotate: -4deg;
   }
 
   /* With a scribble the mark stands a little higher, to leave a line for it underneath. */

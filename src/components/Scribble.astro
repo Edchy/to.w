@@ -7,10 +7,11 @@
  */
 import hershey from "hersheytext";
 import { smooth, viewBox, normalise, type Pt, type Strokes } from "../lab/pen";
-import { hand } from "../lab/hand";
+import { hands } from "../lab/hand";
 
-type Props = { text: string; class?: string };
-const { text, class: className } = Astro.props;
+// word: which hand to use (its key in hand.ts and on /lab/penna/).
+type Props = { text: string; word: string; class?: string };
+const { text, word, class: className } = Astro.props;
 
 // Seeded randomness: the same handwriting on every build.
 let seed = 11;
@@ -62,25 +63,24 @@ function plotter(): Strokes {
 }
 
 // Tove's own hand when there is one; otherwise the plotter font, roughened.
-const strokes = hand ?? plotter();
+const strokes = hands[word] ?? plotter();
 const paths = strokes.map(smooth);
 ---
 
-<svg class:list={["scribble", className]} data-scribble viewBox={viewBox(strokes)} role="img" aria-label={text}>
+<svg class:list={["scribble", className]} data-scribble data-word={word} viewBox={viewBox(strokes)} role="img" aria-label={text}>
   {paths.map((d) => <path d={d} />)}
 </svg>
 
 <script>
   import { reduced } from "../lab/motion";
-  import { smooth, viewBox, HAND_KEY, type Strokes } from "../lab/pen";
-
-  // A hand written on /lab/penna/ in this browser takes over until it is made permanent.
-  let mine: Strokes | null = null;
-  try {
-    mine = JSON.parse(localStorage.getItem(HAND_KEY) ?? "null");
-  } catch {}
+  import { smooth, viewBox, handKey, type Strokes } from "../lab/pen";
 
   document.querySelectorAll<SVGSVGElement>("[data-scribble]").forEach((svg) => {
+    // A hand written on /lab/penna/ in this browser takes over until it is made permanent.
+    let mine: Strokes | null = null;
+    try {
+      mine = JSON.parse(localStorage.getItem(handKey(svg.dataset.word!)) ?? "null");
+    } catch {}
     if (mine?.length) {
       svg.setAttribute("viewBox", viewBox(mine));
       svg.replaceChildren(...mine.map((s) => {

@@ -11,12 +11,23 @@ import Lab from "../../layouts/Lab.astro";
       <button class="t-label" type="button" data-clear>Rensa</button>
       <button class="t-label pen__save" type="button" data-save>Spara</button>
       <a class="t-label" href="/lab/hem/">Se den →</a>
+      <a class="t-label t-muted" data-other href="?ord=s">Skriv ’s</a>
     </div>
   </main>
 </Lab>
 
 <script>
-  import { smooth, normalise, HAND_KEY, type Pt, type Strokes } from "../../lab/pen";
+  import { smooth, normalise, handKey, type Pt, type Strokes } from "../../lab/pen";
+
+  // Which word: ?ord=s for the "'s" after the W; silversmycken otherwise.
+  const HAND_KEY = handKey(new URLSearchParams(location.search).get("ord") ?? "silversmycken");
+
+  // Switch to the other word.
+  if (HAND_KEY !== handKey("silversmycken")) {
+    const other = document.querySelector<HTMLAnchorElement>("[data-other]")!;
+    other.href = "?";
+    other.textContent = "Skriv silversmycken";
+  }
 
   const paper = document.querySelector<SVGSVGElement>("[data-paper]")!;
   const save = document.querySelector<HTMLButtonElement>("[data-save]")!;
