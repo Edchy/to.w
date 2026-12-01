@@ -1,94 +1,58 @@
 ---
-// "Vill du skapa något eget?": the question fills in word by word as you scroll, then the promise
-// (anything goes, just ask) and two equal ways in: a course, or something made to order. Each way
-// is one big link.
-import { CONTACT_EMAIL, CONTACT_EMAIL_HREF } from "../../config/site";
+// "Vill du skapa något eget?": a small banner, as on the live site. The question, a line in her own
+// words (the courses, and anything else: a piece made to order, a course of your own), and two ways
+// in: the courses, or write to her.
+import { CONTACT_EMAIL_HREF } from "../../config/site";
 
-const words = "Vill du skapa något eget?".split(" ");
-const askHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Något eget")}`;
+const askHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Förfrågan")}`;
 ---
 
-<section class="eget container" aria-labelledby="eget-title">
-  <h2 class="eget__q" id="eget-title" data-eget-fill>
-    {words.map((w) => <span class="eget__word">{w} </span>)}
-  </h2>
-  <p class="eget__promise t-lead">Det mesta går att göra. Hör av dig, så hittar vi ett sätt.</p>
-
-  <ul class="eget__ways" role="list">
-    <li>
-      <a class="eget__way" href="/lab/kurser/">
-        <span class="eget__name">Gå en kurs</span>
-        <span class="eget__text t-body">En kväll där du formar din egen ring i vax. Sen gjuter jag den i återvunnet silver.</span>
-        <span class="eget__go t-label">Kurser →</span>
-      </a>
-    </li>
-    <li>
-      <a class="eget__way" href={askHref}>
-        <span class="eget__name">Beställ något eget</span>
-        <span class="eget__text t-body">En ring efter din idé, ett smycke till någon du tycker om, eller en egen kurs för dig och dina vänner eller kollegor. Berätta vad du tänker dig.</span>
-        <span class="eget__go t-label">Hör av dig →</span>
-      </a>
-      <p class="eget__mail t-label t-muted">{CONTACT_EMAIL}</p>
-    </li>
-  </ul>
+<section class="eget section" aria-labelledby="eget-title">
+  <div class="eget__band container">
+    <div class="eget__text">
+      <h2 class="t-title" id="eget-title">Vill du skapa något eget?</h2>
+      <p class="t-body eget__line">
+        Då och då håller jag kurser där du formar ditt eget smycke i återvunnet silver. Vill du ha något gjort
+        åt dig, eller en egen kurs för dig och dina vänner? Hör av dig, det mesta går att lösa.
+      </p>
+    </div>
+    <div class="eget__ways">
+      <a class="eget__way t-label" href="/lab/kurser/">Kurser →</a>
+      <a class="eget__way t-label" href={askHref}>Hör av dig →</a>
+    </div>
+  </div>
 </section>
 
-<script>
-  import { gsap, reduced } from "../../lab/motion";
-
-  if (!reduced) {
-    gsap.fromTo(
-      ".eget__word",
-      { opacity: 0.12 },
-      { opacity: 1, stagger: 0.3, ease: "none", scrollTrigger: { trigger: "[data-eget-fill]", start: "top 85%", end: "bottom 45%", scrub: true } },
-    );
-  }
-</script>
-
 <style>
-  .eget {
+  /* A band on raised paper: the text on the left, the two ways on the right (under it on a phone). */
+  .eget__band {
     display: grid;
-    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-    column-gap: var(--gutter);
-    row-gap: var(--space-8);
-    padding-block: var(--space-34) var(--space-21);
+    gap: var(--space-5);
+    padding-block: var(--space-8);
+    background: var(--color-surface);
   }
 
-  .eget__q,
-  .eget__promise,
-  .eget__ways {
-    grid-column: 1 / -1;
+  .eget__text {
+    display: grid;
+    gap: var(--space-3);
   }
 
-  .eget__q {
-    font-size: var(--size-display);
-    line-height: var(--lh-display);
-    letter-spacing: var(--tracking-display);
-    font-weight: var(--weight-medium);
-  }
-
-  .eget__promise {
+  .eget__line {
     max-width: var(--measure);
   }
 
   .eget__ways {
-    display: grid;
-    gap: var(--gutter);
-  }
-
-  .eget__ways li {
-    display: grid;
-    gap: var(--space-2);
-  }
-
-  /* Each way is one big block; on hover it turns to ink. */
-  .eget__way {
-    display: grid;
-    align-content: start;
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--space-3);
-    min-height: 100%;
-    padding: var(--space-5) var(--space-3);
-    border-block-start: var(--border-hairline) solid var(--color-fg);
+  }
+
+  .eget__way {
+    display: inline-flex;
+    align-items: center;
+    height: var(--space-8);
+    padding-inline: var(--space-3);
+    border: var(--border-hairline) solid var(--color-fg);
     transition:
       background-color var(--duration-233) var(--ease-out),
       color var(--duration-233) var(--ease-out);
@@ -100,36 +64,11 @@ const askHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Något eget
     color: var(--color-bg);
   }
 
-  .eget__name {
-    font-size: var(--size-title);
-    line-height: var(--lh-title);
-    letter-spacing: var(--tracking-display);
-    font-weight: var(--weight-medium);
-  }
-
-  .eget__text {
-    max-width: var(--measure);
-  }
-
-  .eget__go {
-    margin-block-start: var(--space-5);
-  }
-
-  .eget__mail {
-    padding-inline: var(--space-3);
-  }
-
   @media (min-width: 768px) {
-    .eget__q {
-      grid-column: 1 / span 10;
-    }
-
-    .eget__promise {
-      grid-column: 6 / -1;
-    }
-
-    .eget__ways {
-      grid-template-columns: 1fr 1fr;
+    .eget__band {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      column-gap: var(--space-13);
     }
   }
 </style>

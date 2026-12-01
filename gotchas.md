@@ -19,4 +19,6 @@ _Log mistakes and hard-won lessons here so they don't repeat._
 A class that sets `display: grid` (or flex/block) on an element overrides the `hidden` attribute, so
 `el.hidden = true` does nothing. Scope the display rule to `:not([hidden])`. (Nyheter room, 2026-12-01:
 the fallback list showed above the room; I only checked the room, scrolled straight to it. Check the
-whole section top to bottom.)
+whole section top to bottom.) The global reset also makes every `video` (and `img`) a block, so a
+hidden video needs an explicit `[hidden] { display: none }`. And a list with `role="list"` loses its
+padding to the reset, so `.container` on an `<ol>` has no side margins: wrap it instead.
