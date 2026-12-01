@@ -1,11 +1,54 @@
 ---
 // Bygget: the site as it is chosen, built up one part at a time from the studies.
-// So far: the hero from 14 (O· först), the ring gathering into the dot of TO·W.
+// The homepage, in the live site's order: the hero from 14, Samarbete, Nyheter, a few pieces and the
+// way to all of them, "Vill du skapa något eget?", Instagram.
 import "lenis/dist/lenis.css";
 import Base from "../../layouts/Base.astro";
 import RingMark from "../../components/RingMark.astro";
+import Campaign from "../../components/home/Campaign.astro";
+import NewPieces from "../../components/home/NewPieces.astro";
+import Exhibition from "../../components/Exhibition.astro";
+import Eget from "../../components/home/Eget.astro";
+import Insta from "../../components/home/Insta.astro";
+import { getLabProducts } from "../../lab/data";
+
+const products = await getLabProducts(1400);
+const picks = products.filter((p) => !p.isNew).slice(0, 4);
 ---
 
 <Base flush>
   <RingMark sequence="gather" tone="ink" scribble="silversmycken" />
+
+  <div class="rest">
+    <Campaign />
+    <NewPieces products={products} />
+    <section class="picks" aria-labelledby="picks-title">
+      <h2 class="visually-hidden" id="picks-title">Smycken</h2>
+      <Exhibition products={picks} />
+      <a class="picks__all container" href="/smycken/">Alla smycken →</a>
+    </section>
+    <Eget />
+    <Insta />
+  </div>
 </Base>
+
+<style>
+  /* Everything after the hero covers the fixed ring canvas. */
+  .rest {
+    position: relative;
+    z-index: var(--z-content);
+    background: var(--color-bg);
+  }
+
+  .picks {
+    padding-block: var(--space-13);
+  }
+
+  .picks__all {
+    display: block;
+    padding-block: var(--space-8);
+    font-size: var(--size-title);
+    line-height: var(--lh-title);
+    letter-spacing: var(--tracking-display);
+  }
+</style>
