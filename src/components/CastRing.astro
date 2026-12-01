@@ -1,0 +1,255 @@
+---
+/**
+ * The course in one move: a ring in matte wax turns as you scroll, glows white-hot for a moment and
+ * comes out silver, with the poem pressed into it. The section is tall; its inside stays on screen
+ * (sticky) while the scroll runs through. Without WebGL or motion, the photo stands in for the ring.
+ */
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+type Props = { title: string; intro: string; titleId: string; photo: ImageMetadata; photoAlt: string };
+const { title, intro, titleId, photo, photoAlt } = Astro.props;
+---
+
+<section class="cast" data-cast aria-labelledby={titleId}>
+  <div class="cast__stage container">
+    <div class="cast__ring">
+      <canvas class="cast__canvas" data-cast-canvas aria-hidden="true"></canvas>
+      <Image class="cast__still photo" src={photo} alt={photoAlt} widths={[800, 1400]} sizes="(min-width: 768px) 58vw, 100vw" />
+    </div>
+    <div class="cast__text">
+      <h2 class="cast__title" id={titleId}>{title}</h2>
+      <p class="t-lead cast__intro">{intro}</p>
+      <p class="cast__steps t-lead">
+        <span class="cast__step" data-cast-step="wax">Du formar den i vax.</span>
+        <span class="cast__step" data-cast-step="silver">Jag gjuter den i silver.</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  import * as THREE from "three";
+  import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+  import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
+  import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+  import { gsap, ScrollTrigger, pointer } from "../lab/motion";
+  import { canRun, tokenColor } from "../lab/gl";
+
+  const section = document.querySelector<HTMLElement>("[data-cast]");
+  if (section && canRun) run(section);
+  else section?.classList.add("is-static");
+
+  function run(section: HTMLElement) {
+    const canvas = section.querySelector<HTMLCanvasElement>("[data-cast-canvas]")!;
+    const wax = section.querySelector<HTMLElement>('[data-cast-step="wax"]')!;
+    const silverStep = section.querySelector<HTMLElement>('[data-cast-step="silver"]')!;
+
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
+    // Wax needs a light that shows its form; the metal mostly mirrors the room.
+    const key = new THREE.DirectionalLight(0xffffff, 1.4);
+    key.position.set(2, 3, 4);
+    scene.add(key);
+
+    const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 100);
+    camera.position.z = 2.5;
+
+    const tilt = new THREE.Group();
+    const spin = new THREE.Group();
+    tilt.add(spin);
+    scene.add(tilt);
+
+    const resize = () => {
+      const { width, height } = canvas.getBoundingClientRect();
+      renderer.setSize(width, height, false);
+      camera.aspect = width / height;
+      camera.updateProjectionMatrix();
+    };
+    new ResizeObserver(resize).observe(canvas);
+
+    // Wax: dark and matte (the secondary-ink token), like a carving block. Silver: white metal, as in the hero.
+    const waxColor = tokenColor("--mono-5").convertSRGBToLinear();
+    const silver = new THREE.Color(0xffffff);
+    const heat = new THREE.Color(0xffffff);
+    let material: THREE.MeshPhysicalMaterial | null = null;
+
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load("/models/band-ring-mono.glb", (gltf) => {
+      const ring = gltf.scene;
+      ring.traverse((child) => {
+        if (child instanceof THREE.Mesh) {
+          const source = child.material as THREE.MeshStandardMaterial;
+          child.material = material = new THREE.MeshPhysicalMaterial({
+            color: waxColor.clone(),
+            normalMap: source.normalMap,
+            roughnessMap: source.roughnessMap,
+            aoMap: source.aoMap,
+            emissive: heat,
+          });
+        }
+      });
+      const box = new THREE.Box3().setFromObject(ring);
+      const size = box.getSize(new THREE.Vector3());
+      ring.position.sub(box.getCenter(new THREE.Vector3()));
+      const holder = new THREE.Group();
+      holder.add(ring);
+      holder.scale.setScalar(1 / Math.max(size.x, size.z));
+      spin.add(holder);
+      start();
+    });
+
+    const smooth = (a: number, b: number, x: number) => {
+      const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+      return t * t * (3 - 2 * t);
+    };
+
+    function start() {
+      const state = { p: 0, shown: false };
+      ScrollTrigger.create({
+        trigger: section,
+        start: "top top",
+        end: "bottom bottom",
+        onUpdate: (self) => (state.p = self.progress),
+      });
+      new IntersectionObserver(([entry]) => (state.shown = entry.isIntersecting)).observe(section);
+      section.classList.add("is-live");
+
+      gsap.ticker.add((time) => {
+        if (!state.shown || !material) return;
+        const p = state.p;
+        // 0 wax … 1 silver, through the pour in the middle of the scroll.
+        const c = smooth(0.38, 0.62, p);
+        // White-hot for a moment as the metal goes in.
+        const glow = Math.sin(Math.PI * smooth(0.4, 0.66, p)) * 1.2;
+
+        material.color.lerpColors(waxColor, silver, c);
+        material.metalness = c;
+        material.roughness = THREE.MathUtils.lerp(0.62, 0.28, c);
+        material.sheen = 1 - c;
+        material.sheenRoughness = 0.6;
+        material.clearcoat = 0.4 * c;
+        material.clearcoatRoughness = 0.1;
+        // Carved wax is blank; the hallmarks and the poem are there once it is silver.
+        material.normalScale.setScalar(c * 1.4);
+        material.emissiveIntensity = glow;
+        key.intensity = 1.4 * (1 - c) + 0.2;
+
+        // It turns with the scroll (and a slow drift of its own), tips toward the pointer.
+        spin.rotation.y = p * Math.PI * 2.5 + time * 0.12;
+        tilt.rotation.x = 1.05 - pointer.y * 0.18;
+        tilt.rotation.z = -0.32 + pointer.x * 0.12;
+        tilt.scale.setScalar(0.92 + p * 0.16 + glow * 0.04);
+
+        wax.style.opacity = String(1 - smooth(0.42, 0.52, p));
+        silverStep.style.opacity = String(smooth(0.58, 0.68, p));
+        renderer.render(scene, camera);
+      });
+    }
+  }
+</script>
+
+<style>
+  /* Tall, so the scroll has room to turn the ring; the stage stays put meanwhile. */
+  .cast {
+    height: 260svh;
+  }
+
+  .cast__stage {
+    position: sticky;
+    inset-block-start: 0;
+    height: 100svh;
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: var(--gutter);
+    padding-block: var(--header-height) var(--space-5);
+  }
+
+  .cast__ring {
+    position: relative;
+    grid-column: 1 / -1;
+    min-height: 0;
+  }
+
+  .cast__canvas,
+  .cast__still {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .cast__still {
+    object-fit: cover;
+  }
+
+  .cast:global(.is-live) .cast__still {
+    display: none;
+  }
+
+  .cast__text {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: var(--space-3);
+    align-content: center;
+  }
+
+  .cast__title {
+    font-size: var(--size-title);
+    line-height: var(--lh-title);
+    letter-spacing: var(--tracking-display);
+    font-weight: var(--weight-medium);
+  }
+
+  .cast__intro {
+    max-width: var(--measure);
+  }
+
+  /* The two steps share one line: wax gives way to silver. */
+  .cast__steps {
+    display: grid;
+  }
+
+  .cast__step {
+    grid-area: 1 / 1;
+  }
+
+  .cast__step[data-cast-step="silver"] {
+    opacity: 0;
+  }
+
+  /* Without the ring: both steps, one after the other. */
+  .cast:global(.is-static) {
+    height: auto;
+  }
+
+  .cast:global(.is-static) .cast__stage {
+    position: static;
+  }
+
+  .cast:global(.is-static) .cast__step {
+    grid-area: auto;
+    opacity: 1;
+  }
+
+  @media (min-width: 768px) {
+    .cast__stage {
+      grid-template-rows: 1fr;
+      padding-block-end: 0;
+    }
+
+    .cast__ring {
+      grid-column: 1 / span 7;
+    }
+
+    .cast__text {
+      grid-column: 8 / -1;
+    }
+  }
+</style>

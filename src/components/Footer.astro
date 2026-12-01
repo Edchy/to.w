@@ -1,7 +1,19 @@
 ---
-// The site footer. It lies under the page and is uncovered as you reach the end; the mark at the
-// bottom rises into place while that happens (CSS scroll timeline; it simply stands still without one).
+// The site footer. It lies under the page and is uncovered as you reach the end. Three versions are
+// on trial, picked with ?sidfot=signatur|ord|ljusbord (remembered in this browser):
+//   signatur  — "Tove" written by hand as the footer opens, the giant mark below.
+//   ord       — the pages themselves as the big type.
+//   ljusbord  — photos scattered over the giant mark; drag and throw them.
+// The address is always small: "Skriv till mig" with the address beside it.
+import { Image } from "astro:assets";
+import Scribble from "./Scribble.astro";
 import { CONTACT_EMAIL, CONTACT_EMAIL_HREF } from "../config/site";
+import flower from "../assets/img/instagram/flower.jpg";
+import blur from "../assets/img/instagram/blur.jpg";
+import sheep from "../assets/img/instagram/sheep.jpg";
+import trattoria from "../assets/img/instagram/trattoria.jpg";
+import pendant from "../assets/img/collaboration/chronic-but-iconic-pendant.jpg";
+import necklace from "../assets/img/collaboration/chronic-but-iconic-necklace.jpg";
 
 const links = [
   { href: "/smycken/", label: "Smycken" },
@@ -9,12 +21,42 @@ const links = [
   { href: "/lab/om/", label: "Om" },
   { href: "https://instagram.com/tovewatte", label: "Instagram ↗" },
 ];
+// Where each print lands on the table (% of the footer) and how it lies.
+const prints = [
+  { src: flower, x: 4, y: 8, r: -6 },
+  { src: pendant, x: 22, y: 30, r: 4 },
+  { src: trattoria, x: 41, y: 4, r: -3 },
+  { src: necklace, x: 58, y: 26, r: 7 },
+  { src: blur, x: 74, y: 6, r: -8 },
+  { src: sheep, x: 86, y: 34, r: 5 },
+];
 ---
 
-<footer class="footer" data-theme="dark">
+<footer class="footer" data-theme="dark" data-footer data-variant="signatur">
+  <script is:inline>
+    (() => {
+      const pick = new URLSearchParams(location.search).get("sidfot");
+      if (pick) localStorage.setItem("tow:sidfot", pick);
+      const v = pick || localStorage.getItem("tow:sidfot");
+      if (v) document.currentScript.parentElement.dataset.variant = v;
+    })();
+  </script>
+
   <div class="container footer__grid">
-    <a class="footer__mail" href={CONTACT_EMAIL_HREF}>{CONTACT_EMAIL}</a>
-    <nav class="footer__nav" aria-label="Sidfot">
+    <div class="footer__sign only-signatur" data-sign>
+      <Scribble text="Tove" word="tove" class="footer__hand" />
+    </div>
+
+    <nav class="footer__words only-ord" aria-label="Sidfot, stora">
+      <ul role="list">
+        {links.map(({ href, label }) => <li><a href={href}>{label}</a></li>)}
+      </ul>
+    </nav>
+
+    <p class="footer__mail t-label">
+      <a href={CONTACT_EMAIL_HREF}>Skriv till mig <span class="t-muted">{CONTACT_EMAIL}</span></a>
+    </p>
+    <nav class="footer__nav not-ord" aria-label="Sidfot">
       <ul role="list">
         {links.map(({ href, label }) => <li><a class="t-label" href={href}>{label}</a></li>)}
       </ul>
@@ -24,8 +66,98 @@ const links = [
       <span>site by <a href="https://thinksmall.studio">thinksmall studio ↗</a></span>
     </p>
   </div>
-  <p class="footer__mark" aria-hidden="true">TO·W</p>
+
+  <div class="footer__table only-ljusbord" data-table aria-hidden="true">
+    {prints.map((print) => (
+      <div class="footer__print" style={`--x: ${print.x}%; --y: ${print.y}%; --r: ${print.r}deg`} data-print>
+        <Image class="photo" src={print.src} alt="" widths={[400]} sizes="15vw" draggable="false" />
+      </div>
+    ))}
+  </div>
+
+  <p class="footer__mark not-ord" aria-hidden="true">TO·W</p>
 </footer>
+
+<script>
+  import { reduced } from "../lab/motion";
+
+  const footer = document.querySelector<HTMLElement>("[data-footer]")!;
+
+  // signatur: the pen follows how far the footer is uncovered.
+  const hand = footer.querySelector<SVGSVGElement>(".footer__hand");
+  if (hand && !reduced) {
+    const write = () => {
+      if (footer.dataset.variant !== "signatur") return;
+      // The footer is sticky, so it never moves on screen: how far it is uncovered is how close the
+      // scroll is to the end, over the footer's height.
+      const end = document.documentElement.scrollHeight - innerHeight;
+      const shown = 1 - (end - scrollY) / footer.offsetHeight;
+      const p = Math.min(1, Math.max(0, (shown - 0.3) / 0.6));
+      hand.dispatchEvent(new CustomEvent("scribble:progress", { detail: p }));
+    };
+    addEventListener("scroll", write, { passive: true });
+    write();
+  }
+
+  // ljusbord: pick a print up, it comes to the top; let go moving and it slides on, slowing down.
+  const table = footer.querySelector<HTMLElement>("[data-table]")!;
+  let top = 1;
+  table.querySelectorAll<HTMLElement>("[data-print]").forEach((print) => {
+    let x = 0;
+    let y = 0;
+    let vx = 0;
+    let vy = 0;
+    let last = { x: 0, y: 0, t: 0 };
+    let glide = 0;
+    // It stays on the table: never more than its own size past an edge.
+    const place = () => {
+      const t = table.getBoundingClientRect();
+      const home = { x: print.offsetLeft, y: print.offsetTop };
+      const w = print.offsetWidth;
+      const h = print.offsetHeight;
+      x = Math.min(t.width - home.x - w * 0.5, Math.max(-home.x - w * 0.5, x));
+      y = Math.min(t.height - home.y - h * 0.38, Math.max(-home.y - h * 0.5, y));
+      print.style.translate = `${x}px ${y}px`;
+    };
+    const MAX = 2.5; // px per ms: a good flick, not a launch
+    print.addEventListener("pointerdown", (e) => {
+      print.setPointerCapture(e.pointerId);
+      cancelAnimationFrame(glide);
+      print.style.zIndex = String(++top);
+      print.classList.add("is-held");
+      last = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+      vx = vy = 0;
+    });
+    print.addEventListener("pointermove", (e) => {
+      if (!print.hasPointerCapture(e.pointerId)) return;
+      const dt = Math.max(1, e.timeStamp - last.t);
+      vx = Math.max(-MAX, Math.min(MAX, (e.clientX - last.x) / dt));
+      vy = Math.max(-MAX, Math.min(MAX, (e.clientY - last.y) / dt));
+      x += e.clientX - last.x;
+      y += e.clientY - last.y;
+      last = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+      place();
+    });
+    const drop = () => {
+      print.classList.remove("is-held");
+      if (reduced) return;
+      let t = performance.now();
+      const step = (now: number) => {
+        const dt = now - t;
+        t = now;
+        x += vx * dt;
+        y += vy * dt;
+        vx *= 0.92;
+        vy *= 0.92;
+        place();
+        if (Math.hypot(vx, vy) > 0.01) glide = requestAnimationFrame(step);
+      };
+      glide = requestAnimationFrame(step);
+    };
+    print.addEventListener("pointerup", drop);
+    print.addEventListener("pointercancel", drop);
+  });
+</script>
 
 <style>
   .footer {
@@ -41,23 +173,36 @@ const links = [
     color: var(--color-fg);
   }
 
+  /* One version at a time. */
+  .footer:not([data-variant="signatur"]) .only-signatur,
+  .footer:not([data-variant="ord"]) .only-ord,
+  .footer:not([data-variant="ljusbord"]) .only-ljusbord,
+  .footer[data-variant="ord"] .not-ord {
+    display: none;
+  }
+
   .footer__grid {
+    position: relative;
+    z-index: var(--z-content);
     display: grid;
     grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
     column-gap: var(--gutter);
     row-gap: var(--space-5);
   }
 
-  .footer__mail {
+  .footer__mail,
+  .footer__nav,
+  .footer__meta,
+  .footer__sign,
+  .footer__words {
     grid-column: 1 / -1;
-    font-size: var(--size-title);
-    line-height: var(--lh-title);
-    letter-spacing: var(--tracking-display);
-    overflow-wrap: anywhere;
   }
 
-  .footer__nav {
-    grid-column: 1 / -1;
+  .footer__mail a {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding-block: var(--space-1);
   }
 
   .footer__nav ul {
@@ -73,7 +218,6 @@ const links = [
   }
 
   .footer__meta {
-    grid-column: 1 / -1;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -82,6 +226,65 @@ const links = [
 
   .footer a:hover {
     color: var(--color-fg-muted);
+  }
+
+  /* signatur: her name in her hand, a signature's size. */
+  .footer__sign :global(.footer__hand) {
+    width: min(var(--space-34), 61.8vw);
+    height: auto;
+    rotate: -4deg;
+  }
+
+  /* ord: the pages are the big type. */
+  .footer__words a {
+    display: inline-block;
+    font-size: var(--size-display);
+    line-height: var(--lh-display);
+    letter-spacing: var(--tracking-display);
+    font-weight: var(--weight-medium);
+    transition: color var(--duration-144) var(--ease-out);
+  }
+
+  .footer__words ul:has(a:hover) a:not(:hover) {
+    color: var(--color-fg-muted);
+  }
+
+  .footer__words a:hover {
+    color: var(--color-fg);
+  }
+
+  /* ljusbord: the prints lie over the lower half, within the content width. */
+  .footer__table {
+    position: absolute;
+    z-index: calc(var(--z-content) + 1);
+    inset-block: 38% 0;
+    inset-inline: max(var(--margin), calc((100% - var(--container-max)) / 2 + var(--margin)));
+    pointer-events: none;
+  }
+
+  .footer__print {
+    position: absolute;
+    inset-inline-start: var(--x);
+    inset-block-start: var(--y);
+    width: 13%;
+    rotate: var(--r);
+    cursor: grab;
+    touch-action: none;
+    pointer-events: auto;
+    transition: scale var(--duration-233) var(--ease-out);
+  }
+
+  .footer__print:global(.is-held) {
+    cursor: grabbing;
+    scale: 1.06;
+  }
+
+  .footer__print img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    user-select: none;
   }
 
   .footer__mark {
@@ -113,8 +316,13 @@ const links = [
   }
 
   @media (min-width: 768px) {
+    .footer__sign {
+      grid-column: 1 / span 6;
+    }
+
     .footer__mail {
       grid-column: 1 / span 8;
+      align-self: end;
     }
 
     .footer__nav {
@@ -123,6 +331,14 @@ const links = [
 
     .footer__nav ul {
       flex-direction: column;
+    }
+
+    .footer__words {
+      grid-column: 1 / span 9;
+    }
+
+    .footer__print {
+      width: 11%;
     }
   }
 </style>

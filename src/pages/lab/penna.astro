@@ -4,14 +4,16 @@ import Lab from "../../layouts/Lab.astro";
 
 <Lab slug="penna">
   <main class="pen">
-    <h1 class="visually-hidden">Skriv silversmycken för hand</h1>
+    <h1 class="visually-hidden">Skriv för hand</h1>
     <svg class="pen__paper" data-paper aria-label="Skrivyta"></svg>
     <div class="pen__tools">
       <button class="t-label" type="button" data-undo>Ångra</button>
       <button class="t-label" type="button" data-clear>Rensa</button>
       <button class="t-label pen__save" type="button" data-save>Spara</button>
       <a class="t-label" href="/lab/hem/">Se den →</a>
-      <a class="t-label t-muted" data-other href="?ord=s">Skriv ’s</a>
+      <a class="t-label t-muted" data-word="silversmycken" href="?">silversmycken</a>
+      <a class="t-label t-muted" data-word="s" href="?ord=s">’s</a>
+      <a class="t-label t-muted" data-word="tove" href="?ord=tove">Tove</a>
     </div>
   </main>
 </Lab>
@@ -19,15 +21,12 @@ import Lab from "../../layouts/Lab.astro";
 <script>
   import { smooth, normalise, handKey, type Pt, type Strokes } from "../../lab/pen";
 
-  // Which word: ?ord=s for the "'s" after the W; silversmycken otherwise.
-  const HAND_KEY = handKey(new URLSearchParams(location.search).get("ord") ?? "silversmycken");
+  // Which word: ?ord=s for the "'s" after the W, ?ord=tove for the footer's signature; silversmycken otherwise.
+  const WORD = new URLSearchParams(location.search).get("ord") ?? "silversmycken";
+  const HAND_KEY = handKey(WORD);
 
-  // Switch to the other word.
-  if (HAND_KEY !== handKey("silversmycken")) {
-    const other = document.querySelector<HTMLAnchorElement>("[data-other]")!;
-    other.href = "?";
-    other.textContent = "Skriv silversmycken";
-  }
+  // The word being written is the one not dimmed.
+  document.querySelector(`[data-word="${WORD}"]`)?.classList.remove("t-muted");
 
   const paper = document.querySelector<SVGSVGElement>("[data-paper]")!;
   const save = document.querySelector<HTMLButtonElement>("[data-save]")!;

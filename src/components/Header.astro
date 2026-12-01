@@ -1,41 +1,134 @@
 ---
-// The site header: the mark, three pages and the cart. It slides away while you scroll down and
-// comes back as soon as you scroll up.
+// The site header: the mark and "Meny" (plus the cart once something is in it). It slides away while
+// you scroll down and comes back as soon as you scroll up. The menu is the whole screen: the pages as
+// huge words, each one bringing a photo of its own that follows the cursor.
+import { getImage } from "astro:assets";
+import { CONTACT_EMAIL, CONTACT_EMAIL_HREF } from "../config/site";
+import pendant from "../assets/img/collaboration/chronic-but-iconic-pendant.jpg";
+import hands from "../assets/img/hero/hands.webp";
+import portrait from "../assets/img/om/portrait.avif";
+import flower from "../assets/img/instagram/flower.jpg";
+
 const path = Astro.url.pathname;
+const photo = async (src: ImageMetadata) => (await getImage({ src, width: 800, format: "webp" })).src;
 const links = [
-  { href: "/smycken/", label: "Smycken" },
-  { href: "/lab/kurser/", label: "Kurser" },
-  { href: "/lab/om/", label: "Om" },
+  { href: "/smycken/", label: "Smycken", photo: await photo(pendant) },
+  { href: "/lab/kurser/", label: "Kurser", photo: await photo(hands) },
+  { href: "/lab/om/", label: "Om", photo: await photo(portrait) },
+  { href: "https://instagram.com/tovewatte", label: "Instagram", photo: await photo(flower), external: true },
 ];
 ---
 
 <header class="header container" data-header>
   <a class="header__mark t-label" href="/lab/hem/" aria-label="TO·W, startsida">TO·W</a>
-  <nav aria-label="Huvudmeny">
-    <ul role="list" class="header__nav">
-      {links.map(({ href, label }) => (
-        <li>
-          <a class="t-label" href={href} aria-current={path.startsWith(href) ? "page" : undefined}>{label}</a>
-        </li>
-      ))}
-      <li>
-        <button class="t-label t-num" type="button" data-cart-open aria-haspopup="dialog">
-          Varukorg <span data-cart-count>0</span>
-        </button>
-      </li>
-    </ul>
-  </nav>
+  <div class="header__end">
+    <button class="t-label t-num header__cart" type="button" data-cart-open aria-haspopup="dialog" hidden>
+      Varukorg <span data-cart-count>0</span>
+    </button>
+    <button class="t-label" type="button" data-menu-open aria-haspopup="dialog" aria-controls="meny">Meny</button>
+  </div>
 </header>
 
-<script>
-  import { count, onChange, open } from "../scripts/cart";
+<dialog class="menu" id="meny" aria-label="Meny" data-menu data-theme="dark">
+  <img class="menu__photo" alt="" aria-hidden="true" data-menu-photo />
+  <div class="menu__bar container">
+    <a class="t-label" href="/lab/hem/" aria-label="TO·W, startsida">TO·W</a>
+    <button class="t-label" type="button" data-menu-close>Stäng</button>
+  </div>
+  <nav class="menu__nav container" aria-label="Huvudmeny">
+    <ul role="list">
+      {links.map(({ href, label, photo, external }) => (
+        <li>
+          <a class="menu__link" href={href} data-photo={photo} aria-current={path.startsWith(href) ? "page" : undefined}>
+            <span class="menu__word">{label}</span>{external && <span class="menu__out" aria-hidden="true">↗</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <div class="menu__foot container t-label">
+    <a href={CONTACT_EMAIL_HREF}>{CONTACT_EMAIL}</a>
+    <button class="t-num" type="button" data-cart-open>Varukorg <span data-cart-count>0</span></button>
+  </div>
+</dialog>
 
+<script>
+  import { count, onChange, open as openCart } from "../scripts/cart";
+  import { lenis } from "../lab/motion";
+
+  const headerCart = document.querySelector<HTMLButtonElement>(".header__cart")!;
   const render = () => {
-    document.querySelectorAll("[data-cart-count]").forEach((el) => (el.textContent = String(count())));
+    const n = count();
+    document.querySelectorAll("[data-cart-count]").forEach((el) => (el.textContent = String(n)));
+    headerCart.hidden = n === 0;
   };
   render();
   onChange(render);
-  document.querySelectorAll("[data-cart-open]").forEach((el) => el.addEventListener("click", open));
+
+  const menu = document.querySelector<HTMLDialogElement>("[data-menu]")!;
+  const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const close = () => {
+    if (!menu.open || menu.classList.contains("is-closing")) return;
+    if (still()) return menu.close();
+    menu.classList.add("is-closing");
+    menu.addEventListener(
+      "animationend",
+      () => {
+        menu.classList.remove("is-closing");
+        menu.close();
+      },
+      { once: true },
+    );
+  };
+  // The page stays where it is underneath.
+  document.querySelector("[data-menu-open]")!.addEventListener("click", () => {
+    lenis?.stop();
+    menu.showModal();
+  });
+  menu.addEventListener("close", () => lenis?.start());
+  document.querySelector("[data-menu-close]")!.addEventListener("click", close);
+  menu.addEventListener("cancel", (e) => {
+    e.preventDefault();
+    close();
+  });
+  document.querySelectorAll("[data-cart-open]").forEach((el) =>
+    el.addEventListener("click", () => {
+      if (menu.open) menu.close();
+      openCart();
+    }),
+  );
+
+  // The photo of the word under the pointer follows it, a little behind; leaving the word lets it go.
+  const img = menu.querySelector<HTMLImageElement>("[data-menu-photo]")!;
+  let x = 0;
+  let y = 0;
+  let tx = 0;
+  let ty = 0;
+  let raf = 0;
+  const follow = () => {
+    x += (tx - x) * 0.14;
+    y += (ty - y) * 0.14;
+    img.style.translate = `calc(${x}px - 50%) calc(${y}px - 50%)`;
+    img.style.rotate = `${Math.max(-8, Math.min(8, (tx - x) * 0.05))}deg`;
+    raf = menu.open ? requestAnimationFrame(follow) : 0;
+  };
+  menu.addEventListener("pointermove", (e) => {
+    tx = e.clientX;
+    ty = e.clientY;
+    if (!raf) raf = requestAnimationFrame(follow);
+  });
+  menu.querySelectorAll<HTMLAnchorElement>("[data-photo]").forEach((link) => {
+    link.addEventListener("pointerenter", (e) => {
+      if (e.pointerType !== "mouse") return;
+      if (!img.classList.contains("is-on")) {
+        x = tx = e.clientX;
+        y = ty = e.clientY;
+      }
+      img.src = link.dataset.photo!;
+      img.classList.add("is-on");
+    });
+    link.addEventListener("pointerleave", () => img.classList.remove("is-on"));
+  });
 
   // Away on the way down, back on the way up (and always at the top, and while it has focus).
   const header = document.querySelector<HTMLElement>("[data-header]")!;
@@ -72,24 +165,174 @@ const links = [
     translate: 0 -100%;
   }
 
-  .header__nav {
+  .header__end {
     display: flex;
     gap: var(--space-3);
   }
 
   .header a,
-  .header button {
+  .header button,
+  .menu__bar a,
+  .menu__bar button,
+  .menu__foot a,
+  .menu__foot button {
     padding-block: var(--space-1);
   }
 
-  [aria-current="page"] {
+  /* ── The menu: the whole screen in ink, the pages as huge words. ── */
+  .menu {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    grid-template-rows: var(--header-height) 1fr auto;
+    background: var(--color-bg);
+    color: var(--color-fg);
+    overflow: hidden;
+  }
+
+  .menu[open] {
+    display: grid;
+    animation: menu-in var(--duration-610) var(--ease-out) both;
+  }
+
+  .menu:global(.is-closing) {
+    animation: menu-out var(--duration-377) var(--ease-in) both;
+  }
+
+  .menu::backdrop {
+    background: transparent;
+  }
+
+  /* It comes down like a blind, and goes back up. */
+  @keyframes menu-in {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+  }
+
+  @keyframes menu-out {
+    to {
+      clip-path: inset(0 0 100% 0);
+    }
+  }
+
+  .menu__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .menu__nav {
+    position: relative;
+    align-self: center;
+  }
+
+  .menu__link {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: var(--space-1);
+    font-size: var(--size-display);
+    line-height: var(--lh-display);
+    letter-spacing: var(--tracking-display);
+    font-weight: var(--weight-medium);
+    transition: color var(--duration-144) var(--ease-out);
+  }
+
+  .menu__out {
+    font-size: var(--size-h2);
+    line-height: var(--lh-h2);
+  }
+
+  /* Each word rises into place, one after another. */
+  .menu__word {
+    display: inline-block;
+  }
+
+  .menu[open] .menu__word {
+    animation: word-in var(--duration-987) var(--ease-out) both;
+  }
+
+  .menu li:nth-child(2) .menu__word { animation-delay: 55ms; }
+  .menu li:nth-child(3) .menu__word { animation-delay: 110ms; }
+  .menu li:nth-child(4) .menu__word { animation-delay: 165ms; }
+
+  @keyframes word-in {
+    from {
+      translate: 0 61.8%;
+      opacity: 0;
+    }
+  }
+
+  /* Hovering one word quiets the others; the hovered one inverts over its photo. */
+  .menu__nav ul:has(.menu__link:hover) .menu__link:not(:hover) {
+    color: var(--color-fg-muted);
+  }
+
+  .menu__link:hover {
+    color: var(--mono-0);
+    mix-blend-mode: difference;
+  }
+
+  .menu__link[aria-current="page"] .menu__word {
     text-decoration: underline;
-    text-underline-offset: var(--space-1);
+    text-decoration-thickness: var(--border-hairline);
+    text-underline-offset: 0.12em;
+  }
+
+  .menu__foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding-block: var(--space-3) var(--space-5);
+    color: var(--color-fg-muted);
+  }
+
+  .menu__foot a:hover,
+  .menu__foot button:hover {
+    color: var(--color-fg);
+  }
+
+  .menu__photo {
+    position: fixed;
+    inset: 0 auto auto 0;
+    width: var(--space-34);
+    aspect-ratio: 1 / var(--phi);
+    object-fit: cover;
+    pointer-events: none;
+    opacity: 0;
+    scale: 0.618;
+    transition:
+      opacity var(--duration-233) var(--ease-out),
+      scale var(--duration-377) var(--ease-out);
+  }
+
+  .menu__photo:global(.is-on) {
+    opacity: 1;
+    scale: 1;
+  }
+
+  @media (hover: none) {
+    .menu__photo {
+      display: none;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .header {
       transition: none;
+    }
+
+    .menu[open],
+    .menu[open] .menu__word,
+    .menu:global(.is-closing) {
+      animation: none;
     }
   }
 </style>
