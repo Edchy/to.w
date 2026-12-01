@@ -5,7 +5,7 @@
 // overlap, at a size that grows with the screen; the story, the facts and the button sit bottom left,
 // ending where the photos end. The partner's name is in the hand face, in blue: it's their collab too.
 // Text: the title, one body size, the button's caps.
-import { Image } from "astro:assets";
+import { Image, getImage } from "astro:assets";
 import { CONTACT_EMAIL_HREF } from "../../config/site";
 import { collabs, type Collab } from "../../data/collabs";
 
@@ -28,6 +28,9 @@ const [storyBefore, afterPartner = ""] = collab.story.split("{partner}");
 const stop = afterPartner.search(/[.!?]\s/);
 const partnerEnd = stop === -1 ? afterPartner : afterPartner.slice(0, stop + 1);
 const storyRest = stop === -1 ? "" : afterPartner.slice(stop + 2);
+// The mark is a shape filled with the brand blue (its image is used as a mask), so it's always the
+// token's blue whatever colour the file is.
+const mark = collab.mark && { ...collab.mark, url: (await getImage({ src: collab.mark.src, width: 1600, format: "png" })).src };
 const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.order.subject)}&body=${encodeURIComponent(collab.order.body)}`;
 ---
 
@@ -40,7 +43,6 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
           <span class="cb__frame" data-cb-reveal>
             <Image class="photo" src={main.src} alt={main.alt} widths={[800, 1400]} sizes="(min-width: 768px) 40vw, 100vw" />
           </span>
-          {collab.mark && <Image class="cb__mark" src={collab.mark.src} alt={collab.mark.alt} widths={[600, 1200]} sizes="(min-width: 768px) 30vw, 70vw" />}
         </figure>
         {rest.length > 0 && (
           <div class="cb__others">
@@ -54,6 +56,14 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
           </div>
         )}
       </div>
+      {mark && (
+        <span
+          class="cb__mark"
+          role="img"
+          aria-label={mark.alt}
+          style={`--mark: url("${mark.url}"); aspect-ratio: ${mark.src.width} / ${mark.src.height}`}
+        ></span>
+      )}
     </div>
 
     <h2 class="cb__title" id={titleId}>
@@ -138,21 +148,20 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
     grid-row: 3;
   }
 
-  /* The mark lies across the foot of the big photo (clear of the title), a little askew, as if laid
-     on the print. */
-  .cb__photo--main {
-    position: relative;
-  }
-
+  /* The mark: the brand blue in the knot's shape. On a phone it straddles the big photo and the row
+     of small ones under it (it shares their row and is lifted half its height). */
   .cb__mark {
-    position: absolute;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    align-self: start;
+    position: relative;
     z-index: var(--z-content);
-    inset-block-end: 7%;
-    inset-inline-start: 50%;
-    width: 84%;
-    height: auto;
-    translate: -50% 0;
+    width: 92%;
+    justify-self: center;
+    translate: 0 -55%;
     rotate: -6deg;
+    background: var(--logo-blue);
+    mask: var(--mark) center / contain no-repeat;
     pointer-events: none;
   }
 
@@ -313,6 +322,15 @@ const orderHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(collab.ord
 
     .cb__photo--main .cb__frame {
       height: 100%;
+    }
+
+    /* From the empty space left of the big photo, across it and on over the small one below right. */
+    .cb__mark {
+      position: absolute;
+      inset-block-start: 46%;
+      inset-inline-start: -2%;
+      width: 104%;
+      translate: none;
     }
 
     .cb__others {
