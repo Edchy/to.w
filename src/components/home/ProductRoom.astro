@@ -50,7 +50,7 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
         <span class="t-label t-num visually-hidden" data-proom-price>{pieces[0]?.price}</span>
       </a>
       <button class="proom__skip t-label" type="button" aria-label="Hoppa över rummet" aria-keyshortcuts="E" data-proom-skip>
-        <span aria-hidden="true" data-proom-arrow>↓</span><kbd class="proom__key" aria-hidden="true">E</kbd>
+        <kbd class="proom__key" aria-hidden="true">E</kbd><span class="proom__arrow" aria-hidden="true" data-proom-arrow>↓</span>
       </button>
     </div>
   </div>
@@ -115,6 +115,7 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
           if (goingUp !== up) {
             up = goingUp;
             arrow.textContent = up ? "↑" : "↓";
+            arrow.parentElement!.toggleAttribute("data-up", up);
           }
         }
         lastY = scrollY;
@@ -459,8 +460,8 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
     inset: 0;
   }
 
-  /* Skip the room: a small arrow and its key, bottom centre, on its own bit of paper (the cards pass
-     behind it in every colour). */
+  /* Skip the room: its key with the arrow stacked the way it goes (below going down, above going
+     up), bottom centre, on its own bit of paper (the cards pass behind it in every colour). */
   .proom__skip {
     position: absolute;
     z-index: var(--z-content);
@@ -468,6 +469,7 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
     inset-inline-start: 50%;
     translate: -50% 0;
     display: flex;
+    flex-direction: column;
     align-items: center;
     gap: var(--space-1);
     padding: var(--space-1);
@@ -481,10 +483,20 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
     color: var(--color-fg);
   }
 
+  .proom__skip[data-up] .proom__arrow {
+    order: -1;
+  }
+
+  /* A keycap: a square key with a deeper bottom edge, the way a key stands up from the board. */
   .proom__key {
-    padding-inline: var(--space-1);
+    display: grid;
+    place-items: center;
+    inline-size: var(--space-5);
+    block-size: var(--space-5);
     border: var(--border-hairline) solid currentColor;
+    border-block-end-width: calc(var(--border-hairline) * 3);
     font: inherit;
+    line-height: 1;
   }
 
   .proom__now [hidden] {
