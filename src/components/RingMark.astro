@@ -19,6 +19,8 @@
 // top in paper (?smil=streck instead: just the face, in blue).
 type Props = { sequence: "push" | "gather" | "reduce"; tone?: "silver" | "ink" | "settle" | "blue"; intro?: boolean; scribble?: string; smile?: boolean };
 const { sequence, tone = "silver", intro = false, scribble, smile = false } = Astro.props;
+// Held long enough, the ring is "precious", and the scene points to the plain ring you can own.
+const precious = (await getProducts()).find((p) => p.slug === "tunnis");
 
 // The smiley, in a box from -1 to 1 (the ring's outer edge). The paint: back-and-forth strokes across
 // the inside, a little slanted, their ends wandering short of or onto the band like a quick brush.
@@ -47,6 +49,8 @@ const face = [
 ];
 
 import Scribble from "./Scribble.astro";
+import { getProducts } from "../lib/catalog";
+import { formatPrice } from "../config/shop";
 ---
 
 <!-- Until the ring is built and the wordmark measured, the page waits behind plain paper (a small
@@ -59,6 +63,11 @@ import Scribble from "./Scribble.astro";
      Elvish"), line by line as the letters appear. The poem's author is engraved with it. -->
 <p class="credit" data-credit>
   <span class="credit__line" data-credit-line></span>
+  {precious && (
+    <a class="credit__buy t-label t-num" href={`/smycken/${precious.slug}/`} data-credit-buy hidden>
+      {precious.title}{precious.price ? `, ${formatPrice(precious.price)}` : ""} →
+    </a>
+  )}
 </p>
 
 <section class="hero" data-hero data-sequence={sequence} data-tone={tone} data-intro={intro ? "" : undefined} data-scribbled={scribble ? "" : undefined}>
@@ -100,6 +109,7 @@ import Scribble from "./Scribble.astro";
   const backdrop = document.querySelector<HTMLElement>("[data-backdrop]")!;
   const credit = document.querySelector<HTMLElement>("[data-credit]")!;
   const creditLine = credit.querySelector<HTMLElement>("[data-credit-line]")!;
+  const creditBuy = credit.querySelector<HTMLElement>("[data-credit-buy]");
   const curtain = document.querySelector<HTMLElement>("[data-curtain]")!;
   const lift = () => curtain.classList.add("is-up");
   // Never wait forever on a slow or failed load.
@@ -125,6 +135,27 @@ import Scribble from "./Scribble.astro";
   };
   // The last line stays this long, then fades away and leaves the ring to itself.
   const LAST_FOR = 3.5;
+  // Still holding it a while after that: "My precious…", and the plain ring in the shop. Let go and
+  // the line and its link stay LINGER seconds, long enough to follow it.
+  const PRECIOUS_AT = 22;
+  const LINGER = 5;
+  let isPrecious = false;
+  let lingerUntil = 0;
+  const precious = (on: boolean) => {
+    if (!creditBuy || on === isPrecious) return;
+    isPrecious = on;
+    credit.classList.toggle("is-precious", on);
+    if (on) {
+      spoken = -1;
+      creditLine.textContent = "My precious…";
+      creditBuy.hidden = false;
+      for (const el of [creditLine, creditBuy])
+        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 987, easing: "ease-out" });
+    } else {
+      creditLine.textContent = "";
+      creditBuy.hidden = true;
+    }
+  };
   let heldAt: number | null = null;
   let pausedAt: number | null = null;
   let spoken = -1;
@@ -548,7 +579,14 @@ import Scribble from "./Scribble.astro";
           reveal.value = r;
           const ember = (0.08 + 0.08 * Math.sin(Math.PI * r)) * r * (0.85 + 0.15 * Math.sin(time * 1.3));
           glow.value.copy(glowColor).multiplyScalar(ember);
-          speak(since, heldAt !== null && pausedAt === null);
+          const inHand = heldAt !== null && pausedAt === null;
+          if (inHand && since >= PRECIOUS_AT) {
+            precious(true);
+            lingerUntil = 0;
+          } else if (isPrecious) {
+            lingerUntil ||= time + LINGER;
+            if (time > lingerUntil) precious(false);
+          } else speak(since, inHand);
         }
 
         // Held: centred, about one and a half screens high (the band's inside fills the view), tilted to look in.
@@ -577,7 +615,8 @@ import Scribble from "./Scribble.astro";
         backdrop.style.opacity = String(l);
         // In the hand it rises above the page (sections that scroll over the hero), below the header.
         document.documentElement.classList.toggle("is-ring-lifted", l > 0.001);
-        credit.style.opacity = String(gsap.utils.clamp(0, 1, (l - 0.5) * 2));
+        credit.style.opacity = isPrecious ? "1" : String(gsap.utils.clamp(0, 1, (l - 0.5) * 2));
+        if (l <= 0.5) credit.classList.remove("is-on-ring");
         word.style.opacity = String(1 - l);
 
         // The scribble: the scroll after the ring sits holds the pen.
@@ -755,6 +794,16 @@ import Scribble from "./Scribble.astro";
 
   .credit:global(.is-on-ring) {
     color: var(--mono-0);
+  }
+
+  /* The way to the shop: the one thing in the scene you can press. */
+  .credit:global(.is-precious) .credit__buy {
+    pointer-events: auto;
+  }
+
+  .credit__buy {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   .credit__line {
