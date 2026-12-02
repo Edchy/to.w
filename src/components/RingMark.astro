@@ -50,11 +50,11 @@ import Scribble from "./Scribble.astro";
 
 <div class="backdrop" data-backdrop data-intro={intro ? "" : undefined} aria-hidden="true"></div>
 <canvas class="ring-canvas" data-ring-canvas aria-hidden="true"></canvas>
-<!-- In the hand: a nod to the One Ring's inscription ("It's some form of Elvish"), and the poem's
-     author, named. -->
+<!-- In the hand: a nod to the One Ring's inscription coming up in the fire ("It's some form of
+     Elvish"), line by line as the letters appear, then the poem's author, named. -->
 <p class="credit" data-credit>
-  <span class="credit__line">Vänta, här finns tecken. Det är någon form av svenska.</span>
-  <span class="t-label">Karin Boye, <i>I rörelse</i></span>
+  <span class="credit__line" data-credit-line></span>
+  <span class="credit__name t-label" data-credit-name>Karin Boye, <i>I rörelse</i></span>
 </p>
 
 <section class="hero" data-hero data-sequence={sequence} data-tone={tone} data-intro={intro ? "" : undefined} data-scribbled={scribble ? "" : undefined}>
@@ -83,6 +83,7 @@ import Scribble from "./Scribble.astro";
   import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
   import { gsap, ScrollTrigger, pointer } from "../lab/motion";
   import { canRun, tokenColor } from "../lab/gl";
+  import { engrave, texel } from "../lab/engrave";
 
   const canvas = document.querySelector<HTMLCanvasElement>("[data-ring-canvas]")!;
   const hero = document.querySelector<HTMLElement>("[data-hero]")!;
@@ -94,6 +95,37 @@ import Scribble from "./Scribble.astro";
   const wEl = document.querySelector<HTMLElement>("[data-w]")!;
   const backdrop = document.querySelector<HTMLElement>("[data-backdrop]")!;
   const credit = document.querySelector<HTMLElement>("[data-credit]")!;
+  const creditLine = credit.querySelector<HTMLElement>("[data-credit-line]")!;
+  const creditName = credit.querySelector<HTMLElement>("[data-credit-name]")!;
+
+  // In the hand, seconds after it is up: the lines, one at a time; the letters come up from REVEAL_AT
+  // over REVEAL_FOR; then the poem's author is named.
+  const LINES: [number, string][] = [
+    [0.4, "Ser du något?"],
+    [1.8, "Nej…"],
+    [2.9, "Vänta. Jag ser något."],
+    [4.6, "Det är bokstäver."],
+    [6.2, "Det är någon form av svenska."],
+  ];
+  const REVEAL_AT = 3;
+  const REVEAL_FOR = 2.6;
+  const NAME_AT = 7.6;
+  const smooth01 = (v: number) => {
+    const x = Math.min(1, Math.max(0, v));
+    return x * x * (3 - 2 * x);
+  };
+  let heldAt: number | null = null;
+  let spoken = -1;
+  const speak = (since: number, up: boolean) => {
+    let i = -1;
+    if (up) for (let k = 0; k < LINES.length; k++) if (since >= LINES[k][0]) i = k;
+    if (i !== spoken) {
+      spoken = i;
+      creditLine.textContent = i < 0 ? "" : LINES[i][1];
+      if (i >= 0) creditLine.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 377, easing: "ease-out" });
+    }
+    creditName.classList.toggle("is-shown", up && since >= NAME_AT);
+  };
   const intro = hero.dataset.intro !== undefined;
   // With the intro, the first part of the pinned scroll belongs to setting the ring down.
   const INTRO = 0.35;
@@ -180,40 +212,64 @@ import Scribble from "./Scribble.astro";
     const rest = tone === "ink" ? inkColor.clone() : tone === "blue" ? blueColor.clone() : silver.clone();
     // In the hand: a blue ring stays blue; the others turn silver.
     const heldColor = tone === "blue" ? blueColor : silver;
-    // The inscription glows faintly in the hand, like the One Ring's letters in the fire.
+    // The inscription: hidden at first in the hand, then it comes up like the One Ring's letters in the
+    // fire (reveal 0 → 1), flaring as it appears and settling to a faint glow.
     const glowColor = tokenColor("--bg-ochre").convertSRGBToLinear();
     const glow = { value: new THREE.Color(0, 0, 0) };
+    const reveal = { value: 0 };
+    const step = { value: new THREE.Vector2(1, 1) };
     const sharp = renderer.capabilities.getMaxAnisotropy();
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    loader.load("/models/band-ring-mono.glb", (gltf) => {
+    // The inscription is drawn in the page's faces, so they must be in before the ring is built.
+    const engraveFaces = Promise.all([
+      document.fonts.load(`italic 88px "Instrument Serif"`),
+      document.fonts.load(`600 56px "Geist Mono Variable"`),
+    ]);
+    loader.load("/models/band-ring-mono.glb", async (gltf) => {
+      await engraveFaces;
       const ring = gltf.scene;
       ring.traverse((child) => {
         if (child instanceof THREE.Mesh) {
           const source = child.material as THREE.MeshStandardMaterial;
+          // The surface without the model's own blurry letters, and the poem set again, sharp (engrave.ts).
+          const [normalMap, orm] = engrave(source.normalMap!, source.aoMap!);
+          step.value = texel(orm);
           // Crisp at a slant: the poem stays sharp as the band turns away from you.
-          for (const map of [source.normalMap, source.roughnessMap, source.aoMap]) if (map) map.anisotropy = sharp;
-          // The model's own maps carry the hallmarks and the poem: pressed in (normals) and duller (roughness).
+          for (const map of [normalMap, orm]) map.anisotropy = sharp;
           child.material = material = new THREE.MeshPhysicalMaterial({
             color: rest.clone(),
             metalness: 1,
             roughness: 0.3,
-            normalMap: source.normalMap,
+            normalMap,
             normalScale: new THREE.Vector2(1, 1),
-            roughnessMap: source.roughnessMap,
-            aoMap: source.aoMap,
+            roughnessMap: orm,
+            aoMap: orm,
             clearcoat: 0.4,
             clearcoatRoughness: 0.1,
           });
-          // The engraving is where the occlusion map darkens (its red channel), apart from the fine
-          // scratches: that mask lights the letters and hallmarks, and only them.
+          // The inscription is the mask in the occlusion map's blue channel. As it is revealed it is cut
+          // in (the normal tips along the mask's slope), its floor goes matte and shadowed, and it glows.
           material.onBeforeCompile = (shader) => {
-            shader.uniforms.uGlow = glow;
+            Object.assign(shader.uniforms, { uGlow: glow, uReveal: reveal, uStep: step });
             shader.fragmentShader = shader.fragmentShader
-              .replace("#include <common>", "#include <common>\nuniform vec3 uGlow;")
+              .replace("#include <common>", "#include <common>\nuniform vec3 uGlow;\nuniform float uReveal;\nuniform vec2 uStep;")
               .replace(
-                "#include <emissivemap_fragment>",
-                "#include <emissivemap_fragment>\ntotalEmissiveRadiance += uGlow * smoothstep(0.9, 0.6, texture2D(aoMap, vAoMapUv).r);",
-              );
+                "mapN.xy *= normalScale;",
+                `mapN.xy *= normalScale;
+                {
+                  float mL = texture2D(aoMap, vNormalMapUv - vec2(uStep.x, 0.0)).b;
+                  float mR = texture2D(aoMap, vNormalMapUv + vec2(uStep.x, 0.0)).b;
+                  float mD = texture2D(aoMap, vNormalMapUv - vec2(0.0, uStep.y)).b;
+                  float mU = texture2D(aoMap, vNormalMapUv + vec2(0.0, uStep.y)).b;
+                  mapN.xy += vec2(mR - mL, mU - mD) * 1.6 * uReveal;
+                }`,
+              )
+              .replace(
+                "#include <roughnessmap_fragment>",
+                "#include <roughnessmap_fragment>\nfloat engraved = texture2D(aoMap, vAoMapUv).b * uReveal;\nroughnessFactor = mix(roughnessFactor, 0.7, engraved);",
+              )
+              .replace("#include <aomap_fragment>", "#include <aomap_fragment>\nreflectedLight.indirectSpecular *= 1.0 - 0.55 * engraved;")
+              .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += uGlow * texture2D(aoMap, vAoMapUv).b;");
           };
         }
       });
@@ -415,8 +471,16 @@ import Scribble from "./Scribble.astro";
           if (tone === "settle") rest.lerpColors(silver, inkColor, p);
           material.color.lerpColors(rest, heldColor, l);
           // The glow comes up once the ring is close, and breathes slowly, like embers.
-          const ember = gsap.utils.clamp(0, 1, (l - 0.4) / 0.6) * (0.8 + 0.2 * Math.sin(time * 1.3));
-          glow.value.copy(glowColor).multiplyScalar(2.8 * ember);
+          // In the hand: a few seconds of plain metal, then the letters come up and flare as they do,
+          // and settle to a faint glow that breathes like embers. Put down, they fade with the lift.
+          if (l >= 0.95) heldAt ??= time;
+          else heldAt = null;
+          const since = heldAt === null ? 0 : time - heldAt;
+          const r = heldAt === null ? reveal.value * Math.min(1, l) : smooth01((since - REVEAL_AT) / REVEAL_FOR);
+          reveal.value = r;
+          const ember = (1.6 + 3 * Math.sin(Math.PI * r)) * r * (0.85 + 0.15 * Math.sin(time * 1.3));
+          glow.value.copy(glowColor).multiplyScalar(ember);
+          speak(since, heldAt !== null);
         }
 
         // Held: centred, about one and a half screens high (the band's inside fills the view), tilted to look in.
@@ -553,8 +617,14 @@ import Scribble from "./Scribble.astro";
     line-height: var(--lh-lead);
   }
 
-  .credit .t-label {
+  .credit__name {
     color: var(--color-fg-muted);
+    opacity: 0;
+    transition: opacity var(--duration-610) var(--ease-out);
+  }
+
+  .credit__name.is-shown {
+    opacity: 1;
   }
 
   .credit i {
