@@ -259,14 +259,14 @@ import Scribble from "./Scribble.astro";
                   float mD = texture2D(aoMap, vNormalMapUv - vec2(0.0, d.y)).b;
                   float mU = texture2D(aoMap, vNormalMapUv + vec2(0.0, d.y)).b;
                   // The walls of the cut catch the light (the slope of the mask), the floor is flat.
-                  mapN.xy += vec2(mR - mL, mU - mD) * 2.4 * uReveal;
+                  mapN.xy += vec2(mR - mL, mU - mD) * 1.3 * uReveal;
                 }`,
               )
               .replace(
                 "#include <roughnessmap_fragment>",
-                "#include <roughnessmap_fragment>\nfloat engraved = texture2D(aoMap, vAoMapUv).b * uReveal;\nroughnessFactor = mix(roughnessFactor, 0.7, engraved);",
+                "#include <roughnessmap_fragment>\nfloat engraved = texture2D(aoMap, vAoMapUv).b * uReveal;\nroughnessFactor = mix(roughnessFactor, 0.5, engraved);",
               )
-              .replace("#include <aomap_fragment>", "#include <aomap_fragment>\nreflectedLight.indirectSpecular *= 1.0 - 0.8 * engraved;")
+              .replace("#include <aomap_fragment>", "#include <aomap_fragment>\nreflectedLight.indirectSpecular *= 1.0 - 0.3 * engraved;")
               .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance += uGlow * smoothstep(0.2, 0.75, texture2D(aoMap, vAoMapUv).b);");
           };
         }
@@ -343,6 +343,8 @@ import Scribble from "./Scribble.astro";
       const hold = { lift: 0, tilt: 0, zoom: 1 };
       let velocity = 0;
       let held = false;
+      let dropping: gsap.core.Tween | null = null;
+      const GRACE = 2;
       let last = { x: 0, y: 0 };
 
       // Where the ring is on screen, as a circle (the hole counts: it is easier to grab).
@@ -353,6 +355,7 @@ import Scribble from "./Scribble.astro";
         if (!onRing(e.clientX, e.clientY) || (e.target as Element).closest?.("a, button")) return;
         e.preventDefault();
         held = true;
+        dropping?.kill();
         last = { x: e.clientX, y: e.clientY };
         document.documentElement.classList.add("is-holding");
         gsap.to(hold, { lift: 1, duration: 0.987, ease: "expo.out", overwrite: "auto" });
@@ -362,9 +365,13 @@ import Scribble from "./Scribble.astro";
         if (!held) return;
         held = false;
         document.documentElement.classList.remove("is-holding");
+        // Let go, it waits in the air a moment: catch it again within GRACE seconds and you are where
+        // you were (the lines and letters carry on). After that it drops back and starts over.
         // In the intro's hand the ring stays as you left it; anywhere else it drops back.
         const keep = intro && state.p < INTRO;
-        gsap.to(hold, { lift: 0, ...(keep ? {} : { tilt: 0, zoom: 1 }), duration: 1.597, ease: "expo.inOut", overwrite: "auto" });
+        dropping = gsap.delayedCall(GRACE, () => {
+          gsap.to(hold, { lift: 0, ...(keep ? {} : { tilt: 0, zoom: 1 }), duration: 1.597, ease: "expo.inOut", overwrite: "auto" });
+        });
       };
       addEventListener("pointerup", release);
       addEventListener("pointercancel", release);
@@ -476,7 +483,7 @@ import Scribble from "./Scribble.astro";
           const since = heldAt === null ? 0 : time - heldAt;
           const r = heldAt === null ? reveal.value * Math.min(1, l) : smooth01((since - REVEAL_AT) / REVEAL_FOR);
           reveal.value = r;
-          const ember = (0.45 + 0.35 * Math.sin(Math.PI * r)) * r * (0.85 + 0.15 * Math.sin(time * 1.3));
+          const ember = (0.08 + 0.08 * Math.sin(Math.PI * r)) * r * (0.85 + 0.15 * Math.sin(time * 1.3));
           glow.value.copy(glowColor).multiplyScalar(ember);
           speak(since, heldAt !== null);
         }
