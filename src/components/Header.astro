@@ -14,30 +14,30 @@ const photo = async (src: ImageMetadata) => (await getImage({ src, width: 800, f
 const links = [
   { href: "/smycken/", label: "Smycken", photo: await photo(pendant) },
   { href: "/lab/workshop/", label: "Workshop", photo: await photo(workbench) },
-  { href: "/lab/om/", label: "Om", photo: await photo(portrait) },
+  { href: "/lab/om/", label: "Lite om mig", photo: await photo(portrait) },
   { href: "https://instagram.com/tovewatte", label: "Instagram", photo: await photo(flower), external: true },
 ];
 ---
 
 <header class="header container" data-header>
-  <a class="header__mark t-label mark mark--bare" href="/lab/hem/" aria-label="TO·W, startsida">TO·W</a>
+  <a class="header__mark t-label mark" href="/lab/hem/" aria-label="TO·W, startsida">TO·W</a>
   <div class="header__end">
-    <button class="t-label t-num header__cart mark mark--bare" type="button" data-cart-open aria-haspopup="dialog" aria-label="Varukorg" hidden>
+    <button class="t-label t-num header__cart mark" type="button" data-cart-open aria-haspopup="dialog" aria-label="Varukorg" hidden>
       <svg class="header__bag" viewBox="0 0 12 13.5" aria-hidden="true">
         <path d="M1 5h10l-.7 8.5H1.7z" />
         <path d="M3.75 5V3.5a2.25 2.25 0 0 1 4.5 0V5" />
       </svg>
       <span data-cart-count>0</span>
     </button>
-    <button class="t-label mark mark--bare" type="button" data-menu-open aria-haspopup="dialog" aria-controls="meny">Meny</button>
+    <button class="t-label mark" type="button" data-menu-open aria-haspopup="dialog" aria-controls="meny">Meny</button>
   </div>
 </header>
 
 <dialog class="menu" id="meny" aria-label="Meny" data-menu data-theme="dark">
   <img class="menu__photo" alt="" aria-hidden="true" data-menu-photo />
   <div class="menu__bar container">
-    <a class="t-label mark mark--bare" href="/lab/hem/" aria-label="TO·W, startsida">TO·W</a>
-    <button class="t-label mark mark--bare" type="button" data-menu-close>Stäng</button>
+    <a class="t-label mark" href="/lab/hem/" aria-label="TO·W, startsida">TO·W</a>
+    <button class="t-label mark" type="button" data-menu-close>Stäng</button>
   </div>
   <nav class="menu__nav container" aria-label="Huvudmeny">
     <ul role="list">

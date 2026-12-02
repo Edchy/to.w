@@ -65,12 +65,9 @@ a {
   text-decoration: none;
 }
 
-/* Hover, site-wide (class "mark" on every link and button): blue on lime. A word gets a lime marker
-   behind its line of text (not its padding), reaching a little past it at the sides; a button
-   (mark--box) fills lime. The text turns blue. [data-hover]: marked by a script (a link under a photo
-   on the light table). Keyboard focus keeps its own outline, so only the pointer's link is ever lime.
-   On a lime ground the pair inverts (see Eget). The hover wins over each component's own colours
-   (important), so no component needs a hover of its own. */
+/* Hover, site-wide (class "mark" on every link and button): the text turns blue; a button (mark--box)
+   fills lime. [data-hover]: marked by a script (a link under a photo on the light table). The hover
+   wins over each component's own colours (important), so no component needs a hover of its own. */
 .mark {
   transition:
     background-color var(--duration-144) var(--ease-out),
@@ -101,35 +98,6 @@ a {
 .mark--box[data-hover] {
   border-color: var(--mark-border, var(--bg-lime)) !important;
   background-color: var(--bg-lime) !important;
-}
-
-/* The marker: a band one line tall behind the text. (where: a link placed absolutely keeps that.) */
-:where(.mark:not(.mark--box)) {
-  position: relative;
-  isolation: isolate;
-}
-
-.mark:not(.mark--box)::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset-inline: calc(-1 * var(--space-1));
-  inset-block-start: 50%;
-  height: 1lh;
-  translate: 0 -50%;
-  background: var(--bg-lime);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--duration-144) var(--ease-out);
-}
-
-.mark:not(.mark--box):is(:hover, [data-hover])::before {
-  opacity: 1;
-}
-
-/* Bare (the header's row): only the colour, no marker. */
-.mark.mark--bare::before {
-  content: none;
 }
 
 ul[role="list"],
