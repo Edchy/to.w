@@ -50,7 +50,7 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
         <span class="t-label t-num visually-hidden" data-proom-price>{pieces[0]?.price}</span>
       </a>
       <button class="proom__skip t-label" type="button" aria-label="Hoppa över rummet" aria-keyshortcuts="E" data-proom-skip>
-        <span aria-hidden="true">↓</span><kbd class="proom__key" aria-hidden="true">E</kbd>
+        <span aria-hidden="true" data-proom-arrow>↓</span><kbd class="proom__key" aria-hidden="true">E</kbd>
       </button>
     </div>
   </div>
@@ -101,10 +101,29 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
     list.hidden = true;
     track.hidden = false;
 
-    // Skip the room (the arrow, or E while the room is on screen): on to where the next section
-    // starts, the room's own bottom edge.
+    // Skip the room (the arrow, or E while the room is on screen), the way you are going: down to
+    // where the next section starts (the room's bottom edge), or, scrolling up, back until the room
+    // has just left the screen at its foot (the section before it in view).
+    const arrow = section.querySelector<HTMLElement>("[data-proom-arrow]")!;
+    let up = false;
+    let lastY = scrollY;
+    addEventListener(
+      "scroll",
+      () => {
+        if (scrollY !== lastY) {
+          const goingUp = scrollY < lastY;
+          if (goingUp !== up) {
+            up = goingUp;
+            arrow.textContent = up ? "↑" : "↓";
+          }
+        }
+        lastY = scrollY;
+      },
+      { passive: true },
+    );
     const skip = () => {
-      const y = section.getBoundingClientRect().bottom + scrollY;
+      const r = section.getBoundingClientRect();
+      const y = (up ? r.top - innerHeight : r.bottom) + scrollY;
       if (lenis) lenis.scrollTo(y, { duration: 0.6 });
       else scrollTo({ top: y });
     };
