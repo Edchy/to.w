@@ -1,6 +1,6 @@
 ---
 // The site footer, at the end of the page. Four versions are
-// on trial, picked with ?sidfot=bord|signatur|ord|ljusbord (remembered in this browser):
+// on trial, picked with ?sidfot=bord|signatur|ord|ljusbord (for that visit only):
 //   bord      — (the default) ord on the light table: the pages, and @tovewatte for Instagram, as the
 //               big type among her photos drifting on paper. Its top is left open: under an Instagram
 //               section the two tables are one surface.
@@ -41,9 +41,10 @@ const prints = [
   <script is:inline>
     (() => {
       const known = ["bord", "signatur", "ord", "ljusbord"];
-      const pick = new URLSearchParams(location.search).get("sidfot");
-      if (known.includes(pick)) localStorage.setItem("tow:sidfot", pick);
-      const v = known.includes(pick) ? pick : localStorage.getItem("tow:sidfot");
+      // Only for the visit that asks; the plain page always has the light table. (It used to be
+      // remembered, and a version once tried stuck; clear what an old visit left.)
+      localStorage.removeItem("tow:sidfot");
+      const v = new URLSearchParams(location.search).get("sidfot");
       const footer = document.currentScript.parentElement;
       if (known.includes(v)) footer.dataset.variant = v;
       // The light table lies on paper; the others are in ink.
