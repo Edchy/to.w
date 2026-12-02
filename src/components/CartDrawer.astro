@@ -48,10 +48,10 @@ const catalog = Object.fromEntries(
           <button class="t-label mark" type="button" data-dec aria-label="Minska antal">−</button>
           <span class="t-label t-num" data-qty></span>
           <button class="t-label mark" type="button" data-inc aria-label="Öka antal">+</button>
-          <button class="t-label t-muted line__remove mark" type="button" data-remove>Ta bort</button>
         </div>
       </div>
-      <p class="t-label t-num" data-price></p>
+      <p class="t-label t-num line__price" data-price></p>
+      <button class="t-label t-muted line__remove mark" type="button" data-remove>Ta bort</button>
     </li>
   </template>
 </dialog>
@@ -217,8 +217,21 @@ const catalog = Object.fromEntries(
     cursor: default;
   }
 
+  /* The price at the top and "Ta bort" at the foot of the same right-hand column, so every line's
+     "Ta bort" ends on the same edge, however wide its price. */
+  .line__price,
   .line__remove {
-    margin-inline-start: auto;
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .line__price {
+    align-self: start;
+  }
+
+  .line__remove {
+    align-self: end;
   }
 
   .cart__foot {
