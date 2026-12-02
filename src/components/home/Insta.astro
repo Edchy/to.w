@@ -39,7 +39,9 @@ for (const post of posts) if (!photos.includes(post)) photos.push(post);
       </li>
     ))}
   </ul>
-  <a class="insta__handle" href={profileUrl}>@tovewatte</a>
+  <a class="insta__handle" href={profileUrl} aria-label="@tovewatte"
+    >{[..."@tovewatte"].map((c, i) => <span aria-hidden="true" style={`--i: ${i}`}>{c}</span>)}</a
+  >
 </section>
 
 <script>
@@ -55,6 +57,7 @@ for (const post of posts) if (!photos.includes(post)) photos.push(post);
   let tileH = 0;
   let W = 0;
   let H = 0;
+  let gap = 0;
 
   // A tile of square cells that repeats in every direction. Each cell holds one photo at most, at a
   // size of its own (from a small print to most of the cell), somewhere inside it, so there is always
@@ -67,7 +70,7 @@ for (const post of posts) if (!photos.includes(post)) photos.push(post);
 
     // The margin round a photo and the cell size come from the CSS, resolved to pixels (see .insta__items).
     const style = getComputedStyle(list);
-    const gap = parseFloat(style.columnGap);
+    gap = parseFloat(style.columnGap);
     const cell = parseFloat(style.rowGap);
     const cols = Math.ceil(W / cell) + 2;
     const rows = Math.ceil(H / cell) + 2;
@@ -127,16 +130,24 @@ for (const post of posts) if (!photos.includes(post)) photos.push(post);
     if (!reduced) gsap.to(view, { scale: 0.94, duration: 0.377, ease: "expo.out" });
   });
 
-  // Hover the name, wherever it is (under a photo too, where a click still goes to the profile): it
-  // underlines itself, and the pointer turns to a link's.
+  // Hover the name, wherever it is (under a photo too, where a click still goes to the profile): the
+  // photos part to clear a band round it, its letters hop one after another (CSS), the pointer turns
+  // to a link's. Leave, and the photos drift back.
   const over = (x: number, y: number) => {
     const r = handle.getBoundingClientRect();
     return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
   };
-  table.addEventListener("pointermove", (e) => {
-    table.classList.toggle("is-on-handle", !dragging && over(e.clientX, e.clientY));
-  });
-  table.addEventListener("pointerleave", () => table.classList.remove("is-on-handle"));
+  const part = { v: 0 };
+  const hover = (on: boolean) => {
+    if (on === table.classList.contains("is-on-handle")) return;
+    table.classList.toggle("is-on-handle", on);
+    if (reduced) return;
+    gsap.to(part, on ? { v: 1, duration: 0.987, ease: "expo.out", overwrite: true } : { v: 0, duration: 1.597, ease: "expo.inOut", overwrite: true });
+  };
+  table.addEventListener("pointermove", (e) => hover(!dragging && over(e.clientX, e.clientY)));
+  table.addEventListener("pointerleave", () => hover(false));
+  handle.addEventListener("focus", () => hover(true));
+  handle.addEventListener("blur", () => hover(false));
 
   table.addEventListener("pointermove", (e) => {
     if (!dragging) return;
@@ -189,12 +200,28 @@ for (const post of posts) if (!photos.includes(post)) photos.push(post);
   const place = () => {
     const cx = W / 2;
     const cy = H / 2;
+    // The name's box, in the table's coordinates (for the parting).
+    const t = table.getBoundingClientRect();
+    const r = handle.getBoundingClientRect();
+    const hx = r.left - t.left + r.width / 2;
+    const hy = r.top - t.top + r.height / 2;
     for (const item of items) {
       const x = wrap(item.x + view.x, tileW) - (tileW - W) / 2;
       const y = wrap(item.y + view.y, tileH) - (tileH - H) / 2;
+      // Parting: a photo across the name's band moves up or down (whichever side it is on) until it
+      // clears the band by a gap.
+      let py = 0;
+      if (part.v > 0.001) {
+        const dx = x + item.w / 2 - hx;
+        const dy = y + item.h / 2 - hy;
+        if (Math.abs(dx) < (r.width + item.w) / 2) {
+          const clear = (r.height + item.h) / 2 + gap - Math.abs(dy);
+          if (clear > 0) py = Math.sign(dy || 1) * clear * part.v;
+        }
+      }
       // Held, the table drops back a little round the middle.
       const sx = cx + (x - cx) * view.scale;
-      const sy = cy + (y - cy) * view.scale;
+      const sy = cy + (y + py - cy) * view.scale;
       item.el.style.transform = `translate3d(${sx}px, ${sy}px, 0) scale(${view.scale})`;
     }
   };
@@ -291,27 +318,31 @@ for (const post of posts) if (!photos.includes(post)) photos.push(post);
     cursor: pointer;
   }
 
-  /* Its underline: drawn in from the left when the pointer is on the name. One-off, in em so it
-     keeps to the type. */
-  .insta__handle::after {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    inset-block-end: 0.02em;
-    height: 0.06em;
-    background: currentColor;
-    scale: 0 1;
-    transform-origin: left;
-    transition: scale var(--duration-377) var(--ease-out);
+  .insta__handle span {
+    display: inline-block;
   }
 
   .insta:global(.is-on-handle) {
     cursor: pointer;
   }
 
-  .insta:global(.is-on-handle) .insta__handle::after,
-  .insta__handle:focus-visible::after {
-    scale: 1 1;
+  /* On the name, its letters hop one after another, left to right. One-off: the stagger per letter
+     and the hop, in em, so it keeps to the type. */
+  .insta:global(.is-on-handle) .insta__handle span {
+    animation: hop var(--duration-610) var(--ease-out) calc(var(--i) * 45ms) both;
+  }
+
+  @keyframes hop {
+    40% {
+      translate: 0 -0.18em;
+      rotate: -6deg;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .insta:global(.is-on-handle) .insta__handle span {
+      animation: none;
+    }
   }
 
   @media (max-width: 767px) {
