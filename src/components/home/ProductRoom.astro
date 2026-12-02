@@ -49,7 +49,9 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
         <span class="t-title visually-hidden" data-proom-name>{pieces[0]?.title}</span>
         <span class="t-label t-num visually-hidden" data-proom-price>{pieces[0]?.price}</span>
       </a>
-      <button class="proom__skip t-label" type="button" data-proom-skip>Hoppa över ↓</button>
+      <button class="proom__skip t-label" type="button" aria-label="Hoppa över rummet" aria-keyshortcuts="E" data-proom-skip>
+        <span aria-hidden="true">↓</span><kbd class="proom__key" aria-hidden="true">E</kbd>
+      </button>
     </div>
   </div>
 
@@ -99,11 +101,21 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
     list.hidden = true;
     track.hidden = false;
 
-    // Skip the room: on to where the next section starts, the room's own bottom edge.
-    section.querySelector("[data-proom-skip]")!.addEventListener("click", () => {
+    // Skip the room (the arrow, or E while the room is on screen): on to where the next section
+    // starts, the room's own bottom edge.
+    const skip = () => {
       const y = section.getBoundingClientRect().bottom + scrollY;
-      if (lenis) lenis.scrollTo(y, { duration: 1.2 });
+      if (lenis) lenis.scrollTo(y, { duration: 0.6 });
       else scrollTo({ top: y });
+    };
+    section.querySelector("[data-proom-skip]")!.addEventListener("click", skip);
+    addEventListener("keydown", (e) => {
+      if (e.key.toLowerCase() !== "e" || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+      if ((e.target as HTMLElement).closest("input, textarea, select, [contenteditable]")) return;
+      const r = track.getBoundingClientRect();
+      if (r.top > innerHeight / 2 || r.bottom < innerHeight / 2) return;
+      e.preventDefault();
+      skip();
     });
 
     const asked = new URLSearchParams(location.search).get("bakgrund") as keyof typeof MODES | null;
@@ -428,25 +440,32 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
     inset: 0;
   }
 
-  /* Skip the room: small, bottom right, over the room's link; on its own paper, since the cards
-     pass behind it in every colour. */
+  /* Skip the room: a small arrow and its key, bottom centre, on its own bit of paper (the cards pass
+     behind it in every colour). */
   .proom__skip {
     position: absolute;
     z-index: var(--z-content);
     inset-block-end: var(--space-3);
-    inset-inline-end: var(--margin);
-    padding: var(--space-1) var(--space-2);
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1);
     background: var(--color-bg);
-    color: var(--color-fg);
-    transition:
-      background-color var(--duration-144) var(--ease-out),
-      color var(--duration-144) var(--ease-out);
+    color: var(--color-fg-muted);
+    transition: color var(--duration-144) var(--ease-out);
   }
 
   .proom__skip:hover,
   .proom__skip:focus-visible {
-    background: var(--color-fg);
-    color: var(--color-bg);
+    color: var(--color-fg);
+  }
+
+  .proom__key {
+    padding-inline: var(--space-1);
+    border: var(--border-hairline) solid currentColor;
+    font: inherit;
   }
 
   .proom__now [hidden] {
