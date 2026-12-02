@@ -335,6 +335,9 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
     container-type: inline-size;
     backface-visibility: hidden;
     transform-origin: 50% 50%;
+    /* Rounded by a clip, not overflow, so the photos keep to the corners without the card losing
+       its grow-to-fit. */
+    clip-path: inset(0 round var(--radius));
   }
 
   /* The photos first on a phone (the text under them); beside the text from 768. */
@@ -402,6 +405,7 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
     height: var(--space-8);
     padding-inline: var(--space-3);
     border: var(--border-hairline) solid var(--ink);
+    border-radius: var(--radius);
     background: var(--ink);
     color: var(--ground);
     font-weight: var(--weight-medium);

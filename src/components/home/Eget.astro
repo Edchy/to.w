@@ -1,8 +1,8 @@
 ---
 // "Vill du skapa något eget?": a small banner, as on the live site. The question, a line in her own
-// words (the courses, and anything else: a piece made to order, a course of your own), and two ways
-// in: the courses, or write to her. On pink with blue ink, and "eget" gets a loop drawn round it by
-// hand, in the hero scribble's pen, as the band scrolls in.
+// words (the workshops, which have no set dates, and anything else: a piece made to order, a workshop
+// of your own), and two ways in: the workshops, or write to her. On pink with blue ink, and "eget" gets
+// a white loop drawn round it by hand, in the hero scribble's pen, as the band scrolls in.
 import { CONTACT_EMAIL_HREF } from "../../config/site";
 
 // The loop: a little more than one turn round an ellipse, wobbling and not quite closing, as a pen
@@ -11,16 +11,16 @@ let seed = 7;
 const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const loop = (() => {
   const pts: string[] = [];
-  const turns = 1.18;
+  const turns = 1.08;
   const steps = 90;
   const start = Math.PI * 0.82;
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
     const a = start + t * turns * Math.PI * 2;
     // The second time round it runs a little wider and higher, like a hurried pen.
-    const grow = 1 + t * 0.08 + (rand() - 0.5) * 0.02;
-    const x = 50 + Math.cos(a) * 47 * grow;
-    const y = 26 + Math.sin(a) * 21 * grow - t * 3;
+    const grow = 1 + t * 0.04 + (rand() - 0.5) * 0.01;
+    const x = 50 + Math.cos(a) * 44 * grow;
+    const y = 25 + Math.sin(a) * 21 * grow - t * 1.5;
     pts.push(`${x.toFixed(2)} ${y.toFixed(2)}`);
   }
   return `M${pts.join(" L")}`;
@@ -36,8 +36,9 @@ const askHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Förfrågan
         Vill du skapa något <span class="eget__mark">eget<svg class="eget__loop" viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><path d={loop} pathLength="1" /></svg></span>?
       </h2>
       <p class="t-body eget__line">
-        Då och då håller jag kurser där du formar ditt eget smycke i återvunnet silver. Vill du ha något gjort
-        åt dig, eller en egen kurs för dig och dina vänner? Hör av dig, det mesta går att lösa.
+        Då och då håller jag workshops där du gör din alldeles egen ring. De har inga fasta datum, så när nästa
+        är bestämd hittar du den på workshopsidan. Vill du hellre ha något helt eget? Ett smycke gjort bara åt
+        dig, en egen workshop för dig och dina vänner, eller något helt annat. Hör av dig, jag är på det mesta!
       </p>
     </div>
     <div class="eget__ways">
@@ -69,6 +70,7 @@ const askHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Förfrågan
     padding-block: var(--space-8);
     background: var(--bg-pink);
     color: var(--logo-blue);
+    border-radius: var(--radius);
   }
 
   /* "eget", with the hand-drawn loop round it (spilling past the word, as a pen would). */
@@ -79,9 +81,9 @@ const askHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Förfrågan
 
   .eget__loop {
     position: absolute;
-    inset-block-start: -16%;
-    inset-inline-start: -20%;
-    width: 140%;
+    inset-block-start: -14%;
+    inset-inline-start: -14%;
+    width: 128%;
     max-width: none;
     height: 132%;
     overflow: visible;
@@ -90,7 +92,7 @@ const askHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Förfrågan
 
   .eget__loop path {
     fill: none;
-    stroke: currentColor;
+    stroke: var(--mono-0);
     stroke-width: 1.8; /* in the drawing's own units, like the hero scribble's pen */
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -118,6 +120,7 @@ const askHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Förfrågan
     height: var(--space-8);
     padding-inline: var(--space-3);
     border: var(--border-hairline) solid currentColor;
+    border-radius: var(--radius);
     transition:
       background-color var(--duration-233) var(--ease-out),
       color var(--duration-233) var(--ease-out);
