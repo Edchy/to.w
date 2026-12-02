@@ -2,7 +2,8 @@
 // Smycken: every piece as a poster, the front page's (ProductRoom) laid flat in a grid. The ring cut
 // out of its photo on a ground of its own colour, with a shape behind it; the name huge across the
 // top, tucked behind the shape; the price on a round sticker slapped on the bottom right. The new
-// pieces first, marked "Ny". Under the cursor the ring lifts and tilts and the sticker turns.
+// pieces first, marked "Ny". At rest they are quiet, the ring on plain paper with its name in blue;
+// under the cursor one poster takes its colours, the ring lifts and tilts and the sticker turns.
 import { getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import Base from "../../layouts/Base.astro";
@@ -108,8 +109,11 @@ const pieces = await Promise.all(
     overflow: hidden;
     container-type: inline-size;
     aspect-ratio: 1 / 1.3;
-    background: var(--ground);
-    color: var(--ink);
+    background: var(--color-surface);
+    color: var(--logo-blue);
+    transition:
+      background-color var(--duration-377) var(--ease-out),
+      color var(--duration-377) var(--ease-out);
   }
 
   .poster__name {
@@ -128,6 +132,11 @@ const pieces = await Promise.all(
   .poster__form {
     position: absolute;
     background: var(--form);
+    opacity: 0;
+    scale: 0.6;
+    transition:
+      opacity var(--duration-377) var(--ease-out),
+      scale var(--duration-610) var(--ease-out);
   }
 
   .poster[data-shape="circle"] .poster__form {
@@ -198,16 +207,28 @@ const pieces = await Promise.all(
     width: 24cqw;
     aspect-ratio: 1;
     border-radius: 50%;
-    background: var(--ink);
-    color: var(--ground);
+    color: var(--color-fg-muted);
     font-size: 3.6cqw;
     line-height: 1.3;
     text-transform: uppercase;
-    rotate: -12deg;
-    transition: rotate var(--duration-987) var(--ease-out);
+    transition:
+      background-color var(--duration-377) var(--ease-out),
+      color var(--duration-377) var(--ease-out),
+      rotate var(--duration-987) var(--ease-out);
   }
 
+  /* Under the cursor (or focused): this one poster in its colours. */
   @media (hover: hover) {
+    .poster:hover {
+      background: var(--ground);
+      color: var(--ink);
+    }
+
+    .poster:hover .poster__form {
+      opacity: 1;
+      scale: 1;
+    }
+
     .poster:hover .poster__ring {
       translate: 0 -3cqw;
       rotate: -8deg;
@@ -215,8 +236,20 @@ const pieces = await Promise.all(
     }
 
     .poster:hover .poster__sticker {
-      rotate: 12deg;
+      background: var(--ink);
+      color: var(--ground);
+      rotate: -12deg;
     }
+  }
+
+  .poster:focus-visible {
+    background: var(--ground);
+    color: var(--ink);
+  }
+
+  .poster:focus-visible .poster__form {
+    opacity: 1;
+    scale: 1;
   }
 
   .poster:focus-visible .poster__ring {
@@ -225,12 +258,19 @@ const pieces = await Promise.all(
     scale: 1.06;
   }
 
+  .poster:focus-visible .poster__sticker {
+    background: var(--ink);
+    color: var(--ground);
+    rotate: -12deg;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .poster[data-shape="blob"] .poster__form {
       animation: none;
     }
 
     .poster__ring,
+    .poster__form,
     .poster__sticker {
       transition: none;
     }
