@@ -155,6 +155,15 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
     const fragment = /* glsl */ `
       precision highp float;
       ${glsl}
+      // The card's corners, rounded like the site's (--radius, about 2.5% of a card's width): 1 inside,
+      // 0 outside, softened over a pixel.
+      float corners(vec2 uv) {
+        vec2 b = vec2(0.5, ${ASPECT.toFixed(2)} * 0.5);
+        float r = 0.025;
+        vec2 q = abs((uv - 0.5) * vec2(1.0, ${ASPECT.toFixed(2)})) - b + r;
+        float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+        return 1.0 - smoothstep(-fwidth(d), fwidth(d), d);
+      }
       #define PI 3.14159265
       uniform sampler2D uRing;
       uniform vec2 uRingSize;
@@ -222,13 +231,22 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
         col = mix(col, uColor2, label.b);
         // Far off: grey, then into the paper.
         col = mix(vec3(luma(col)), col, uNear);
-        gl_FragColor = vec4(mix(uPaper, col, uFog), 1.0);
+        gl_FragColor = vec4(mix(uPaper, col, uFog), corners(vUv));
       }
     `;
     // Without a cutout the plane shows the photo itself, covering it.
     const photoFragment = /* glsl */ `
       precision highp float;
       ${glsl}
+      // The card's corners, rounded like the site's (--radius, about 2.5% of a card's width): 1 inside,
+      // 0 outside, softened over a pixel.
+      float corners(vec2 uv) {
+        vec2 b = vec2(0.5, ${ASPECT.toFixed(2)} * 0.5);
+        float r = 0.025;
+        vec2 q = abs((uv - 0.5) * vec2(1.0, ${ASPECT.toFixed(2)})) - b + r;
+        float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+        return 1.0 - smoothstep(-fwidth(d), fwidth(d), d);
+      }
       uniform sampler2D uRing;
       uniform vec2 uRingSize;
       uniform float uNear, uFog;
@@ -243,7 +261,7 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
         col = mix(col, a, clamp(label.r + label.g + label.b, 0.0, 1.0));
         col = mix(col, b, label.b);
         col = mix(vec3(luma(col)), col, uNear);
-        gl_FragColor = vec4(mix(uPaper, col, uFog), 1.0);
+        gl_FragColor = vec4(mix(uPaper, col, uFog), corners(vUv));
       }
     `;
     const vertex = "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }";
@@ -325,7 +343,7 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
       };
       const mesh = new THREE.Mesh(
         new THREE.PlaneGeometry(1, ASPECT),
-        new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader: piece.cutout ? fragment : photoFragment, uniforms }),
+        new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader: piece.cutout ? fragment : photoFragment, uniforms, transparent: true }),
       );
       scene.add(mesh);
       loader.load(piece.cutout ?? piece.src, (texture) => {
