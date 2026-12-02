@@ -143,6 +143,29 @@ const facts = [
     });
   }
 
+  // The name is white where it lies over the photo, blue everywhere else: both layers are cut along
+  // the photo's own right and bottom edges (measured), so a descender hanging below the photo turns
+  // blue instead of vanishing. The polygons reach past the name's box (descenders, accents).
+  const name = document.querySelector<HTMLElement>("[data-name]");
+  const photo = document.querySelector<HTMLElement>("[data-hero-img]");
+  const cut = () => {
+    if (!name || !photo) return;
+    // Layout positions in the opening (not the screen), so the name's rise doesn't skew them.
+    const frame = photo.parentElement!;
+    const x = `${frame.offsetLeft + frame.offsetWidth - name.offsetLeft}px`;
+    const y = `${frame.offsetTop + frame.offsetHeight - name.offsetTop}px`;
+    const top = `${frame.offsetTop - name.offsetTop}px`;
+    name.style.setProperty("--light", `polygon(-50% ${top}, ${x} ${top}, ${x} ${y}, -50% ${y})`);
+    name.style.setProperty(
+      "--ink",
+      `polygon(-50% -50%, 150% -50%, 150% 150%, -50% 150%, -50% ${y}, ${x} ${y}, ${x} ${top}, -50% ${top})`,
+    );
+  };
+  cut();
+  addEventListener("resize", cut);
+  photo?.addEventListener("load", cut);
+  document.fonts.ready.then(cut);
+
   if (!reduced) {
     // Opening: the name rises, the photo settles.
     gsap.from("[data-name]", { yPercent: 40, autoAlpha: 0, duration: 1.597, ease: "expo.out", delay: 0.1 });
@@ -215,12 +238,12 @@ const facts = [
   /* Phone: the seam is horizontal (photo above). */
   .open__layer--light {
     color: var(--mono-0);
-    clip-path: inset(0 0 calc(100% - var(--seam-y)) 0);
+    clip-path: var(--light, inset(0 0 calc(100% - var(--seam-y)) 0));
   }
 
   .open__layer--ink {
     color: var(--logo-blue);
-    clip-path: inset(var(--seam-y) 0 0 0);
+    clip-path: var(--ink, inset(var(--seam-y) 0 0 0));
   }
 
   .open__panel {
@@ -395,11 +418,11 @@ const facts = [
     }
 
     .open__layer--light {
-      clip-path: inset(0 calc(100% - 2.2ch) 0 0);
+      clip-path: var(--light, inset(0 calc(100% - 2.2ch) 0 0));
     }
 
     .open__layer--ink {
-      clip-path: inset(0 0 0 2.2ch);
+      clip-path: var(--ink, inset(0 0 0 2.2ch));
     }
 
     /* The buy block stacks directly above the name's line (the name reaches into this column). */
