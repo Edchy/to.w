@@ -128,7 +128,7 @@ for (const post of posts) if (!photos.includes(post)) photos.push(post);
   });
 
   // Hover the name, wherever it is (under a photo too, where a click still goes to the profile): it
-  // underlines itself, and the pointer turns to a link's.
+  // changes colour, and the pointer turns to a link's.
   const over = (x: number, y: number) => {
     const r = handle.getBoundingClientRect();
     return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
@@ -291,27 +291,18 @@ for (const post of posts) if (!photos.includes(post)) photos.push(post);
     cursor: pointer;
   }
 
-  /* Its underline: drawn in from the left when the pointer is on the name. One-off, in em so it
-     keeps to the type. */
-  .insta__handle::after {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    inset-block-end: 0.02em;
-    height: 0.06em;
-    background: currentColor;
-    scale: 0 1;
-    transform-origin: left;
-    transition: scale var(--duration-377) var(--ease-out);
+  .insta__handle {
+    transition: color var(--duration-233) var(--ease-out);
   }
 
   .insta:global(.is-on-handle) {
     cursor: pointer;
   }
 
-  .insta:global(.is-on-handle) .insta__handle::after,
-  .insta__handle:focus-visible::after {
-    scale: 1 1;
+  /* On the name: it turns from blue to tomato. */
+  .insta:global(.is-on-handle) .insta__handle,
+  .insta__handle:focus-visible {
+    color: var(--bg-tomato);
   }
 
   @media (max-width: 767px) {
