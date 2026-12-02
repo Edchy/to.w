@@ -113,6 +113,11 @@ a {
   opacity: 1;
 }
 
+/* Bare (the header's row): only the colour, no marker. */
+.mark.mark--bare::before {
+  content: none;
+}
+
 ul[role="list"],
 ol[role="list"] {
   list-style: none;
