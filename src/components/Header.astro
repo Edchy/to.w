@@ -23,9 +23,9 @@ const links = [
   <a class="header__mark t-label" href="/lab/hem/" aria-label="TO·W, startsida">TO·W</a>
   <div class="header__end">
     <button class="t-label t-num header__cart" type="button" data-cart-open aria-haspopup="dialog" aria-label="Varukorg" hidden>
-      <svg class="header__bag" viewBox="0 0 16 16" aria-hidden="true">
-        <path d="M2.5 5.5h11l-.8 9h-9.4z" />
-        <path d="M5.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5" />
+      <svg class="header__bag" viewBox="0 0 12 13.5" aria-hidden="true">
+        <path d="M1 5h10l-.7 8.5H1.7z" />
+        <path d="M3.75 5V3.5a2.25 2.25 0 0 1 4.5 0V5" />
       </svg>
       <span data-cart-count>0</span>
     </button>
@@ -208,10 +208,11 @@ const links = [
     gap: var(--space-3);
   }
 
-  /* The cart: a small bag drawn in the label's line, the count beside it. */
+  /* The cart: a small bag set like a capital, its body standing on the baseline as tall as the caps
+     (the handle rises above, as an accent would), the count beside it. */
   .header__cart {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     gap: var(--space-1);
   }
 
@@ -220,8 +221,10 @@ const links = [
   }
 
   .header__bag {
-    width: var(--lh-label);
-    height: var(--lh-label);
+    /* the body is 8.5 of the drawing's 13.5 units, so 13.5/8.5 of a cap height makes it cap-tall */
+    height: calc(0.7em * 13.5 / 8.5);
+    height: calc(1cap * 13.5 / 8.5);
+    aspect-ratio: 12 / 13.5;
     fill: none;
     stroke: currentColor;
     stroke-width: var(--border-hairline);
