@@ -572,8 +572,9 @@ const faces = [
     inset-inline: 0;
     inset-block-end: calc(var(--space-8) * -0.4);
     text-align: center;
-    /* One-off: the wordmark is sized to the viewport width, not the type scale. */
-    font-size: 31vw;
+    /* One-off: the wordmark is sized to the viewport width, not the type scale; on a short, wide
+       screen its height caps it, so it stays clear of the header. */
+    font-size: min(31vw, 52svh);
     line-height: 1;
     letter-spacing: var(--tracking-display);
     font-weight: var(--weight-medium);
@@ -604,7 +605,7 @@ const faces = [
 
   /* With a scribble the mark stands a little higher, to leave a line for it underneath. */
   .hero[data-scribbled] .hero__word {
-    inset-block-end: var(--space-21);
+    inset-block-end: var(--space-34);
   }
 
   /* Big, across the foot of the mark and over the ring, like pen scrawled on the screen. */
@@ -613,8 +614,9 @@ const faces = [
     /* Above the ring's canvas, below the header. */
     z-index: calc(var(--z-header) - 1);
     inset-inline-start: 50%;
-    /* The page's section rhythm (see .section): --space-13 under the hero's last line. */
-    inset-block-end: var(--space-13);
+    /* The page's rhythm (see .section), one step more for the hero, the biggest thing on the page:
+       --space-21 under its last line. */
+    inset-block-end: var(--space-21);
     /* One-off: sized to the viewport like the mark. */
     width: 50vw;
     translate: -44% 0;

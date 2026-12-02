@@ -155,8 +155,8 @@ h3 {
 }
 
 /* A homepage section. This sets the page's rhythm, and no section sets its own: --space-13 above and
-   below each section (so twice that between two). The hero keeps the same --space-13 under its last
-   line. Inside a section: --space-2 / --space-3. */
+   below each section (so twice that between two). The hero, the biggest thing on the page, takes one
+   step more under its last line: --space-21 (in RingMark). Inside a section: --space-2 / --space-3. */
 .section {
   padding-block: var(--space-13);
 }
