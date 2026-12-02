@@ -77,13 +77,13 @@ const pieces = await Promise.all(
 </Base>
 
 <script>
-  // The name as wide as the poster allows (88%), but no taller than a third of its width: measured
+  // The name at most two thirds of the poster wide, and no taller than a fifth of its width: measured
   // once the serif has loaded (the CSS guesses until then).
   const fit = () => {
     for (const el of document.querySelectorAll<HTMLElement>("[data-fit]")) {
       const box = el.parentElement!.clientWidth;
       el.style.fontSize = "100px";
-      const size = Math.min(0.34 * box, (0.88 * box * 100) / el.scrollWidth);
+      const size = Math.min(0.2 * box, (0.66 * box * 100) / el.scrollWidth);
       el.style.fontSize = `${size}px`;
     }
   };
@@ -118,11 +118,11 @@ const pieces = await Promise.all(
 
   .poster__name {
     position: absolute;
-    inset-block-start: 2cqw;
+    inset-block-start: 4cqw;
     inset-inline-start: 6cqw;
     font-family: var(--font-display);
     font-weight: var(--weight-display);
-    font-size: 30cqw;
+    font-size: 18cqw;
     line-height: 1;
     letter-spacing: var(--tracking-display);
     white-space: nowrap;
