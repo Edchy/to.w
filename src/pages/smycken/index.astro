@@ -1,4 +1,6 @@
 ---
+// Smycken: every piece in a calm grid, name and price under the photo. Under the cursor a piece turns
+// to its second photo and its name rises over it in the display serif.
 import { Image } from "astro:assets";
 import Base from "../../layouts/Base.astro";
 import { getProducts } from "../../lib/catalog";
@@ -13,9 +15,12 @@ const products = await getProducts();
       {products.map((p) => (
         <li class="card">
           <a class="photo-reveal card__link" href={`/smycken/${p.slug}/`}>
-            {p.images[0] && (
-              <Image src={p.images[0]} alt="" widths={[400, 800]} sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw" class="card__img photo" />
-            )}
+            <span class="card__frame">
+              {p.images.slice(0, 2).map((img, i) => (
+                <Image src={img} alt="" widths={[400, 800]} sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw" class:list={["card__img photo", { "card__img--next": i === 1 }]} />
+              ))}
+              <span class="card__name" aria-hidden="true">{p.title}</span>
+            </span>
             <span class="card__meta">
               <span class="t-body">{p.title}</span>
               <span class="t-label t-muted t-num">{p.price ? formatPrice(p.price) : "Pris kommer"}</span>
@@ -45,13 +50,68 @@ const products = await getProducts();
     gap: var(--space-1);
   }
 
-  .card__img {
-    width: 100%;
-    height: auto;
+  /* The photos lie on top of each other in one frame; the name waits under its foot. */
+  .card__frame {
+    position: relative;
+    display: block;
+    overflow: hidden;
     aspect-ratio: 1 / var(--phi);
-    object-fit: cover;
     background: var(--color-surface);
     border-radius: var(--radius);
+  }
+
+  .card__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .card__img--next {
+    opacity: 0;
+    transition: opacity var(--duration-377) var(--ease-out);
+  }
+
+  .card__name {
+    position: absolute;
+    inset-inline: var(--space-2);
+    inset-block-end: var(--space-2);
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    font-size: var(--size-title);
+    line-height: var(--lh-title);
+    letter-spacing: var(--tracking-display);
+    color: var(--logo-blue);
+    opacity: 0;
+    translate: 0 var(--space-3);
+    transition:
+      opacity var(--duration-377) var(--ease-out),
+      translate var(--duration-610) var(--ease-out);
+  }
+
+  /* Under the cursor (or focused): the second photo, and the name rising over it. */
+  @media (hover: hover) {
+    .card__link:hover .card__img--next {
+      opacity: 1;
+    }
+
+    .card__link:hover .card__name {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  .card__link:focus-visible .card__img--next,
+  .card__link:focus-visible .card__name {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card__name {
+      translate: none;
+    }
   }
 
   .card__meta {
