@@ -16,8 +16,8 @@ const SCALE = 2; // the new maps are twice the model's (2048 × 256)
 // plain surface copied over them.
 const BAND = [100, 158];
 const FROM = 38;
-// The new text, in the model's units: where the hallmark and the poem start, and their baseline.
-const HALLMARK_X = 615;
+// The new text, in the model's units: where the poem starts, and the baseline. The hallmark goes in
+// the middle of the plain stretch the poem leaves, well apart from it.
 const POEM_X = 740;
 const BASELINE = 143;
 
@@ -44,7 +44,7 @@ export function engrave(normal: THREE.Texture, orm: THREE.Texture): [THREE.Canva
   const n = clean(normal);
   const o = clean(orm);
 
-  // The inscription, white on black, softened a touch so it reads as a cut with sloped walls.
+  // The inscription, white on black, softened so it reads as a cut with sloped walls.
   const text = Object.assign(document.createElement("canvas"), { width: W, height: H });
   const t = text.getContext("2d")!;
   t.fillStyle = "#000";
@@ -52,14 +52,17 @@ export function engrave(normal: THREE.Texture, orm: THREE.Texture): [THREE.Canva
   t.fillStyle = "#fff";
   t.textBaseline = "alphabetic";
   const y = BASELINE * SCALE;
-  t.font = `600 ${28 * SCALE}px "Geist Mono Variable", monospace`;
-  t.fillText(HALLMARK, HALLMARK_X * SCALE, y);
   t.font = `italic 400 ${44 * SCALE}px "Instrument Serif", serif`;
+  const poemW = t.measureText(POEM).width;
   // The poem runs once round the band; whatever passes the seam comes back in at the start.
   for (const x of [POEM_X * SCALE, POEM_X * SCALE - W]) t.fillText(POEM, x, y);
+  t.font = `600 ${28 * SCALE}px "Geist Mono Variable", monospace`;
+  const markW = t.measureText(HALLMARK).width;
+  const markX = (POEM_X * SCALE + poemW + (W - poemW - markW) / 2) % W;
+  for (const x of [markX, markX - W]) t.fillText(HALLMARK, x, y);
   const soft = Object.assign(document.createElement("canvas"), { width: W, height: H });
   const s = soft.getContext("2d", { willReadFrequently: true })!;
-  s.filter = `blur(${SCALE * 0.6}px)`;
+  s.filter = `blur(${SCALE * 1.1}px)`;
   s.drawImage(text, 0, 0);
   const mask = s.getImageData(0, 0, W, H).data;
 
