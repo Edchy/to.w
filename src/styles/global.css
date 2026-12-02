@@ -78,6 +78,7 @@ a {
     color var(--duration-144) var(--ease-out) !important;
 }
 
+/* The pair. On a lime ground a button keeps a blue edge (--mark-border), or it would vanish. */
 .mark:hover,
 .mark[data-hover] {
   color: var(--logo-blue) !important;
@@ -85,7 +86,7 @@ a {
 
 .mark--box:hover,
 .mark--box[data-hover] {
-  border-color: var(--bg-lime) !important;
+  border-color: var(--mark-border, var(--bg-lime)) !important;
   background-color: var(--bg-lime) !important;
 }
 

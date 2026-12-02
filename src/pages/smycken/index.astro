@@ -8,9 +8,10 @@ import { getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import Base from "../../layouts/Base.astro";
 import { getLabProducts } from "../../lab/data";
+import { inPosterOrder, pieceColours } from "../../lib/colours";
 
 const products = await getLabProducts(700);
-const ordered = [...products.filter((p) => p.isNew), ...products.filter((p) => !p.isNew)];
+const ordered = inPosterOrder(products);
 
 // The cutouts, by piece: each lives with the piece's photos, src/content/jewelry/<piece>/<name>-cutout.png.
 const files = import.meta.glob<{ default: ImageMetadata }>("../../content/jewelry/*/*-cutout.png", { eager: true });
@@ -20,35 +21,8 @@ const cutoutFor = async (slug: string) => {
   return file ? (await getImage({ src: file[1].default, width: 800, format: "webp" })).src : null;
 };
 
-// The front page's colours, card by card: a ground, the text on it (never black), and the shape, the
-// colour with the most contrast against the text (worked out in ProductRoom).
-const GROUNDS = ["--bg-lime", "--bg-pink", "--bg-ochre", "--bg-cobalt", "--bg-tomato"];
-const TEXT: Record<string, string> = {
-  "--bg-cobalt": "--bg-lime",
-  "--bg-tomato": "--bg-lime",
-  "--bg-lime": "--logo-blue",
-  "--bg-pink": "--logo-blue",
-  "--bg-ochre": "--bg-cobalt",
-};
-const SHAPE: Record<string, string> = {
-  "--bg-cobalt": "--bg-tomato",
-  "--bg-tomato": "--bg-cobalt",
-  "--bg-lime": "--bg-pink",
-  "--bg-pink": "--bg-lime",
-  "--bg-ochre": "--bg-lime",
-};
-const SHAPES = ["circle", "arch", "blob"];
-
 const pieces = await Promise.all(
-  ordered.map(async (p, i) => {
-    const ground = GROUNDS[i % GROUNDS.length];
-    return {
-      ...p,
-      cutout: await cutoutFor(p.slug),
-      shape: SHAPES[i % SHAPES.length],
-      style: `--ground: var(${ground}); --ink: var(${TEXT[ground]}); --form: var(${SHAPE[ground]})`,
-    };
-  }),
+  ordered.map(async (p, i) => ({ ...p, cutout: await cutoutFor(p.slug), ...pieceColours(i) })),
 );
 ---
 
