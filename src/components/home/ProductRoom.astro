@@ -49,6 +49,7 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
         <span class="t-title visually-hidden" data-proom-name>{pieces[0]?.title}</span>
         <span class="t-label t-num visually-hidden" data-proom-price>{pieces[0]?.price}</span>
       </a>
+      <button class="proom__skip t-label" type="button" data-proom-skip>Hoppa över ↓</button>
     </div>
   </div>
 
@@ -57,7 +58,7 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
 
 <script>
   import * as THREE from "three";
-  import { gsap, pointer } from "../../lab/motion";
+  import { gsap, lenis, pointer } from "../../lab/motion";
   import { canRun, glsl, tokenColor } from "../../lab/gl";
 
   type Piece = { slug: string; title: string; price: string; isNew: boolean; src: string; cutout: string | null };
@@ -97,6 +98,13 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
     const canvas = section.querySelector<HTMLCanvasElement>("[data-proom-canvas]")!;
     list.hidden = true;
     track.hidden = false;
+
+    // Skip the room: on to where the next section starts, the room's own bottom edge.
+    section.querySelector("[data-proom-skip]")!.addEventListener("click", () => {
+      const y = section.getBoundingClientRect().bottom + scrollY;
+      if (lenis) lenis.scrollTo(y, { duration: 1.2 });
+      else scrollTo({ top: y });
+    });
 
     const asked = new URLSearchParams(location.search).get("bakgrund") as keyof typeof MODES | null;
     const mode = asked && asked in MODES ? MODES[asked] : MODES.form;
@@ -418,6 +426,27 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
   .proom__now {
     position: absolute;
     inset: 0;
+  }
+
+  /* Skip the room: small, bottom right, over the room's link; on its own paper, since the cards
+     pass behind it in every colour. */
+  .proom__skip {
+    position: absolute;
+    z-index: var(--z-content);
+    inset-block-end: var(--space-3);
+    inset-inline-end: var(--margin);
+    padding: var(--space-1) var(--space-2);
+    background: var(--color-bg);
+    color: var(--color-fg);
+    transition:
+      background-color var(--duration-144) var(--ease-out),
+      color var(--duration-144) var(--ease-out);
+  }
+
+  .proom__skip:hover,
+  .proom__skip:focus-visible {
+    background: var(--color-fg);
+    color: var(--color-bg);
   }
 
   .proom__now [hidden] {
