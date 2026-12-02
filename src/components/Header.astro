@@ -139,6 +139,8 @@ const links = [
       const y = scrollY;
       const away = y > lastY && y > header.offsetHeight && !header.contains(document.activeElement);
       header.classList.toggle("is-away", away);
+      // Past the top it carries its own ground, so it never sits see-through on the page's text.
+      header.classList.toggle("is-solid", y > 0);
       lastY = y;
       tone();
     },
@@ -180,7 +182,16 @@ const links = [
     color: var(--color-fg);
     transition:
       translate var(--duration-610) var(--ease-out),
-      color var(--duration-377) var(--ease-out);
+      color var(--duration-377) var(--ease-out),
+      background-color var(--duration-377) var(--ease-out);
+  }
+
+  /* Its ground is the theme's (paper, or ink over a dark section), so it toggles along with the text;
+     the shadow carries it out to the screen's edges past the capped container. */
+  .header:global(.is-solid) {
+    background: var(--color-bg);
+    box-shadow: 0 0 0 100vmax var(--color-bg);
+    clip-path: inset(0 -100vmax);
   }
 
   .header:global(.is-away) {
