@@ -121,6 +121,8 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
         // p: plane coordinates, centred, in plane widths (y up).
         vec2 p = (vUv - 0.5) * vec2(1.0, ${ASPECT.toFixed(2)});
         vec3 bg = uColor;
+        // The label (see label() below): r the name, g the sticker, b the sticker's text.
+        vec3 label = texture2D(uLabel, vUv).rgb;
 
         if (uMode > 0.5 && uMode < 1.5) {
           // form: a shape of one colour on another, a little off centre.
@@ -139,6 +141,8 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
             float r = 0.36 + 0.07 * (fbm(vec2(atan(p.y, p.x) * 1.2 + uSeed, uTime * 0.15)) - 0.5) * 2.0;
             inside = smoothstep(r + 0.004, r - 0.004, length(p));
           }
+          // The name sits on the ground, behind the shape: the shape overlaps its foot.
+          bg = mix(bg, uText, label.r);
           bg = mix(bg, uColor, inside);
         } else if (uMode > 1.5) {
           // kalejdoskop: the ring folded into six mirrored slices around the middle, turning slowly,
@@ -154,12 +158,13 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
           bg = mix(uColor, metal, f.a);
         }
 
+        if (uMode < 0.5 || uMode > 1.5) bg = mix(bg, uText, label.r);
+
         vec4 piece = uCut > 0.5 ? ring(p, vec2(0.0, 0.03), uMode > 1.5 ? 0.62 : 0.72) : vec4(0.0);
         vec3 col = mix(bg, piece.rgb, piece.a);
-        // Its name, price and "Ny", in the ground's partner colour.
-        vec4 label = texture2D(uLabel, vUv);
-        // The coverage is in alpha (the canvas's smooth edges); r and g only say which part it is.
-        col = mix(col, uText, label.a);
+        // The sticker, over everything: a disc in the text colour, its words in the ground's.
+        col = mix(col, uText, clamp(label.g + label.b, 0.0, 1.0));
+        col = mix(col, uColor2, label.b);
         // Far off: grey, then into the paper.
         col = mix(vec3(luma(col)), col, uNear);
         gl_FragColor = vec4(mix(uPaper, col, uFog), 1.0);
@@ -172,14 +177,16 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
       uniform sampler2D uRing;
       uniform vec2 uRingSize;
       uniform float uNear, uFog;
-      uniform vec3 uPaper, uInk, uMark;
+      uniform vec3 uPaper, uInk;
       uniform sampler2D uLabel;
       varying vec2 vUv;
       void main() {
         vec3 col = texture2D(uRing, cover(vUv, vec2(1.0, ${ASPECT.toFixed(2)}), uRingSize)).rgb;
-        vec4 label = texture2D(uLabel, vUv);
-        col = mix(col, luma(col) > 0.5 ? uInk : uPaper, label.a * label.r);
-        col = mix(col, uMark, label.a * label.g);
+        vec3 label = texture2D(uLabel, vUv).rgb;
+        vec3 a = luma(col) > 0.5 ? uInk : uPaper;
+        vec3 b = luma(col) > 0.5 ? uPaper : uInk;
+        col = mix(col, a, clamp(label.r + label.g + label.b, 0.0, 1.0));
+        col = mix(col, b, label.b);
         col = mix(vec3(luma(col)), col, uNear);
         gl_FragColor = vec4(mix(uPaper, col, uFog), 1.0);
       }
@@ -187,9 +194,10 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
     const vertex = "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }";
 
     // Each card's label, drawn once into a texture in the type of the page's own name and price
-    // (t-title, t-label). Red is the text, green "Ny".
+    // (t-title, t-label), as a poster: the name huge across the top, tucked behind the shape, and the
+    // price on a round sticker slapped on the bottom right. On black, one channel per layer, so the
+    // edges stay smooth where layers meet: red the name, green the sticker, blue the sticker's words.
     const ink = tokenColor("--color-fg");
-    const mark = tokenColor("--logo-blue");
     const nameStyle = getComputedStyle(section.querySelector("[data-proom-name]")!);
     const priceStyle = getComputedStyle(section.querySelector("[data-proom-price]")!);
     // Wide enough for a card filling a sharp screen up close.
@@ -200,27 +208,42 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
       c.height = Math.round(LABEL_W * ASPECT);
       const g = c.getContext("2d")!;
       const u = LABEL_W / 100; // 1% of the card's width
-      const x = 6 * u;
       const font = (st: CSSStyleDeclaration, size: number) => {
         g.font = `${st.fontWeight} ${size}px ${st.fontFamily}`;
         g.letterSpacing = `${(parseFloat(st.letterSpacing) || 0) / parseFloat(st.fontSize) * size}px`;
       };
+      g.fillStyle = "#000";
+      g.fillRect(0, 0, c.width, c.height);
       g.textBaseline = "alphabetic";
-      // The name top left, the price ("Ny" first) under it: the band above the shape, the one place
-      // every ground leaves clear (the arch runs down to the bottom edge).
-      font(nameStyle, 13 * u);
+
+      // The name: as wide as the card allows (88%), but no taller than a third of its width.
+      font(nameStyle, 100);
+      const size = Math.min(34 * u, (88 * u * 100) / g.measureText(piece.title).width);
+      font(nameStyle, size);
+      const m = g.measureText(piece.title);
       g.fillStyle = "#f00";
-      g.fillText(piece.title, x, 6 * u + 10 * u);
-      font(priceStyle, 3.2 * u);
-      const line = 6 * u + 10 * u + 5.5 * u;
-      let px = x;
+      g.fillText(piece.title, 6 * u - m.actualBoundingBoxLeft, 4 * u + m.actualBoundingBoxAscent);
+
+      // The sticker: tilted, its centre a little in from the bottom right corner.
+      g.save();
+      g.translate(80 * u, c.height - 16 * u);
+      g.rotate(-0.21);
+      g.fillStyle = "#0f0";
+      g.beginPath();
+      g.arc(0, 0, 12 * u, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "#00f";
+      g.textAlign = "center";
+      font(priceStyle, 3.6 * u);
+      const price = piece.price.toUpperCase();
       if (piece.isNew) {
-        g.fillStyle = "#0f0";
-        g.fillText("NY", px, line);
-        px += g.measureText("NY ").width + 2 * u;
+        g.fillText("NY", 0, -2.2 * u);
+        g.fillText(price, 0, 3.6 * u);
+      } else {
+        g.fillText(price, 0, 1.3 * u);
       }
-      g.fillStyle = "#f00";
-      g.fillText(piece.price.toUpperCase(), px, line);
+      g.restore();
+
       const texture = new THREE.CanvasTexture(c);
       texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
       return texture;
@@ -242,7 +265,6 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
         uColor2: { value: palette[(i + 2) % palette.length] },
         uPaper: { value: paper },
         uInk: { value: ink },
-        uMark: { value: mark },
         uText: { value: tokenColor(TEXT_ON[PALETTE[(i + 2) % PALETTE.length]]) },
         uLabel: { value: label(piece) },
       };
