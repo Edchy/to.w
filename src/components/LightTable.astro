@@ -43,7 +43,13 @@ const photos = [...posts.slice(0, 5), drawing, ...posts.slice(5)];
 <div class="ltable" data-ltable data-fade={fade}>
   <ul role="list" class="ltable__items" aria-hidden="true">
     {photos.map((p) => (
-      <li class:list={["ltable__item", { "is-cut": "cut" in p }]} data-item data-w={p.width} data-h={p.height}>
+      <li
+        class:list={["ltable__item", { "is-cut": "cut" in p }]}
+        style={"cut" in p ? `--src: url(${p.src})` : undefined}
+        data-item
+        data-w={p.width}
+        data-h={p.height}
+      >
         {p.href ? (
           <a class="ltable__link" href={p.href} tabindex="-1" draggable="false">
             <img src={p.src} width={p.width} height={p.height} alt="" draggable="false" loading="lazy" />
@@ -331,7 +337,8 @@ const photos = [...posts.slice(0, 5), drawing, ...posts.slice(5)];
     height: 100%;
   }
 
-  /* Cutouts and drawings lie on the table as they are: whole, no corners to round. */
+  /* A drawing lies on the table as it is: whole, no corners to round. Its shape is --src, so a table
+     on a ground of the drawing's own colour can ink it in another (see the footer). */
   .ltable__item.is-cut img {
     object-fit: contain;
     border-radius: 0;

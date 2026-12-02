@@ -221,6 +221,17 @@ const prints = [
     background: var(--bg-pink);
   }
 
+  /* The pink bird would vanish on pink: here it is drawn in the logo blue (its shape, filled), so it
+     changes colour as it drifts over the seam from the Instagram section. */
+  .footer__bord :global(.ltable__item.is-cut) {
+    background: var(--logo-blue);
+    mask: var(--src) center / contain no-repeat;
+  }
+
+  .footer__bord :global(.ltable__item.is-cut img) {
+    opacity: 0;
+  }
+
 
 
   .footer__bordin {
