@@ -156,6 +156,7 @@
   --border-hairline: 1px;
   --radius-0: 0;
   --radius-round: 50%;
+  --radius-key: calc(var(--baseline) / 2);   /* 4px: a keyboard key's corner */
 
   --header-height: var(--space-8);
 
