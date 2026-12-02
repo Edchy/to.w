@@ -14,10 +14,11 @@
 // tone: "silver" (polished), "ink" (dark as the dot; it turns silver when you pick it up), or "settle"
 // (silver above, darkening to ink as it comes down into its place in the word).
 // "blue": ring and letters in the logo blue (blue in the hand too).
+// "on-blue": the other way round: the hero on the logo blue, the mark (polished ring included) in white.
 // scribble: a word written by hand under the mark once the ring has taken its place (push and gather).
 // smile: after the scribble, a smiley drawn in the ring: the inside painted blue first and the face on
 // top in paper (?smil=streck instead: just the face, in blue).
-type Props = { sequence: "push" | "gather" | "reduce"; tone?: "silver" | "ink" | "settle" | "blue"; intro?: boolean; scribble?: string; smile?: boolean };
+type Props = { sequence: "push" | "gather" | "reduce"; tone?: "silver" | "ink" | "settle" | "blue" | "on-blue"; intro?: boolean; scribble?: string; smile?: boolean };
 const { sequence, tone = "silver", intro = false, scribble, smile = false } = Astro.props;
 // Held long enough, the ring is "precious", and the scene points to the plain ring you can own.
 const precious = (await getProducts()).find((p) => p.slug === "tunnis");
@@ -70,7 +71,7 @@ import { formatPrice } from "../config/shop";
   )}
 </p>
 
-<section class="hero" data-hero data-sequence={sequence} data-tone={tone} data-intro={intro ? "" : undefined} data-scribbled={scribble ? "" : undefined}>
+<section class="hero" data-hero data-sequence={sequence} data-tone={tone} data-theme={tone === "on-blue" ? "blue" : undefined} data-intro={intro ? "" : undefined} data-scribbled={scribble ? "" : undefined}>
   <h1 class="hero__word" aria-label="TO·W" data-word>
     <span aria-hidden="true" class="hero__t" data-t>T</span><span aria-hidden="true" class="hero__o" data-o>O</span><span
       aria-hidden="true"
@@ -717,6 +718,20 @@ import { formatPrice } from "../config/shop";
     touch-action: pan-y;
   }
 
+  /* On blue: the ground in the logo blue, everything on it in paper white. The header reads the
+     hero's theme ("blue") as it passes over it and takes the same pair. */
+  .hero[data-tone="on-blue"],
+  :global(.header[data-theme="blue"]) {
+    --color-bg: var(--logo-blue);
+    --color-fg: var(--mono-0);
+  }
+
+  .hero[data-tone="on-blue"] {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    --hero-ink: var(--mono-0);
+  }
+
   .hero:global(.is-over-ring) {
     cursor: grab;
   }
@@ -741,6 +756,11 @@ import { formatPrice } from "../config/shop";
 
   .curtain[data-tone="blue"] {
     color: var(--logo-blue);
+  }
+
+  .curtain[data-tone="on-blue"] {
+    background: var(--logo-blue);
+    color: var(--mono-0);
   }
 
   .curtain:global(.is-up) {
@@ -855,7 +875,7 @@ import { formatPrice } from "../config/shop";
     width: 0.22em;
     height: auto;
     margin-inline-start: 0.02em;
-    color: var(--logo-blue);
+    color: var(--hero-ink, var(--logo-blue));
     rotate: -4deg;
   }
 
@@ -877,7 +897,7 @@ import { formatPrice } from "../config/shop";
     width: 50vw;
     translate: -44% 0;
     rotate: -5deg;
-    color: var(--logo-blue);
+    color: var(--hero-ink, var(--logo-blue));
     pointer-events: none;
   }
 
@@ -898,17 +918,22 @@ import { formatPrice } from "../config/shop";
 
   /* One-off, in the box's units (2 across): a felt-tip face; the paint a broad brush. */
   .hero__face {
-    stroke: var(--logo-blue);
+    stroke: var(--hero-ink, var(--logo-blue));
     stroke-width: 0.1;
   }
 
   .hero__paint {
-    stroke: var(--logo-blue);
+    stroke: var(--hero-ink, var(--logo-blue));
     stroke-width: 0.2;
   }
 
   .hero__smile[data-variant="fylld"] .hero__face {
     stroke: var(--color-bg);
+  }
+
+  /* On blue, the face is drawn in the ground's blue on the white paint. */
+  .hero[data-tone="on-blue"] .hero__smile[data-variant="fylld"] .hero__face {
+    stroke: var(--logo-blue);
   }
 
   .hero__smile[data-variant="streck"] .hero__paint {
