@@ -92,6 +92,8 @@ for (const post of posts) if (!photos.includes(post)) photos.push(post);
       heights[col] = y + h + gap;
       el.style.width = `${w}px`;
       el.style.height = `${h}px`;
+      // About a third of the photos pass over the handle, the rest under it.
+      el.classList.toggle("is-front", rand() < 0.33);
       return { el, x, y, w, h };
     });
     tileW = cols * (cellW + gap);
@@ -186,6 +188,8 @@ for (const post of posts) if (!photos.includes(post)) photos.push(post);
     /* One-off: a column of the table, sized to the screen. */
     --insta-cell: clamp(140px, 17vw, 300px);
     position: relative;
+    /* Its own stack: the handle sits between the photos under it and the ones over it. */
+    isolation: isolate;
     height: 100svh;
     overflow: clip;
     cursor: grab;
@@ -213,6 +217,10 @@ for (const post of posts) if (!photos.includes(post)) photos.push(post);
     inset-inline-start: 0;
     transform-origin: 0 0;
     will-change: transform;
+  }
+
+  .insta__item:global(.is-front) {
+    z-index: calc(var(--z-content) + 1);
   }
 
   .insta__link,
