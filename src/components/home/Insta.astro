@@ -108,9 +108,9 @@ for (const post of posts) if (!photos.includes(post)) photos.push(post);
   let last = { x: 0, y: 0, t: 0 };
 
   table.addEventListener("pointerdown", (e) => {
+    moved = 0;
     if ((e.target as Element).closest(".insta__handle")) return;
     dragging = true;
-    moved = 0;
     last = { x: e.clientX, y: e.clientY, t: performance.now() };
     view.vx = view.vy = 0;
     table.setPointerCapture(e.pointerId);
@@ -143,7 +143,21 @@ for (const post of posts) if (!photos.includes(post)) photos.push(post);
   table.addEventListener("dragstart", (e) => e.preventDefault());
 
   // A drag is not a click.
-  table.addEventListener("click", (e) => moved > 6 && e.preventDefault(), true);
+  // And the handle is always the handle: a click inside its box goes to the profile, even where a
+  // photo passes over it.
+  const handle = table.querySelector<HTMLAnchorElement>(".insta__handle")!;
+  table.addEventListener(
+    "click",
+    (e) => {
+      if (moved > 6) return e.preventDefault();
+      const r = handle.getBoundingClientRect();
+      const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (!inside || e.target === handle) return;
+      e.preventDefault();
+      handle.click();
+    },
+    true,
+  );
 
   const wrap = (v: number, size: number) => ((v % size) + size) % size;
 
