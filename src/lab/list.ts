@@ -16,9 +16,9 @@ export const studies = [
   { slug: "o-punkt", title: "O· först", idea: "Loggan O· ensam och stor; scrolla så krymper den på plats och T och W glider in." },
   { slug: "o-punkt-kvar", title: "O· kvar", idea: "TO·W först; scrolla så lämnar T och W och O· växer till hjälten." },
   { slug: "penna", title: "Penna", idea: "Skriv silversmycken för hand; hjälten använder din handstil." },
-  { slug: "hem", href: "/lab/hem/", title: "Hem", idea: "Hela startsidan i det nya utseendet: O·, Nyheter, Samarbete, Smycken, kurs, Instagram, sidfot." },
+  { slug: "hem", href: "/lab/hem/", title: "Hem", idea: "Hela startsidan i det nya utseendet: O·, Nyheter, Samarbete, Smycken, workshop, Instagram, sidfot." },
   { slug: "om", href: "/lab/om/", title: "Om", idea: "Om-sidan: hälsningen, verkstadsfilmen som öppnar sig, texten med porträttet." },
-  { slug: "workshop", href: "/lab/workshop/", title: "Workshop", idea: "Kurssidan: kursen som uppslag och intresseanmälan." },
+  { slug: "workshop", href: "/lab/workshop/", title: "Workshop", idea: "Workshopsidan: workshopen som uppslag och intresseanmälan." },
   { slug: "bygge", href: "/lab/bygge/", title: "Bygget", idea: "Sajten som den väljs, byggd del för del. Hittills: hjälten från 14." },
 ] as const satisfies readonly { slug: string; title: string; idea: string; href?: string }[];
 

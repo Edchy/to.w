@@ -45,8 +45,8 @@ export const courses: Course[] = [
     price: "1 800 kr per deltagare",
     spots: 5,
     body: [
-      "Under kursens två(ish) timmar kommer ni få arbeta med hårt vax och forma er egen ring. Under tiden serveras dryck och tilltugg.",
-      "Efter kursen tar jag hand om samtliga vaxmodeller och gjuter dem i återvunnet sterling silver, så att varje deltagares design blir till ett färdigt, hållbart smycke.",
+      "Under workshopens två(ish) timmar kommer ni få arbeta med hårt vax och forma er egen ring. Under tiden serveras dryck och tilltugg.",
+      "Efter workshopen tar jag hand om samtliga vaxmodeller och gjuter dem i återvunnet sterling silver, så att varje deltagares design blir till ett färdigt, hållbart smycke.",
     ],
     includes: [
       "Allt material för vaxmodellering",
