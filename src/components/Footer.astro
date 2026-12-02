@@ -63,7 +63,10 @@ const prints = [
         </nav>
         <p class="footer__bordfoot t-label">
           <a class="footer__contact" href={CONTACT_EMAIL_HREF} data-on-table>Kontakt →</a>
-          <span class="t-muted">© {new Date().getFullYear()} Tove Wätte</span>
+          <span class="footer__credits t-muted">
+            <span>© {new Date().getFullYear()} Tove Wätte</span>
+            <span>Site by <a href="https://thinksmall.studio" data-on-table>thinksmall.studio ↗</a></span>
+          </span>
         </p>
       </div>
     </LightTable>
@@ -256,6 +259,17 @@ const prints = [
 
   .footer__bordfoot {
     align-items: center;
+  }
+
+  .footer__credits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+  }
+
+  .footer__credits a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   /* A button like the site's others (Eget's ways), filled: pink on the blue; on hover the other way
