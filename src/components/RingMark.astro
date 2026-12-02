@@ -108,13 +108,14 @@ import Scribble from "./Scribble.astro";
   // In the hand, seconds after it is up: the lines, one at a time; the letters come up slowly from
   // REVEAL_AT over REVEAL_FOR.
   const LINES: [number, string][] = [
-    [0.4, "Do you see anything?"],
-    [1.8, "No…"],
-    [2.9, "Wait. I see something."],
-    [4.6, "There are some kind of markings."],
-    [6.2, "It's some form of Swedish."],
+    [0.4, "Hold out your hand. It's quite cool."],
+    [2.6, "What can you see? Can you see anything?"],
+    [4.8, "Nothing. There's nothing."],
+    [6.6, "Wait… There are markings."],
+    [8.6, "It's some form of Swedish. I can't read it."],
+    [11, "There are few who can."],
   ];
-  const REVEAL_AT = 3;
+  const REVEAL_AT = 5;
   const REVEAL_FOR = 6;
   const smooth01 = (v: number) => {
     const x = Math.min(1, Math.max(0, v));
