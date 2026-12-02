@@ -5,8 +5,9 @@ import CartDrawer from "../components/CartDrawer.astro";
 import Footer from "../components/Footer.astro";
 
 // flush: the page starts under the header (a full-screen hero); otherwise it starts below it.
-type Props = { title?: string; theme?: "light" | "dark"; flush?: boolean };
-const { title, theme = "light", flush = false } = Astro.props;
+// footerTable: the footer on the light table (the front page only); elsewhere it is calm.
+type Props = { title?: string; theme?: "light" | "dark"; flush?: boolean; footerTable?: boolean };
+const { title, theme = "light", flush = false, footerTable = false } = Astro.props;
 const pageTitle = title ? `${title} | TO·W` : "TO·W | Silversmycken";
 ---
 
@@ -24,7 +25,7 @@ const pageTitle = title ? `${title} | TO·W` : "TO·W | Silversmycken";
     <div class:list={["page", { "page--flush": flush }]}>
       <slot />
     </div>
-    <Footer />
+    <Footer table={footerTable} />
     <CartDrawer />
 
     <div class="debug-grid" aria-hidden="true">

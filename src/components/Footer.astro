@@ -7,6 +7,8 @@
 //   signatur  — "Tove" written by hand as the footer opens, the giant mark below.
 //   ord       — the pages themselves as the big type.
 //   ljusbord  — photos scattered over the giant mark; drag and throw them.
+// bord lies on the light table only where a page asks for it (table: the front page); elsewhere it is
+// the same footer, calm, on plain pink.
 // The address is small in the older versions: "Skriv till mig" with the address beside it; bord has a
 // "Kontakt" button instead.
 import { Image } from "astro:assets";
@@ -19,6 +21,12 @@ import sheep from "../assets/img/instagram/sheep.jpg";
 import trattoria from "../assets/img/instagram/trattoria.jpg";
 import pendant from "../assets/img/collaboration/chronic-but-iconic-pendant.jpg";
 import necklace from "../assets/img/collaboration/chronic-but-iconic-necklace.jpg";
+
+type Props = { table?: boolean };
+const { table = false } = Astro.props;
+// On the light table, or plain.
+const Wrap = table ? LightTable : "div";
+const wrapProps = table ? { fade: "bottom" as const } : {};
 
 const links = [
   { href: "/smycken/", label: "Smycken" },
@@ -53,8 +61,8 @@ const prints = [
   </script>
 
   <div class="footer__bord only-bord">
-    <LightTable fade="bottom">
-      <div class="footer__bordin container">
+    <Wrap {...wrapProps}>
+      <div class:list={["footer__bordin container", { "is-calm": !table }]}>
         <nav aria-label="Sidfot">
           <ul role="list" class="footer__bordwords">
             {links.map(({ href, label }) => (
@@ -70,7 +78,7 @@ const prints = [
           </span>
         </p>
       </div>
-    </LightTable>
+    </Wrap>
   </div>
 
   <div class="container footer__grid not-bord">
@@ -240,6 +248,12 @@ const prints = [
     gap: var(--space-5);
     min-height: 100svh;
     padding-block: var(--space-13) var(--space-8);
+  }
+
+  /* Calm (no table): as tall as what is in it, the foot a step below the words. */
+  .footer__bordin.is-calm {
+    gap: var(--space-8);
+    min-height: 0;
   }
 
   /* Big in the logo blue, in the display serif; lime under the pointer (its box, under a photo too). */
