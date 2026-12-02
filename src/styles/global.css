@@ -67,12 +67,14 @@ a {
 
 /* Hover, site-wide (class "mark" on every link and button): the text turns blue; a button (mark--box)
    fills lime. [data-hover]: marked by a script (a link under a photo on the light table). The hover
-   wins over each component's own colours (important), so no component needs a hover of its own. */
+   wins over each component's own colours (important), so no component needs a hover of its own.
+   A link already blue at rest (mark--line) is underlined instead. */
 .mark {
   transition:
     background-color var(--duration-144) var(--ease-out),
     border-color var(--duration-144) var(--ease-out),
-    color var(--duration-144) var(--ease-out) !important;
+    color var(--duration-144) var(--ease-out),
+    text-decoration-color var(--duration-144) var(--ease-out) !important;
 }
 
 /* Between pages: the browser's own transition (where it has one; a plain load without, or with less
@@ -92,6 +94,18 @@ a {
 .mark:hover,
 .mark[data-hover] {
   color: var(--logo-blue) !important;
+}
+
+.mark--line {
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: from-font;
+  text-underline-offset: 0.12em;
+}
+
+.mark--line:hover,
+.mark--line[data-hover] {
+  text-decoration-color: currentColor;
 }
 
 .mark--box:hover,
