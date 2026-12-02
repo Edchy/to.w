@@ -1,7 +1,8 @@
 ---
 // "Vill du skapa något eget?": a small banner, as on the live site. The question, a line in her own
 // words (the workshops, which have no set dates, and anything else: a piece made to order, a workshop
-// of your own), and two ways in: the workshops, or write to her. On pink with blue ink.
+// of your own), and two ways in: the workshops, or write to her. A screen of lime with blue ink: the
+// question as big as a headline, the line and the ways at the foot.
 import { CONTACT_EMAIL_HREF } from "../../config/site";
 
 const askHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Förfrågan")}`;
@@ -10,8 +11,8 @@ const askHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Förfrågan
 <section class="eget section" aria-labelledby="eget-title">
   <div class="eget__band container">
     <div class="eget__text">
-      <h2 class="t-title" id="eget-title">Vill du skapa något eget?</h2>
-      <p class="t-body eget__line">
+      <h2 class="t-display" id="eget-title">Vill du skapa något eget?</h2>
+      <p class="t-lead eget__line">
         Då och då håller jag workshops där du gör din alldeles egen ring. De har inga fasta datum, så när nästa
         är bestämd hittar du den på workshopsidan. Vill du hellre ha något helt eget? Ett smycke gjort bara åt
         dig, en egen workshop för dig och dina vänner, eller något helt annat. Hör av dig, jag är på det mesta!
@@ -26,18 +27,20 @@ const askHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Förfrågan
 
 
 <style>
-  /* A pink band with blue ink: the text on the left, the two ways on the right (under it on a phone). */
+  /* A screen of lime with blue ink: the question at the top, the line and the two ways at the foot
+     (the ways on the right, under the line on a phone). */
   .eget__band {
     display: grid;
     gap: var(--space-5);
+    align-content: space-between;
+    min-height: 100svh;
     padding-block: var(--space-8);
-    background: var(--bg-pink);
+    background: var(--bg-lime);
     color: var(--logo-blue);
   }
 
   .eget__text {
-    display: grid;
-    gap: var(--space-3);
+    display: contents;
   }
 
   .eget__line {
@@ -65,7 +68,7 @@ const askHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Förfrågan
   .eget__way:hover,
   .eget__way:focus-visible {
     background: var(--logo-blue);
-    color: var(--bg-pink);
+    color: var(--bg-lime);
   }
 
   @media (min-width: 768px) {
@@ -73,6 +76,10 @@ const askHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Förfrågan
       grid-template-columns: 1fr auto;
       align-items: end;
       column-gap: var(--space-13);
+    }
+
+    .eget__band h2 {
+      grid-column: 1 / -1;
     }
   }
 </style>
