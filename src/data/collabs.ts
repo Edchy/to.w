@@ -1,6 +1,6 @@
 import type { ImageMetadata } from "astro";
 import necklace from "../assets/img/collaboration/chronic-but-iconic-necklace.jpg";
-import pendant from "../assets/img/collaboration/chronic-but-iconic-pendant-cutout.png";
+import pendant from "../assets/img/collaboration/chronic-but-iconic-pendant.jpg";
 import chain from "../assets/img/collaboration/chronic-but-iconic-chain.jpg";
 
 /**
@@ -22,8 +22,7 @@ export type Collab = {
   /** What it's made of, size, delivery: read at the end of the story. */
   details: string;
   order: { subject: string; body: string };
-  /** `cutout`: background removed (a PNG), shown free on the ground instead of in a shape. */
-  photos: { src: ImageMetadata; alt: string; cutout?: boolean }[];
+  photos: { src: ImageMetadata; alt: string }[];
   /**
    * A knot drawn freehand in the brand blue: the partner link's underline runs on out of the text,
    * over the photos, ties a knot and leaves off the edge of the screen. `label` names what it is.
@@ -48,7 +47,7 @@ export const collabs: Collab[] = [
     },
     photos: [
       { src: necklace, alt: "Chronic but Iconic-halsbandet: en rund berlock i silver på en tunn kedja." },
-      { src: pendant, alt: "Berlocken på nära håll, med orden chronic but iconic ingraverade.", cutout: true },
+      { src: pendant, alt: "Berlocken på nära håll, med orden chronic but iconic ingraverade." },
       { src: chain, alt: "Hänget på sin silverkedja mot en blågrå bakgrund." },
     ],
     knot: { label: "Barndiabetesfondens symbol: en knut." },

@@ -133,8 +133,7 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
               {item.media.slice(0, 4).map((m, j) => {
                 const s = slots[j];
                 const place = `--x:${s.x};--w:${s.w};${s.y === undefined ? "--floor:1" : `--y:${s.y}`}`;
-                const free = "cutout" in m && m.cutout;
-                const cls = `sam__media ${free ? "sam__media--free" : `sam__media--${s.shape}`}${s.y === undefined ? " sam__media--floor" : ""}`;
+                const cls = `sam__media sam__media--${s.shape}${s.y === undefined ? " sam__media--floor" : ""}`;
                 return "video" in m ? (
                   <figure class={cls} style={place} data-depth={s.depth} data-video>
                     <Image class="sam__img" src={m.poster} alt="" widths={[400, 800]} sizes="(min-width: 1280px) 30vw, 50vw" draggable="false" />
@@ -143,8 +142,7 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
                   </figure>
                 ) : (
                   <figure class={cls} style={place} data-depth={s.depth}>
-                    {/* A cutout stays lossless (PNG): WebP smears its edge. */}
-                    <Image class="sam__img" src={m.src} alt={m.alt} widths={[400, 800]} sizes="(min-width: 1280px) 30vw, 50vw" format={free ? "png" : "webp"} draggable="false" />
+                    <Image class="sam__img" src={m.src} alt={m.alt} widths={[400, 800]} sizes="(min-width: 1280px) 30vw, 50vw" draggable="false" />
                   </figure>
                 );
               })}
@@ -351,7 +349,7 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
     /* Sized by the card, not the screen: about a ninth of its width. */
     --sam-title: clamp(var(--type-5), 11cqw, var(--type-9));
     position: relative;
-    z-index: calc(var(--z-content) + 1); /* over the photos, cutouts included */
+    z-index: calc(var(--z-content) + 1); /* over the photos */
     font-size: var(--sam-title);
     line-height: round(up, calc(var(--sam-title) * var(--leading-display)), var(--baseline));
     width: max-content;
@@ -434,17 +432,6 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
   .sam__media--blob {
     aspect-ratio: 1 / 1.1;
     border-radius: 63% 37% 54% 46% / 55% 48% 52% 45%;
-  }
-
-  /* A cutout: no shape, just the piece on the ground. */
-  .sam__media--free {
-    z-index: var(--z-content);
-    overflow: visible;
-  }
-
-  .sam__media--free .sam__img {
-    height: auto;
-    object-fit: contain;
   }
 
   .sam__img {
