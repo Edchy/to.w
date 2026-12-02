@@ -7,7 +7,8 @@
 //   signatur  — "Tove" written by hand as the footer opens, the giant mark below.
 //   ord       — the pages themselves as the big type.
 //   ljusbord  — photos scattered over the giant mark; drag and throw them.
-// The address is always small: "Skriv till mig" with the address beside it.
+// The address is small in the older versions: "Skriv till mig" with the address beside it; bord has a
+// "Kontakt" button instead.
 import { Image } from "astro:assets";
 import Scribble from "./Scribble.astro";
 import LightTable from "./LightTable.astro";
@@ -61,7 +62,7 @@ const prints = [
           </ul>
         </nav>
         <p class="footer__bordfoot t-label">
-          <a href={CONTACT_EMAIL_HREF} data-on-table>Skriv till mig <span class="t-muted">{CONTACT_EMAIL}</span></a>
+          <a class="footer__contact" href={CONTACT_EMAIL_HREF} data-on-table>Kontakt →</a>
           <span class="t-muted">© {new Date().getFullYear()} Tove Wätte</span>
         </p>
       </div>
@@ -253,11 +254,29 @@ const prints = [
     gap: var(--space-2);
   }
 
-  .footer__bordfoot a {
+  .footer__bordfoot {
+    align-items: center;
+  }
+
+  /* A button like the site's others (Eget's ways): a hairline in the blue, filled blue on hover. */
+  .footer__contact {
     display: inline-flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    padding-block: var(--space-1);
+    align-items: center;
+    height: var(--space-8);
+    padding-inline: var(--space-3);
+    border: var(--border-hairline) solid currentColor;
+    border-radius: var(--radius);
+    color: var(--logo-blue);
+    transition:
+      background-color var(--duration-233) var(--ease-out),
+      color var(--duration-233) var(--ease-out);
+  }
+
+  .footer .footer__contact:hover,
+  .footer__contact[data-hover],
+  .footer__contact:focus-visible {
+    background: var(--logo-blue);
+    color: var(--bg-pink);
   }
 
   .footer__grid {
