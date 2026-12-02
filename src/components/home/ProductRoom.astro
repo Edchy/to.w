@@ -354,10 +354,14 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
         mesh.scale.setScalar(1.45 * Math.max(0.6, k));
       });
     };
-    document.fonts.ready.then(() => planes.forEach(({ uniforms }, i) => {
+    // The labels are drawn in the page's font: again once it has loaded, and when the lab's type
+    // flip swaps it ("type:change").
+    const relabel = () => planes.forEach(({ uniforms }, i) => {
       uniforms.uLabel.value.dispose();
       uniforms.uLabel.value = label(pieces[i]);
-    }));
+    });
+    document.fonts.ready.then(relabel);
+    addEventListener("type:change", relabel);
     new ResizeObserver(resize).observe(canvas);
     resize();
 

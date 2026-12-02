@@ -1,34 +1,8 @@
 ---
 // "Vill du skapa något eget?": a small banner, as on the live site. The question, a line in her own
 // words (the workshops, which have no set dates, and anything else: a piece made to order, a workshop
-// of your own), and two ways in: the workshops, or write to her. On pink with blue ink, and "eget" gets
-// a few lines drawn under it by hand, in the hero scribble's pen, as the band scrolls in.
+// of your own), and two ways in: the workshops, or write to her. On pink with blue ink.
 import { CONTACT_EMAIL_HREF } from "../../config/site";
-
-// The underlines: a pen going back and forth under the word three times, each pass a little lower,
-// shorter and more slanted, as when you underline a word to make it stand out. One stroke, the turns
-// tight. Seeded, so it is the same on every build.
-let seed = 7;
-const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const underline = (() => {
-  const passes = [
-    { from: 1, to: 99, y: 4 },
-    { from: 93, to: 6, y: 11 },
-    { from: 12, to: 86, y: 18 },
-  ];
-  const pts: string[] = [];
-  for (const { from, to, y } of passes) {
-    const steps = 24;
-    for (let i = 0; i <= steps; i++) {
-      const t = i / steps;
-      const x = from + (to - from) * t;
-      // A slight sag in the middle, a slope across, and the hand's wobble.
-      const yy = y + Math.sin(t * Math.PI) * 1.8 + (t - 0.5) * (to > from ? -3 : 2.2) + (rand() - 0.5) * 0.9;
-      pts.push(`${x.toFixed(2)} ${yy.toFixed(2)}`);
-    }
-  }
-  return `M${pts.join(" L")}`;
-})();
 
 const askHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Förfrågan")}`;
 ---
@@ -36,9 +10,7 @@ const askHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Förfrågan
 <section class="eget section" aria-labelledby="eget-title">
   <div class="eget__band container">
     <div class="eget__text">
-      <h2 class="t-title" id="eget-title">
-        Vill du skapa något <span class="eget__mark">eget<svg class="eget__under" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><path d={underline} pathLength="1" /></svg></span>?
-      </h2>
+      <h2 class="t-title" id="eget-title">Vill du skapa något eget?</h2>
       <p class="t-body eget__line">
         Då och då håller jag workshops där du gör din alldeles egen ring. De har inga fasta datum, så när nästa
         är bestämd hittar du den på workshopsidan. Vill du hellre ha något helt eget? Ett smycke gjort bara åt
@@ -52,19 +24,6 @@ const askHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Förfrågan
   </div>
 </section>
 
-<script>
-  import { gsap, reduced } from "../../lab/motion";
-
-  // The pen underlines the word as the band comes up the screen.
-  const path = document.querySelector<SVGPathElement>(".eget__under path");
-  if (path && !reduced) {
-    gsap.fromTo(
-      path,
-      { strokeDashoffset: 1 },
-      { strokeDashoffset: 0, ease: "none", scrollTrigger: { trigger: ".eget__band", start: "top 80%", end: "top 30%", scrub: true } },
-    );
-  }
-</script>
 
 <style>
   /* A pink band with blue ink: the text on the left, the two ways on the right (under it on a phone). */
@@ -74,32 +33,6 @@ const askHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Förfrågan
     padding-block: var(--space-8);
     background: var(--bg-pink);
     color: var(--logo-blue);
-  }
-
-  /* "eget", underlined by hand a few times (the lines reaching a little past the word, as a pen would). */
-  .eget__mark {
-    position: relative;
-    display: inline-block;
-  }
-
-  .eget__under {
-    position: absolute;
-    inset-block-start: 82%;
-    inset-inline-start: -4%;
-    width: 108%;
-    max-width: none;
-    height: 44%; /* about the drawing's own proportion at this width, so the pen keeps one thickness */
-    overflow: visible;
-    pointer-events: none;
-  }
-
-  .eget__under path {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.2; /* in the drawing's own units */
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 1 1;
   }
 
   .eget__text {

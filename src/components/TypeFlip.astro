@@ -1,0 +1,64 @@
+---
+// Lab only, until a typeface is chosen: "t" flips the site's type between candidates on the real page,
+// headings and text together, or a serif for the headings over the text face. The name shows bottom
+// left, above the wordmark's "f" label. Line-heights follow the system whatever the face.
+import "@fontsource-variable/figtree";
+import "@fontsource-variable/jost";
+import "@fontsource-variable/outfit";
+import "@fontsource-variable/urbanist";
+import "@fontsource-variable/lexend";
+import "@fontsource-variable/fraunces/full.css";
+import "@fontsource/instrument-serif";
+---
+
+<p class="typeflip t-label" data-typeflip aria-live="polite"></p>
+
+<script>
+  // text: the family for everything; head: a different family (and weight) for headings only.
+  const faces = [
+    { name: "Geist (nu)" },
+    { name: "Figtree", text: '"Figtree Variable"' },
+    { name: "Jost", text: '"Jost Variable"' },
+    { name: "Outfit", text: '"Outfit Variable"' },
+    { name: "Urbanist", text: '"Urbanist Variable"' },
+    { name: "Lexend", text: '"Lexend Variable"' },
+    { name: "Fraunces + Geist", head: '"Fraunces Variable"', headWeight: 400 },
+    { name: "Instrument Serif + Geist", head: '"Instrument Serif"', headWeight: 400 },
+  ];
+  const label = document.querySelector<HTMLElement>("[data-typeflip]")!;
+  const style = document.head.appendChild(document.createElement("style"));
+  const root = document.documentElement;
+  let i = 0;
+
+  const set = async (n: number) => {
+    i = (n + faces.length) % faces.length;
+    const f = faces[i];
+    if (f.text) root.style.setProperty("--font-sans", `${f.text}, ui-sans-serif, system-ui, sans-serif`);
+    else root.style.removeProperty("--font-sans");
+    style.textContent = f.head
+      ? `:is(.t-display, .t-title, .t-h2, .t-h3, .sam__title) { font-family: ${f.head}, serif; font-weight: ${f.headWeight}; letter-spacing: 0; }`
+      : "";
+    label.textContent = `${f.name} · t`;
+    await document.fonts.load(`500 100px ${f.head ?? f.text ?? '"Geist Variable"'}`);
+    dispatchEvent(new Event("type:change"));
+  };
+  set(0);
+
+  addEventListener("keydown", (e) => {
+    if (e.key.toLowerCase() !== "t" || e.metaKey || e.ctrlKey || e.altKey) return;
+    if ((e.target as HTMLElement).closest("input, textarea, select, [contenteditable]")) return;
+    set(i + (e.shiftKey ? -1 : 1));
+  });
+</script>
+
+<style>
+  .typeflip {
+    position: fixed;
+    z-index: var(--z-overlay);
+    inset-block-end: calc(var(--space-3) + var(--lh-label));
+    inset-inline-start: var(--margin);
+    font-size: var(--type--2);
+    color: var(--color-fg-muted);
+    pointer-events: none;
+  }
+</style>

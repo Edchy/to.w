@@ -111,13 +111,15 @@
   --size-h3: var(--type-2);
   --size-h2: var(--type-4);
 
-  /* Role line-heights: the size × leading, rounded UP to the next baseline */
+  /* Role line-heights: the size × leading, snapped to the baseline. Text rounds UP (room to breathe);
+     headings round to the NEAREST baseline, since rounding a big size up can add most of a baseline
+     and leave a two-line heading loose. */
   --lh-label: round(up, calc(var(--size-label) * var(--leading-heading)), var(--baseline));      /* 16 */
   --lh-body: round(up, calc(var(--size-body) * var(--leading-text)), var(--baseline));        /* 24 */
   --lh-lead: round(up, calc(var(--size-lead) * var(--leading-text)), var(--baseline));        /* 32 */
-  --lh-h3: round(up, calc(var(--size-h3) * var(--leading-heading)), var(--baseline));         /* 32 */
-  --lh-h2: round(up, calc(var(--size-h2) * var(--leading-heading)), var(--baseline));         /* 48 */
-  --lh-title: round(up, calc(var(--size-title) * var(--leading-heading)), var(--baseline));
+  --lh-h3: round(nearest, calc(var(--size-h3) * var(--leading-heading)), var(--baseline));    /* 32 */
+  --lh-h2: round(nearest, calc(var(--size-h2) * var(--leading-heading)), var(--baseline));    /* 48 */
+  --lh-title: round(nearest, calc(var(--size-title) * var(--leading-heading)), var(--baseline));
   --lh-display: round(up, calc(var(--size-display) * var(--leading-display)), var(--baseline));
 
   --measure: 62ch;
