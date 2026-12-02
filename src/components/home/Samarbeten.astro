@@ -117,7 +117,7 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
               </h3>
               <p class="t-body">
                 {item.parts.map((p) =>
-                  typeof p === "string" ? p : <a class="sam__link mark mark--line" href={p.href} target="_blank" rel="noopener noreferrer">{p.name}</a>,
+                  typeof p === "string" ? p : <a class="sam__link mark mark--lime" href={p.href} target="_blank" rel="noopener noreferrer">{p.name}</a>,
                 )}
               </p>
               {item.buy && (
