@@ -154,10 +154,11 @@ h3 {
   text-transform: uppercase;
 }
 
-/* A homepage section. This sets the page's rhythm, and no section sets its own: --space-8 above and
-   below each section (so --space-13 + 3 between two). Inside a section: --space-2 / --space-3. */
+/* A homepage section. This sets the page's rhythm, and no section sets its own: --space-13 above and
+   below each section (so twice that between two). The hero keeps the same --space-13 under its last
+   line. Inside a section: --space-2 / --space-3. */
 .section {
-  padding-block: var(--space-8);
+  padding-block: var(--space-13);
 }
 
 

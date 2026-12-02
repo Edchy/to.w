@@ -604,7 +604,7 @@ const faces = [
 
   /* With a scribble the mark stands a little higher, to leave a line for it underneath. */
   .hero[data-scribbled] .hero__word {
-    inset-block-end: var(--space-13);
+    inset-block-end: var(--space-21);
   }
 
   /* Big, across the foot of the mark and over the ring, like pen scrawled on the screen. */
@@ -613,7 +613,8 @@ const faces = [
     /* Above the ring's canvas, below the header. */
     z-index: calc(var(--z-header) - 1);
     inset-inline-start: 50%;
-    inset-block-end: var(--space-8);
+    /* The page's section rhythm (see .section): --space-13 under the hero's last line. */
+    inset-block-end: var(--space-13);
     /* One-off: sized to the viewport like the mark. */
     width: 50vw;
     translate: -44% 0;

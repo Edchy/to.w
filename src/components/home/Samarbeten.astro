@@ -208,8 +208,9 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
       const width = cards[0].offsetWidth;
       const gap = parseFloat(getComputedStyle(section).getPropertyValue("--sam-gap")) || 16;
       const near = width / 2 + gap + (width * SIDE) / 2; // the side cards' centres
-      // The grounds pour in as the ring arrives, the front one first, then the sides.
-      const arrive = reduce ? 1 : clamp((vh * 0.95 - top) / (vh * 0.55), 0, 1.4);
+      // The grounds pour in as the ring arrives, the front one first, then the sides: from its top
+      // entering at the screen's foot until it is nearly at the top (90% of a screen of scroll).
+      const arrive = reduce ? 1 : clamp((vh - top) / (vh * 0.9), 0, 1.4);
       cards.forEach((card, i) => {
         const d = place(i);
         const a = Math.abs(d);
