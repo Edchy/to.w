@@ -5,13 +5,14 @@
  *   push    — starts as "T·W"; the ring comes down and pushes the T aside to take the O's place.
  *   gather  — starts as the logo "O·", hero-sized; it shrinks into place and the T and W slide in.
  *   reduce  — starts as "TO·W"; the T and W leave and "O·" grows into the hero.
- * intro: opens with the ring already in the hand (dark, close, the poem readable); the first part of the
+ * intro: opens with the ring already in the hand (on paper, close, the poem readable); the first part of the
  * scroll sets it down and the sequence follows.
- * Press the ring to pick it up and read the engraving inside (turn, tilt, wheel to zoom).
+ * Press the ring to pick it up and read the engraving inside (turn, tilt, wheel to zoom); the page
+ * goes to plain paper behind it and the inscription glows faintly.
  */
 // tone: "silver" (polished), "ink" (dark as the dot; it turns silver when you pick it up), or "settle"
 // (silver above, darkening to ink as it comes down into its place in the word).
-// "blue": ring and letters in the logo blue (silver in the hand).
+// "blue": ring and letters in the logo blue (blue in the hand too).
 // scribble: a word written by hand under the mark once the ring has taken its place (push and gather).
 // smile: after the scribble, a smiley drawn in the ring: the inside painted blue first and the face on
 // top in paper (?smil=streck instead: just the face, in blue).
@@ -49,8 +50,12 @@ import Scribble from "./Scribble.astro";
 
 <div class="backdrop" data-backdrop data-intro={intro ? "" : undefined} aria-hidden="true"></div>
 <canvas class="ring-canvas" data-ring-canvas aria-hidden="true"></canvas>
-<!-- The poem inside the ring is hers: named while the ring is in the hand. -->
-<p class="credit t-label" data-credit>Karin Boye, <i>I rörelse</i></p>
+<!-- In the hand: a nod to the One Ring's inscription ("It's some form of Elvish"), and the poem's
+     author, named. -->
+<p class="credit" data-credit>
+  <span class="credit__line">Vänta, här finns tecken. Det är någon form av svenska.</span>
+  <span class="t-label">Karin Boye, <i>I rörelse</i></span>
+</p>
 
 <section class="hero" data-hero data-sequence={sequence} data-tone={tone} data-intro={intro ? "" : undefined} data-scribbled={scribble ? "" : undefined}>
   <h1 class="hero__word" aria-label="TO·W" data-word>
@@ -173,12 +178,20 @@ import Scribble from "./Scribble.astro";
     // Blue: the logo blue, metal and letters alike.
     const blueColor = tokenColor("--logo-blue").convertSRGBToLinear();
     const rest = tone === "ink" ? inkColor.clone() : tone === "blue" ? blueColor.clone() : silver.clone();
+    // In the hand: a blue ring stays blue; the others turn silver.
+    const heldColor = tone === "blue" ? blueColor : silver;
+    // The inscription glows faintly in the hand, like the One Ring's letters in the fire.
+    const glowColor = tokenColor("--bg-ochre").convertSRGBToLinear();
+    const glow = { value: new THREE.Color(0, 0, 0) };
+    const sharp = renderer.capabilities.getMaxAnisotropy();
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     loader.load("/models/band-ring-mono.glb", (gltf) => {
       const ring = gltf.scene;
       ring.traverse((child) => {
         if (child instanceof THREE.Mesh) {
           const source = child.material as THREE.MeshStandardMaterial;
+          // Crisp at a slant: the poem stays sharp as the band turns away from you.
+          for (const map of [source.normalMap, source.roughnessMap, source.aoMap]) if (map) map.anisotropy = sharp;
           // The model's own maps carry the hallmarks and the poem: pressed in (normals) and duller (roughness).
           child.material = material = new THREE.MeshPhysicalMaterial({
             color: rest.clone(),
@@ -191,6 +204,17 @@ import Scribble from "./Scribble.astro";
             clearcoat: 0.4,
             clearcoatRoughness: 0.1,
           });
+          // The engraving is where the occlusion map darkens (its red channel), apart from the fine
+          // scratches: that mask lights the letters and hallmarks, and only them.
+          material.onBeforeCompile = (shader) => {
+            shader.uniforms.uGlow = glow;
+            shader.fragmentShader = shader.fragmentShader
+              .replace("#include <common>", "#include <common>\nuniform vec3 uGlow;")
+              .replace(
+                "#include <emissivemap_fragment>",
+                "#include <emissivemap_fragment>\ntotalEmissiveRadiance += uGlow * smoothstep(0.9, 0.6, texture2D(aoMap, vAoMapUv).r);",
+              );
+          };
         }
       });
       // Normalise to diameter 1, centred.
@@ -386,10 +410,13 @@ import Scribble from "./Scribble.astro";
 
         // In the hand the engraving is pressed deeper and the metal is silver (an ink ring lightens).
         if (material) {
-          material.normalScale.setScalar(THREE.MathUtils.lerp(1, 2.6, l));
+          material.normalScale.setScalar(THREE.MathUtils.lerp(1, 2.2, l));
           // Settle: the resting colour darkens with the way down (p), so it is ink by the time it sits by the T.
           if (tone === "settle") rest.lerpColors(silver, inkColor, p);
-          material.color.lerpColors(rest, silver, l);
+          material.color.lerpColors(rest, heldColor, l);
+          // The glow comes up once the ring is close, and breathes slowly, like embers.
+          const ember = gsap.utils.clamp(0, 1, (l - 0.4) / 0.6) * (0.8 + 0.2 * Math.sin(time * 1.3));
+          glow.value.copy(glowColor).multiplyScalar(2.8 * ember);
         }
 
         // Held: centred, about one and a half screens high (the band's inside fills the view), tilted to look in.
@@ -412,7 +439,7 @@ import Scribble from "./Scribble.astro";
         angle += 0.004 * (1 - l * 0.7) + velocity;
         spin.rotation.y = angle;
 
-        // The page goes dark behind the held ring, like a vitrine; the wordmark steps back.
+        // The page goes quiet behind the held ring, a clean paper vitrine; the wordmark steps back.
         backdrop.style.opacity = String(l);
         // In the hand it rises above the page (sections that scroll over the hero), below the header.
         document.documentElement.classList.toggle("is-ring-lifted", l > 0.001);
@@ -459,12 +486,12 @@ import Scribble from "./Scribble.astro";
     position: fixed;
     inset: 0;
     z-index: var(--z-content);
-    background: var(--mono-6);
+    background: var(--color-bg);
     opacity: 0;
     pointer-events: none;
   }
 
-  /* Intro: dark from the first paint, before the ring has loaded. */
+  /* Intro: the vitrine from the first paint, before the ring has loaded. */
   @media (prefers-reduced-motion: no-preference) {
     .backdrop[data-intro] {
       opacity: 1;
@@ -503,20 +530,31 @@ import Scribble from "./Scribble.astro";
     cursor: grabbing !important;
   }
 
-  /* Bottom right; shown (by the script) only while the ring is in the hand. */
+  /* Bottom centre, where the held ring's hole leaves clear paper; shown (by the script) only while the
+     ring is in the hand. */
   .credit {
     position: fixed;
     z-index: var(--z-overlay);
     inset-block-end: var(--space-3);
-    inset-inline-end: var(--margin);
-    font-size: var(--type--2);
-    line-height: var(--lh-label);
-    text-transform: none;
-    color: var(--mono-0);
-    /* Stays legible where the silver passes behind it. */
-    mix-blend-mode: difference;
+    inset-inline: var(--margin);
+    display: grid;
+    justify-items: center;
+    gap: var(--space-1);
+    text-align: center;
+    color: var(--color-fg);
     opacity: 0;
     pointer-events: none;
+  }
+
+  .credit__line {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--size-lead);
+    line-height: var(--lh-lead);
+  }
+
+  .credit .t-label {
+    color: var(--color-fg-muted);
   }
 
   .credit i {
