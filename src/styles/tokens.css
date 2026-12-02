@@ -98,6 +98,7 @@
   --tracking-heading: 0;
   --tracking-text: 0;
   --tracking-label: 0.08em;
+  --tracking-wordmark: 0.03em;  /* T·W: Instrument Serif runs narrow; the mark is opened up a little */
 
   /* The handwriting face has a small x-height; one √φ step up makes it sit optically with Geist. */
   --hand-scale: 1.272;
