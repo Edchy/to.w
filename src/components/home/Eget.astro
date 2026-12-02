@@ -27,13 +27,13 @@ const askHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Förfrågan
 
 
 <style>
-  /* A screen of lime with blue ink: the question at the top, the line and the two ways at the foot
-     (the ways on the right, under the line on a phone). */
+  /* A band of lime with blue ink, the golden part of a screen tall: the question at the top, the line
+     and the two ways at the foot (the ways on the right, under the line on a phone). */
   .eget__band {
     display: grid;
     gap: var(--space-5);
     align-content: space-between;
-    min-height: 100svh;
+    min-height: calc(100svh * var(--phi-major));
     padding-block: var(--space-8);
     background: var(--bg-lime);
     color: var(--logo-blue);
