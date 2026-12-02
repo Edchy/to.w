@@ -7,20 +7,23 @@ import Base from "../../layouts/Base.astro";
 import SizePicker from "../../components/SizePicker.astro";
 import { getLabProducts, type LabProduct } from "../../lab/data";
 import { getProducts, isPurchasable } from "../../lib/catalog";
+import { inPosterOrder, pieceColours } from "../../lib/colours";
 
 export async function getStaticPaths() {
   const products = await getLabProducts(1600);
   const catalog = await getProducts();
+  const order = inPosterOrder(products);
   return products.map((product) => ({
     params: { slug: product.slug },
     props: {
       product,
+      colours: pieceColours(order.indexOf(product)).style,
       buyable: isPurchasable(catalog.find((c) => c.slug === product.slug)!),
     },
   }));
 }
 
-const { product: p, buyable } = Astro.props as { product: LabProduct; buyable: boolean };
+const { product: p, buyable, colours } = Astro.props as { product: LabProduct; buyable: boolean; colours: string };
 const [hero, ...rest] = p.photos;
 const macro = rest[0] ?? hero;
 const pair = rest.length >= 3 ? [rest[1], rest[2]] : [];
@@ -40,6 +43,11 @@ const facts = [
     <section class="open container">
       <figure class="open__image photo-reveal">
         <img class="photo" src={hero.src} width={hero.width} height={hero.height} alt={`${p.title}${p.kind ? `, ${p.kind}` : ""} i återvunnet silver`} data-hero-img />
+        <!-- The price on the poster's sticker, in the piece's own colours, slapped on the photo's corner. -->
+        <p class="sticker t-label t-num" style={colours}>
+          {p.isNew && <span>Ny</span>}
+          <span>{p.price}</span>
+        </p>
       </figure>
       <!-- The name crosses the seam: white over the photo, ink over the paper. Two clipped layers, never a colour blend. -->
       <div class="open__name" data-name>
@@ -51,15 +59,10 @@ const facts = [
           <form class="buy" data-buy data-id={p.slug}>
             <SizePicker sizes={p.sizes} />
             <div class="buy__row">
-              <p class="t-h3 t-num">{p.price}</p>
               <button class="buy__btn t-label mark mark--box" type="submit">Lägg i varukorgen</button>
             </div>
           </form>
-        ) : (
-          <div class="buy__row">
-            <p class="t-h3 t-num">{p.price}</p>
-          </div>
-        )}
+        ) : null}
       </div>
     </section>
 
@@ -198,10 +201,31 @@ const facts = [
     padding-block-start: var(--space-5);
   }
 
+  /* The frame lets the sticker hang over its edge; the photo keeps the corners. */
   .open__image {
+    position: relative;
     margin: 0;
-    overflow: hidden;
-    border-radius: var(--radius);
+  }
+
+  /* The poster's sticker (Smycken, the front page's room): a disc in the piece's ink, its words in
+     its ground, tilted, hanging over the photo's top right corner. */
+  .sticker {
+    position: absolute;
+    inset-block-start: var(--space-3);
+    inset-inline-end: calc(var(--space-1) * -1);
+    z-index: var(--z-content);
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    width: var(--space-13);
+    aspect-ratio: 1;
+    margin: 0;
+    border-radius: var(--radius-round);
+    background: var(--ink);
+    color: var(--ground);
+    line-height: 1.3;
+    text-transform: uppercase;
+    rotate: -12deg;
   }
 
   /* A tall photo no taller than the screen leaves room for: trimmed top and bottom (a crop, never
@@ -212,6 +236,7 @@ const facts = [
     height: auto;
     max-height: calc(100svh - var(--header-height) - var(--space-13));
     object-fit: cover;
+    border-radius: var(--radius);
   }
 
   /* Phone: the name follows the photo, pulled up so its top 62% lies over it. */
@@ -261,7 +286,7 @@ const facts = [
   .buy__row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     gap: var(--space-3);
     padding-block-start: var(--space-2);
     border-block-start: var(--border-hairline) solid var(--color-rule);
