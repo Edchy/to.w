@@ -7,8 +7,9 @@
  *   reduce  — starts as "TO·W"; the T and W leave and "O·" grows into the hero.
  * intro: opens with the ring already in the hand (on paper, close, the poem readable); the first part of the
  * scroll sets it down and the sequence follows.
- * Press the ring to pick it up and read the engraving inside (turn, tilt, wheel to zoom); the page
- * goes to plain paper behind it and the inscription glows faintly.
+ * Click the ring to pick it up and read the engraving inside: it stays in the hand when you let go
+ * (drag to turn and tilt it, wheel while pressing to zoom); click beside it, press Esc or scroll on to
+ * put it down. The page goes to plain paper behind it and the inscription comes up faintly.
  */
 // tone: "silver" (polished), "ink" (dark as the dot; it turns silver when you pick it up), or "settle"
 // (silver above, darkening to ink as it comes down into its place in the word).
@@ -99,11 +100,11 @@ import Scribble from "./Scribble.astro";
   // In the hand, seconds after it is up: the lines, one at a time; the letters come up slowly from
   // REVEAL_AT over REVEAL_FOR.
   const LINES: [number, string][] = [
-    [0.4, "Ser du något?"],
-    [1.8, "Nej…"],
-    [2.9, "Vänta. Jag ser något."],
-    [4.6, "Det är bokstäver."],
-    [6.2, "Det är någon form av svenska."],
+    [0.4, "Do you see anything?"],
+    [1.8, "No…"],
+    [2.9, "Wait. I see something."],
+    [4.6, "There are letters."],
+    [6.2, "It's some form of Swedish."],
   ];
   const REVEAL_AT = 3;
   const REVEAL_FOR = 6;
@@ -337,44 +338,58 @@ import Scribble from "./Scribble.astro";
         },
       });
 
-      // Pick the ring up: press on it and it lifts towards you, tilted so you look inside it.
-      // Drag sideways to turn it (the poem passes by), up and down to tilt it, wheel to bring it closer.
-      // Let go and it drops back where it was.
+      // Pick the ring up: click on it and it lifts towards you, tilted so you look inside it, and stays
+      // in the hand when you let go. Drag sideways to turn it (the poem passes by), up and down to tilt
+      // it, wheel while pressing to bring it closer. Click beside it, press Esc or scroll on to put it
+      // down; picked up again, it starts over.
       const hold = { lift: 0, tilt: 0, zoom: 1 };
       let velocity = 0;
-      let held = false;
-      let dropping: gsap.core.Tween | null = null;
-      const GRACE = 2;
+      let held = false; // the button is down on it
+      let up = false; // it is in the hand
       let last = { x: 0, y: 0 };
 
       // Where the ring is on screen, as a circle (the hole counts: it is easier to grab).
       const screen = { x: 0, y: 0, r: 0 };
       const onRing = (x: number, y: number) => Math.hypot(x - screen.x, y - screen.y) < screen.r * 1.1;
 
+      const putDown = () => {
+        if (!up) return;
+        up = false;
+        // In the intro's hand the ring stays as you left it; anywhere else it drops back.
+        const keep = intro && state.p < INTRO;
+        gsap.to(hold, { lift: 0, ...(keep ? {} : { tilt: 0, zoom: 1 }), duration: 1.597, ease: "expo.inOut", overwrite: "auto" });
+      };
+
       addEventListener("pointerdown", (e) => {
-        if (!onRing(e.clientX, e.clientY) || (e.target as Element).closest?.("a, button")) return;
+        if ((e.target as Element).closest?.("a, button")) return;
+        if (!onRing(e.clientX, e.clientY)) {
+          putDown();
+          return;
+        }
         e.preventDefault();
         held = true;
-        dropping?.kill();
         last = { x: e.clientX, y: e.clientY };
         document.documentElement.classList.add("is-holding");
-        gsap.to(hold, { lift: 1, duration: 0.987, ease: "expo.out", overwrite: "auto" });
+        if (!up) {
+          up = true;
+          gsap.to(hold, { lift: 1, duration: 0.987, ease: "expo.out", overwrite: "auto" });
+        }
       });
 
       const release = () => {
         if (!held) return;
         held = false;
         document.documentElement.classList.remove("is-holding");
-        // Let go, it waits in the air a moment: catch it again within GRACE seconds and you are where
-        // you were (the lines and letters carry on). After that it drops back and starts over.
-        // In the intro's hand the ring stays as you left it; anywhere else it drops back.
-        const keep = intro && state.p < INTRO;
-        dropping = gsap.delayedCall(GRACE, () => {
-          gsap.to(hold, { lift: 0, ...(keep ? {} : { tilt: 0, zoom: 1 }), duration: 1.597, ease: "expo.inOut", overwrite: "auto" });
-        });
       };
       addEventListener("pointerup", release);
       addEventListener("pointercancel", release);
+      addEventListener("keydown", (e) => {
+        if (e.key === "Escape") putDown();
+      });
+      // Scrolling on puts it down (wheel while pressing zooms instead, below).
+      addEventListener("scroll", () => {
+        if (!held) putDown();
+      }, { passive: true });
 
       addEventListener("pointermove", (e) => {
         if (held) {
@@ -397,6 +412,8 @@ import Scribble from "./Scribble.astro";
       );
 
       let written = -1;
+      let frame = 0;
+      const probe = new Uint8Array(4);
 
       const ease = gsap.parseEase("power3.inOut");
       const out = gsap.parseEase("expo.out");
@@ -504,8 +521,10 @@ import Scribble from "./Scribble.astro";
         outer.rotation.y = pointer.x * (pose.edge ? 0.45 : 0.16) * free;
         outer.rotation.z = THREE.MathUtils.lerp(-0.25 * pose.edge, 0, l);
 
-        velocity *= held ? 0.9 : 0.94;
-        angle += 0.004 * (1 - l * 0.7) + velocity;
+        // In the hand it only turns as you turn it, and comes to rest quickly when you stop, so the
+        // engraving you were reading stays in front of you.
+        velocity *= held ? 0.9 : THREE.MathUtils.lerp(0.94, 0.85, l);
+        angle += 0.004 * (1 - l) + velocity;
         spin.rotation.y = angle;
 
         // The page goes quiet behind the held ring, a clean paper vitrine; the wordmark steps back.
@@ -544,6 +563,21 @@ import Scribble from "./Scribble.astro";
         screen.r = outer.scale.x / u / 2;
 
         renderer.render(scene, camera);
+
+        // The lines turn white where the ring passes behind them: right after drawing, read the
+        // ring's layer at a few points along the line (its alpha is the ring), every few frames.
+        if (l > 0.5 && ++frame % 4 === 0 && creditLine.textContent) {
+          const r = creditLine.getBoundingClientRect();
+          const gl = renderer.getContext();
+          const dpr = renderer.getPixelRatio();
+          const y = Math.round((innerHeight - (r.top + r.height / 2)) * dpr);
+          let on = 0;
+          for (const f of [0.1, 0.3, 0.5, 0.7, 0.9]) {
+            gl.readPixels(Math.round((r.left + r.width * f) * dpr), y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, probe);
+            if (probe[3] > 128) on++;
+          }
+          credit.classList.toggle("is-on-ring", on >= 3);
+        }
       });
     }
   }
@@ -568,12 +602,13 @@ import Scribble from "./Scribble.astro";
   }
 
   /* Just under the header: above every section of the page while the ring is in the hand. */
-  :global(html.is-ring-lifted) .backdrop {
+  :global(html.is-ring-lifted) :is(.backdrop, .ring-canvas) {
     z-index: calc(var(--z-header) - 1);
   }
 
-  /* The held ring passes over the header too (the lines and credit stay above it). */
-  :global(html.is-ring-lifted) .ring-canvas {
+  /* The page is its own stack (z-index in Base), so the ring can only pass over the header if the
+     page does: while the ring is in the hand, the page (its paper vitrine first) rises over it. */
+  :global(html.is-ring-lifted .page) {
     z-index: calc(var(--z-header) + 1);
   }
 
@@ -616,8 +651,13 @@ import Scribble from "./Scribble.astro";
     gap: var(--space-1);
     text-align: center;
     color: var(--color-fg);
+    transition: color var(--duration-233) var(--ease-out);
     opacity: 0;
     pointer-events: none;
+  }
+
+  .credit:global(.is-on-ring) {
+    color: var(--mono-0);
   }
 
   .credit__line {

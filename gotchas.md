@@ -48,3 +48,6 @@ pairing can bring it back. Before placing text over anything, list every colour 
 
 ## The ring's baked engraving can't be lit up
 The model's poem is baked into its 2048×256 maps at ~15 texels of letter height, scratches running through it. Fine as a faint dent; the moment the glow lit it, every blocky edge showed, and no threshold or strength fixes that. `src/lab/engrave.ts` covers the old band with the ring's own surface and sets the poem again at 2× in a canvas (the mask lives in the occlusion map's unused blue channel). If a texture detail gets an effect (glow, reveal), check its source resolution first.
+
+## Reflection motion previews: start small
+Full-resolution FFmpeg `geq` expressions with repeated per-pixel mask calculations render slowly. Cache shared expressions with `st`/`ld` and test a small, low-frame-rate loop before rendering a larger deliverable. A moving reflection from a still image is a motion study, not generated character animation.
