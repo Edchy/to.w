@@ -11,10 +11,11 @@
  */
 // tone: "silver" (polished), "ink" (dark as the dot; it turns silver when you pick it up), or "settle"
 // (silver above, darkening to ink as it comes down into its place in the word).
+// "blue": ring and letters in the logo blue (silver in the hand).
 // scribble: a word written by hand under the mark once the ring has taken its place (push and gather).
 // smile: after the scribble, a smiley drawn in the ring: the inside painted blue first and the face on
 // top in paper (?smil=streck instead: just the face, in blue).
-type Props = { sequence: "push" | "gather" | "reduce"; tone?: "silver" | "ink" | "settle"; intro?: boolean; scribble?: string; smile?: boolean };
+type Props = { sequence: "push" | "gather" | "reduce"; tone?: "silver" | "ink" | "settle" | "blue"; intro?: boolean; scribble?: string; smile?: boolean };
 const { sequence, tone = "silver", intro = false, scribble, smile = false } = Astro.props;
 
 // The smiley, in a box from -1 to 1 (the ring's outer edge). The paint: back-and-forth strokes across
@@ -195,7 +196,9 @@ const faces = [
     const silver = new THREE.Color(0xffffff);
     const tone = hero.dataset.tone;
     const inkColor = tokenColor("--mono-6").convertSRGBToLinear();
-    const rest = tone === "ink" ? inkColor.clone() : silver.clone();
+    // Blue: the logo blue, metal and letters alike.
+    const blueColor = tokenColor("--logo-blue").convertSRGBToLinear();
+    const rest = tone === "ink" ? inkColor.clone() : tone === "blue" ? blueColor.clone() : silver.clone();
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     loader.load("/models/band-ring-mono.glb", (gltf) => {
       const ring = gltf.scene;
@@ -575,6 +578,11 @@ const faces = [
     letter-spacing: var(--tracking-display);
     font-weight: var(--weight-medium);
     white-space: nowrap;
+  }
+
+  /* Blue: the letters in the logo blue, with the ring. */
+  .hero[data-tone="blue"] .hero__word {
+    color: var(--logo-blue);
   }
 
   /* The "'s": hung on the W, in em of the mark, so it sits in the same spot at any size. */
