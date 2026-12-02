@@ -21,7 +21,8 @@ const FROM = 38;
 const POEM_X = 740;
 const BASELINE = 143;
 
-export const POEM = "Nog finns det mål och mening i vår färd – men det är vägen, som är mödan värd.";
+// The poem, and its author signed after it.
+export const POEM = "Nog finns det mål och mening i vår färd – men det är vägen, som är mödan värd. — Karin Boye";
 const HALLMARK = "S925 O·";
 
 /** The two maps, rebuilt: [normal, occlusion–roughness (+ the inscription's mask in blue)]. */
@@ -62,7 +63,8 @@ export function engrave(normal: THREE.Texture, orm: THREE.Texture): [THREE.Canva
   for (const x of [markX, markX - W]) t.fillText(HALLMARK, x, y);
   const soft = Object.assign(document.createElement("canvas"), { width: W, height: H });
   const s = soft.getContext("2d", { willReadFrequently: true })!;
-  s.filter = `blur(${SCALE * 1.1}px)`;
+  // Soft enough for sloped walls, not so soft that thin strokes (the ring on the å) fade out.
+  s.filter = `blur(${SCALE * 0.75}px)`;
   s.drawImage(text, 0, 0);
   const mask = s.getImageData(0, 0, W, H).data;
 
