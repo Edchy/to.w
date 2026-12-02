@@ -8,7 +8,7 @@
 //   ord       — the pages themselves as the big type.
 //   ljusbord  — photos scattered over the giant mark; drag and throw them.
 // bord lies on the light table only where a page asks for it (table: the front page); elsewhere it is
-// the same footer, calm, on plain pink.
+// the same footer, calm, on the page's white.
 // The address is small in the older versions: "Skriv till mig" with the address beside it; bord has a
 // "Kontakt" button instead.
 import { Image } from "astro:assets";
@@ -45,7 +45,7 @@ const prints = [
 ];
 ---
 
-<footer class="footer" data-theme="light" data-footer data-variant="bord">
+<footer class="footer" data-theme="light" data-footer data-variant="bord" data-calm={!table || undefined}>
   <script is:inline>
     (() => {
       const known = ["bord", "signatur", "ord", "ljusbord"];
@@ -224,9 +224,15 @@ const prints = [
     padding-block-start: 0;
   }
 
-  /* On pink: the table carries on from the Instagram section onto a ground of its own. */
+  /* On pink: the table carries on from the Instagram section onto a ground of its own. Calm (no
+     table), on the page's own white. */
   .footer[data-variant="bord"] {
-    background: var(--bg-pink);
+    --footer-ground: var(--bg-pink);
+    background: var(--footer-ground);
+  }
+
+  .footer[data-variant="bord"][data-calm] {
+    --footer-ground: var(--color-bg);
   }
 
   /* The pink bird would vanish on pink: here it is drawn in the logo blue (its shape, filled), so it
@@ -306,7 +312,7 @@ const prints = [
     border: var(--border-hairline) solid var(--logo-blue);
     border-radius: var(--radius);
     background: var(--logo-blue);
-    color: var(--bg-pink);
+    color: var(--footer-ground);
     transition:
       background-color var(--duration-233) var(--ease-out),
       color var(--duration-233) var(--ease-out);
