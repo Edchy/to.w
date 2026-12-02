@@ -21,6 +21,10 @@ import dusk from "../assets/img/instagram/dusk.jpg";
 import valley from "../assets/img/instagram/valley.jpg";
 import branch from "../assets/img/instagram/branch.jpg";
 import peak from "../assets/img/instagram/peak.jpg";
+import chair from "../assets/img/illustrations/chair.webp";
+import cheetah from "../assets/img/illustrations/cheetah.webp";
+import wadingBird from "../assets/img/illustrations/wading-bird.png";
+import wateringCan from "../assets/img/illustrations/watering-can.webp";
 import { getLabProducts } from "../lab/data";
 import { INSTAGRAM_HREF } from "../config/site";
 
@@ -35,26 +39,45 @@ const posts = await Promise.all(
     href: INSTAGRAM_HREF,
   })),
 );
-const pieces = (await getLabProducts(700)).map((p) => ({
-  src: p.photos[0].src,
-  width: p.photos[0].width,
-  height: p.photos[0].height,
-  href: `/smycken/${p.slug}/`,
-}));
-// Posts and pieces dealt out evenly, each in its own order.
-const n = posts.length + pieces.length;
-const photos = Array.from({ length: n }, (_, i) =>
-  Math.round(((i + 1) * posts.length) / n) > Math.round((i * posts.length) / n) ? posts[Math.round((i * posts.length) / n)] : pieces[i - Math.round((i * posts.length) / n)],
+// The pieces as cutouts (no grey studio ground), each linking to its page; her drawings, linking nowhere.
+const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const products = await getLabProducts(700);
+const cutouts = import.meta.glob<{ default: ImageMetadata }>("../assets/img/cutouts/*-cutout.png", { eager: true });
+const cut = async (src: ImageMetadata, href?: string) => ({
+  src: (await getImage({ src, width: 700, format: "webp" })).src,
+  width: src.width,
+  height: src.height,
+  href,
+  cut: true,
+});
+const pieces = await Promise.all(
+  Object.entries(cutouts).map(([path, mod]) => {
+    const name = path.split("/").pop()!.replace("-cutout.png", "");
+    const product = products.find((p) => plain(p.slug) === name);
+    return cut(mod.default, product ? `/smycken/${product.slug}/` : undefined);
+  }),
 );
+const drawings = await Promise.all([cheetah, chair, wadingBird, wateringCan].map((src) => cut(src)));
+// Posts with the cutouts and drawings dealt out evenly among them.
+const others = pieces.flatMap((p, i) => (i % 2 === 1 && drawings[(i - 1) / 2] ? [p, drawings[(i - 1) / 2]] : [p]));
+const n = posts.length + others.length;
+const photos = Array.from({ length: n }, (_, i) => {
+  const before = Math.round((i * posts.length) / n);
+  return Math.round(((i + 1) * posts.length) / n) > before ? posts[before] : others[i - before];
+});
 ---
 
 <div class="ltable" data-ltable data-fade={fade}>
   <ul role="list" class="ltable__items" aria-hidden="true">
     {photos.map((p) => (
-      <li class="ltable__item" data-item data-w={p.width} data-h={p.height}>
-        <a class="ltable__link" href={p.href} tabindex="-1" draggable="false">
+      <li class:list={["ltable__item", { "is-cut": "cut" in p }]} data-item data-w={p.width} data-h={p.height}>
+        {p.href ? (
+          <a class="ltable__link" href={p.href} tabindex="-1" draggable="false">
+            <img src={p.src} width={p.width} height={p.height} alt="" draggable="false" loading="lazy" />
+          </a>
+        ) : (
           <img src={p.src} width={p.width} height={p.height} alt="" draggable="false" loading="lazy" />
-        </a>
+        )}
       </li>
     ))}
   </ul>
@@ -333,6 +356,12 @@ const photos = Array.from({ length: n }, (_, i) =>
     display: block;
     width: 100%;
     height: 100%;
+  }
+
+  /* Cutouts and drawings lie on the table as they are: whole, no corners to round. */
+  .ltable__item.is-cut img {
+    object-fit: contain;
+    border-radius: 0;
   }
 
   /* In their own colours, not the site's grey rest. */
