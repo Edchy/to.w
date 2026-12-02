@@ -1,10 +1,10 @@
 ---
-// The light table (from the lab's Ljusbord): her Instagram posts and the pieces' photos on a surface
+// The light table (from the lab's Ljusbord): her Instagram photos (and her pink bird) on a surface
 // that runs on in every direction, drifting slowly on its own; drag it and throw it. Edge to edge,
 // at least a screen tall, taller if what lies on it needs it. Whatever is put inside it (the slot) lies on the table among the photos: about a
 // third of the photos pass over it, the rest under. Links in it marked data-on-table stay links
 // wherever a photo covers them: hovering their box marks them (data-hover), a click in it follows them.
-// Posts link to the profile, the pieces to their pages. fade: which edges end in plain paper (the
+// The photos link to the profile. fade: which edges end in plain paper (the
 // photos fade out there): leave the edge open where the next table carries the surface on.
 import { getImage } from "astro:assets";
 import trattoria from "../assets/img/instagram/trattoria.jpg";
@@ -21,11 +21,7 @@ import dusk from "../assets/img/instagram/dusk.jpg";
 import valley from "../assets/img/instagram/valley.jpg";
 import branch from "../assets/img/instagram/branch.jpg";
 import peak from "../assets/img/instagram/peak.jpg";
-import chair from "../assets/img/illustrations/chair.webp";
-import cheetah from "../assets/img/illustrations/cheetah.webp";
-import wadingBird from "../assets/img/illustrations/wading-bird.png";
-import wateringCan from "../assets/img/illustrations/watering-can.webp";
-import { getLabProducts } from "../lab/data";
+import bird from "../assets/img/illustrations/bird.webp";
 import { INSTAGRAM_HREF } from "../config/site";
 
 type Props = { fade?: "both" | "top" | "bottom" | "none" };
@@ -39,32 +35,9 @@ const posts = await Promise.all(
     href: INSTAGRAM_HREF,
   })),
 );
-// The pieces as cutouts (no grey studio ground), each linking to its page; her drawings, linking nowhere.
-const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-const products = await getLabProducts(700);
-const cutouts = import.meta.glob<{ default: ImageMetadata }>("../assets/img/cutouts/*-cutout.png", { eager: true });
-const cut = async (src: ImageMetadata, href?: string) => ({
-  src: (await getImage({ src, width: 700, format: "webp" })).src,
-  width: src.width,
-  height: src.height,
-  href,
-  cut: true,
-});
-const pieces = await Promise.all(
-  Object.entries(cutouts).map(([path, mod]) => {
-    const name = path.split("/").pop()!.replace("-cutout.png", "");
-    const product = products.find((p) => plain(p.slug) === name);
-    return cut(mod.default, product ? `/smycken/${product.slug}/` : undefined);
-  }),
-);
-const drawings = await Promise.all([cheetah, chair, wadingBird, wateringCan].map((src) => cut(src)));
-// Posts with the cutouts and drawings dealt out evenly among them.
-const others = pieces.flatMap((p, i) => (i % 2 === 1 && drawings[(i - 1) / 2] ? [p, drawings[(i - 1) / 2]] : [p]));
-const n = posts.length + others.length;
-const photos = Array.from({ length: n }, (_, i) => {
-  const before = Math.round((i * posts.length) / n);
-  return Math.round(((i + 1) * posts.length) / n) > before ? posts[before] : others[i - before];
-});
+// Her pink bird among them: a drawing, lying on the table as it is (no corners, linking nowhere).
+const drawing = { src: (await getImage({ src: bird, width: 700, format: "webp" })).src, width: bird.width, height: bird.height, href: undefined, cut: true };
+const photos = [...posts.slice(0, 5), drawing, ...posts.slice(5)];
 ---
 
 <div class="ltable" data-ltable data-fade={fade}>
