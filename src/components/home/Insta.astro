@@ -227,23 +227,22 @@ for (const post of posts) if (!photos.includes(post)) photos.push(post);
     -webkit-user-drag: none;
   }
 
+  /* Big and heavy in the logo blue, straight on the photos. Instrument Serif has one weight, so the
+     handle is set in Geist. */
   .insta__handle {
     position: absolute;
     inset-block-start: 50%;
     inset-inline-start: 50%;
     translate: -50% -50%;
     z-index: var(--z-content);
-    font-family: var(--font-display);
-    font-weight: var(--weight-display);
-    font-size: var(--size-display);
-    line-height: var(--lh-display);
+    font-family: var(--font-sans);
+    font-weight: var(--weight-semibold);
+    /* One-off: sized to the screen, like the hero's mark. */
+    font-size: 13vw;
+    line-height: 1;
     letter-spacing: var(--tracking-display);
     white-space: nowrap;
-    /* On its own paper, so it reads over any photo (a blend went grey over the grey ones). */
-    padding-inline: var(--space-3);
-    border-radius: var(--radius);
-    background: var(--color-bg);
-    color: var(--color-fg);
+    color: var(--logo-blue);
     cursor: pointer;
   }
 
