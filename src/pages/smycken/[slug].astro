@@ -2,8 +2,7 @@
 // A piece's page (from study 12, Monografi). Opening: the golden split, the photo on the left and the
 // buy block on the right, the name crossing the seam (white over the photo, ink over the paper). Then
 // a close-up across the full width, the description darkening word by word as it is read, a pair of
-// photos, the facts as a ledger with her note in her hand, the rest of the photos in a strip, and the
-// next piece. A bar offers the size picker again once the buy block has scrolled away.
+// photos, the facts as a ledger with her note in her hand, and the rest of the photos in a strip. A bar offers the size picker again once the buy block has scrolled away.
 import Base from "../../layouts/Base.astro";
 import SizePicker from "../../components/SizePicker.astro";
 import { getLabProducts, type LabProduct } from "../../lab/data";
@@ -12,17 +11,16 @@ import { getProducts, isPurchasable } from "../../lib/catalog";
 export async function getStaticPaths() {
   const products = await getLabProducts(1600);
   const catalog = await getProducts();
-  return products.map((product, i) => ({
+  return products.map((product) => ({
     params: { slug: product.slug },
     props: {
       product,
-      next: products[(i + 1) % products.length],
       buyable: isPurchasable(catalog.find((c) => c.slug === product.slug)!),
     },
   }));
 }
 
-const { product: p, next, buyable } = Astro.props as { product: LabProduct; next: LabProduct; buyable: boolean };
+const { product: p, buyable } = Astro.props as { product: LabProduct; buyable: boolean };
 const [hero, ...rest] = p.photos;
 const macro = rest[0] ?? hero;
 const pair = rest.length >= 3 ? [rest[1], rest[2]] : [];
@@ -107,10 +105,6 @@ const facts = [
       </section>
     )}
 
-    <a class="next" href={`/smycken/${next.slug}/`} data-next>
-      <span class="next__name" aria-label={`Nästa: ${next.title}`}>{next.title} →</span>
-      <img class="next__img" src={next.src} width={next.width} height={next.height} alt="" loading="lazy" />
-    </a>
   </main>
 
   {buyable && (
@@ -344,43 +338,6 @@ const facts = [
     object-fit: cover;
     scroll-snap-align: start;
     border-radius: var(--radius);
-  }
-
-  /* ── Next ────────────────────────────────── */
-  .next {
-    position: relative;
-    display: grid;
-    gap: var(--space-1);
-    padding: var(--space-21) var(--margin) var(--space-21);
-    border-block-start: var(--border-hairline) solid var(--color-fg);
-    overflow: hidden;
-  }
-
-  .next__name {
-    font-size: var(--size-display);
-    line-height: var(--lh-display);
-    letter-spacing: var(--tracking-display);
-    font-weight: var(--weight-medium);
-    position: relative;
-    z-index: var(--z-content);
-    mix-blend-mode: difference;
-    color: var(--mono-0);
-  }
-
-  .next__img {
-    position: absolute;
-    inset-block: 0;
-    inset-inline-end: var(--margin);
-    width: calc(100% * var(--phi-minor));
-    height: 100%;
-    object-fit: cover;
-    clip-path: inset(100% 0 0 0);
-    transition: clip-path var(--duration-610) var(--ease-out);
-  }
-
-  .next:hover .next__img,
-  .next:focus-visible .next__img {
-    clip-path: inset(0 0 0 0);
   }
 
   /* ── Sticky bar ──────────────────────────── */
