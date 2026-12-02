@@ -26,3 +26,9 @@ padding to the reset, so `.container` on an `<ol>` has no side margins: wrap it 
 - **Stacked layers that drop their clip-path.** A clip-path makes a stacking context; once JS sets it to
   `none`, children with a z-index escape and paint over the layers on top. Give each layer
   `isolation: isolate`.
+
+## Product room: text on a card goes in the top band only
+The arch shape runs down to the card's bottom edge, so the bottom-left corner is not free: a price there
+lands on the arch, and when the arch is the text's colour it vanishes. The band above the shape (top
+~20% of the card) is the one place every ground (circle, arch, blob) leaves clear. Check every shape,
+not just the one on screen, before placing anything on the cards.

@@ -204,20 +204,21 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
         g.letterSpacing = `${(parseFloat(st.letterSpacing) || 0) / parseFloat(st.fontSize) * size}px`;
       };
       g.textBaseline = "alphabetic";
-      // The name top left; the price (after "Ny") bottom left: corners every ground leaves clear.
+      // The name top left, the price ("Ny" first) under it: the band above the shape, the one place
+      // every ground leaves clear (the arch runs down to the bottom edge).
       font(nameStyle, 13 * u);
       g.fillStyle = "#f00";
       g.fillText(piece.title, x, 6 * u + 10 * u);
       font(priceStyle, 3.2 * u);
-      const bottom = c.height - 6 * u;
+      const line = 6 * u + 10 * u + 5.5 * u;
       let px = x;
       if (piece.isNew) {
         g.fillStyle = "#0f0";
-        g.fillText("NY", px, bottom);
+        g.fillText("NY", px, line);
         px += g.measureText("NY ").width + 2 * u;
       }
       g.fillStyle = "#f00";
-      g.fillText(piece.price.toUpperCase(), px, bottom);
+      g.fillText(piece.price.toUpperCase(), px, line);
       const texture = new THREE.CanvasTexture(c);
       texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
       return texture;
