@@ -5,7 +5,7 @@
 import { getImage } from "astro:assets";
 import { CONTACT_EMAIL, CONTACT_EMAIL_HREF } from "../config/site";
 import pendant from "../assets/img/collaboration/chronic-but-iconic-pendant.jpg";
-import fingers from "../assets/img/history/hoop-fingers.avif";
+import workbench from "../assets/img/instagram/workbench.jpg";
 import portrait from "../assets/img/om/portrait.avif";
 import flower from "../assets/img/instagram/flower.jpg";
 
@@ -13,7 +13,7 @@ const path = Astro.url.pathname;
 const photo = async (src: ImageMetadata) => (await getImage({ src, width: 800, format: "webp" })).src;
 const links = [
   { href: "/smycken/", label: "Smycken", photo: await photo(pendant) },
-  { href: "/lab/workshop/", label: "Workshop", photo: await photo(fingers) },
+  { href: "/lab/workshop/", label: "Workshop", photo: await photo(workbench) },
   { href: "/lab/om/", label: "Om", photo: await photo(portrait) },
   { href: "https://instagram.com/tovewatte", label: "Instagram", photo: await photo(flower), external: true },
 ];

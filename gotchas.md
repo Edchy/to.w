@@ -51,3 +51,6 @@ The model's poem is baked into its 2048×256 maps at ~15 texels of letter height
 
 ## Reflection motion previews: start small
 Full-resolution FFmpeg `geq` expressions with repeated per-pixel mask calculations render slowly. Cache shared expressions with `st`/`ld` and test a small, low-frame-rate loop before rendering a larger deliverable. A moving reflection from a still image is a motion study, not generated character animation.
+
+## Shared state across component instances: a hidden one still runs
+LightTable sizes one tile for every table on the page. The footer's table was hidden (another footer variant), measured 0 wide, and as the last in the loop it set the tile to two columns: the Instagram photos piled up on the left. Take the tile from the widest/tallest instance, never from whichever ran last. Also: after adding new image files, the dev server kept serving the old hoisted component script; restart it if a change doesn't show (check the served module, not just the file).

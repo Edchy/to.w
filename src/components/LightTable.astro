@@ -11,6 +11,16 @@ import trattoria from "../assets/img/instagram/trattoria.jpg";
 import sheep from "../assets/img/instagram/sheep.jpg";
 import flower from "../assets/img/instagram/flower.jpg";
 import blur from "../assets/img/instagram/blur.jpg";
+import workbench from "../assets/img/instagram/workbench.jpg";
+import rings from "../assets/img/instagram/rings.png";
+import hands from "../assets/img/instagram/hands.jpg";
+import moon from "../assets/img/instagram/moon.png";
+import forest from "../assets/img/instagram/forest.jpg";
+import field from "../assets/img/instagram/field.jpg";
+import dusk from "../assets/img/instagram/dusk.jpg";
+import valley from "../assets/img/instagram/valley.jpg";
+import branch from "../assets/img/instagram/branch.jpg";
+import peak from "../assets/img/instagram/peak.jpg";
 import { getLabProducts } from "../lab/data";
 import { INSTAGRAM_HREF } from "../config/site";
 
@@ -18,7 +28,7 @@ type Props = { fade?: "both" | "top" | "bottom" | "none" };
 const { fade = "both" } = Astro.props;
 
 const posts = await Promise.all(
-  [flower, trattoria, blur, sheep].map(async (src) => ({
+  [flower, moon, workbench, trattoria, forest, rings, blur, valley, hands, sheep, dusk, branch, field, peak].map(async (src) => ({
     src: (await getImage({ src, width: 700 })).src,
     width: src.width,
     height: src.height,
@@ -31,9 +41,11 @@ const pieces = (await getLabProducts(700)).map((p) => ({
   height: p.photos[0].height,
   href: `/smycken/${p.slug}/`,
 }));
-// A post, then a couple of pieces, round and round; any posts left over at the end.
-const photos = pieces.flatMap((piece, i) => (i % 3 === 0 && posts[i / 3] ? [posts[i / 3], piece] : [piece]));
-for (const post of posts) if (!photos.includes(post)) photos.push(post);
+// Posts and pieces dealt out evenly, each in its own order.
+const n = posts.length + pieces.length;
+const photos = Array.from({ length: n }, (_, i) =>
+  Math.round(((i + 1) * posts.length) / n) > Math.round((i * posts.length) / n) ? posts[Math.round((i * posts.length) / n)] : pieces[i - Math.round((i * posts.length) / n)],
+);
 ---
 
 <div class="ltable" data-ltable data-fade={fade}>
@@ -75,12 +87,15 @@ for (const post of posts) if (!photos.includes(post)) photos.push(post);
   // size of its own (from a small print to most of the cell), somewhere inside it, so there is always
   // paper round it; some cells stay empty. Every table lays out the same tile (same photos, same seed).
   function layout() {
+    // The tile covers the widest and the tallest table (a hidden one, of no size, counts for nothing).
+    let widest = 0;
     let tallest = 0;
     for (const t of tables) {
       const r = t.el.getBoundingClientRect();
       t.top = r.top + scrollY;
       t.W = r.width;
       t.H = r.height;
+      widest = Math.max(widest, t.W);
       tallest = Math.max(tallest, t.H);
     }
     for (const t of tables) {
@@ -92,7 +107,7 @@ for (const post of posts) if (!photos.includes(post)) photos.push(post);
       const style = getComputedStyle(list);
       const gap = parseFloat(style.columnGap);
       cell = parseFloat(style.rowGap);
-      const cols = Math.ceil(t.W / cell) + 2;
+      const cols = Math.ceil(widest / cell) + 2;
       const rows = Math.ceil(tallest / cell) + 2;
 
       // Seeded, so it is laid out the same in every table and on every visit.
