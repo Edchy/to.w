@@ -33,7 +33,7 @@ for (const post of posts) if (!photos.includes(post)) photos.push(post);
   <ul role="list" class="insta__items" aria-hidden="true">
     {photos.map((p) => (
       <li class="insta__item" data-item data-w={p.width} data-h={p.height}>
-        <a class="insta__link" href={p.href} tabindex="-1">
+        <a class="insta__link" href={p.href} tabindex="-1" draggable="false">
           <img src={p.src} width={p.width} height={p.height} alt="" draggable="false" loading="lazy" />
         </a>
       </li>
@@ -136,6 +136,9 @@ for (const post of posts) if (!photos.includes(post)) photos.push(post);
   };
   table.addEventListener("pointerup", release);
   table.addEventListener("pointercancel", release);
+
+  // The table moves, not the links: no browser drag of a photo's link (its URL as a ghost).
+  table.addEventListener("dragstart", (e) => e.preventDefault());
 
   // A drag is not a click.
   table.addEventListener("click", (e) => moved > 6 && e.preventDefault(), true);
