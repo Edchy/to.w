@@ -1,8 +1,30 @@
 ---
 // "Vill du skapa något eget?": a small banner, as on the live site. The question, a line in her own
 // words (the courses, and anything else: a piece made to order, a course of your own), and two ways
-// in: the courses, or write to her.
+// in: the courses, or write to her. On pink with blue ink, and "eget" gets a loop drawn round it by
+// hand, in the hero scribble's pen, as the band scrolls in.
 import { CONTACT_EMAIL_HREF } from "../../config/site";
+
+// The loop: a little more than one turn round an ellipse, wobbling and not quite closing, as a pen
+// would draw it. Seeded, so it is the same on every build.
+let seed = 7;
+const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const loop = (() => {
+  const pts: string[] = [];
+  const turns = 1.18;
+  const steps = 90;
+  const start = Math.PI * 0.82;
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const a = start + t * turns * Math.PI * 2;
+    // The second time round it runs a little wider and higher, like a hurried pen.
+    const grow = 1 + t * 0.08 + (rand() - 0.5) * 0.02;
+    const x = 50 + Math.cos(a) * 47 * grow;
+    const y = 26 + Math.sin(a) * 21 * grow - t * 3;
+    pts.push(`${x.toFixed(2)} ${y.toFixed(2)}`);
+  }
+  return `M${pts.join(" L")}`;
+})();
 
 const askHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Förfrågan")}`;
 ---
@@ -10,7 +32,9 @@ const askHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Förfrågan
 <section class="eget section" aria-labelledby="eget-title">
   <div class="eget__band container">
     <div class="eget__text">
-      <h2 class="t-title" id="eget-title">Vill du skapa något eget?</h2>
+      <h2 class="t-title" id="eget-title">
+        Vill du skapa något <span class="eget__mark">eget<svg class="eget__loop" viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><path d={loop} pathLength="1" /></svg></span>?
+      </h2>
       <p class="t-body eget__line">
         Då och då håller jag kurser där du formar ditt eget smycke i återvunnet silver. Vill du ha något gjort
         åt dig, eller en egen kurs för dig och dina vänner? Hör av dig, det mesta går att lösa.
@@ -23,13 +47,54 @@ const askHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Förfrågan
   </div>
 </section>
 
+<script>
+  import { gsap, reduced } from "../../lab/motion";
+
+  // The pen draws the loop as the band comes up the screen.
+  const path = document.querySelector<SVGPathElement>(".eget__loop path");
+  if (path && !reduced) {
+    gsap.fromTo(
+      path,
+      { strokeDashoffset: 1 },
+      { strokeDashoffset: 0, ease: "none", scrollTrigger: { trigger: ".eget__band", start: "top 80%", end: "top 30%", scrub: true } },
+    );
+  }
+</script>
+
 <style>
-  /* A band on raised paper: the text on the left, the two ways on the right (under it on a phone). */
+  /* A pink band with blue ink: the text on the left, the two ways on the right (under it on a phone). */
   .eget__band {
     display: grid;
     gap: var(--space-5);
     padding-block: var(--space-8);
-    background: var(--color-surface);
+    background: var(--bg-pink);
+    color: var(--logo-blue);
+  }
+
+  /* "eget", with the hand-drawn loop round it (spilling past the word, as a pen would). */
+  .eget__mark {
+    position: relative;
+    display: inline-block;
+  }
+
+  .eget__loop {
+    position: absolute;
+    inset-block-start: -16%;
+    inset-inline-start: -20%;
+    width: 140%;
+    max-width: none;
+    height: 132%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .eget__loop path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8; /* in the drawing's own units, like the hero scribble's pen */
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1 1;
   }
 
   .eget__text {
@@ -52,7 +117,7 @@ const askHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Förfrågan
     align-items: center;
     height: var(--space-8);
     padding-inline: var(--space-3);
-    border: var(--border-hairline) solid var(--color-fg);
+    border: var(--border-hairline) solid currentColor;
     transition:
       background-color var(--duration-233) var(--ease-out),
       color var(--duration-233) var(--ease-out);
@@ -60,8 +125,8 @@ const askHref = `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent("Förfrågan
 
   .eget__way:hover,
   .eget__way:focus-visible {
-    background: var(--color-fg);
-    color: var(--color-bg);
+    background: var(--logo-blue);
+    color: var(--bg-pink);
   }
 
   @media (min-width: 768px) {
