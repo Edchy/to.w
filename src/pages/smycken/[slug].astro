@@ -37,12 +37,9 @@ const facts = [
 
 <Base title={p.title}>
   <main class="mono">
-    <nav class="back container" aria-label="Tillbaka">
-      <a class="t-label mark" href="/smycken/">← Smycken</a>
-    </nav>
     <!-- Opening: the golden split. The name crosses the seam; it morphs from the title of the poster
          clicked on Smycken (and back). -->
-    <section class="open container">
+    <section class="open">
       <figure class="open__image photo-reveal">
         <img class="photo" src={hero.src} width={hero.width} height={hero.height} alt={`${p.title}${p.kind ? `, ${p.kind}` : ""} i återvunnet silver`} data-hero-img />
       </figure>
@@ -52,6 +49,9 @@ const facts = [
         <p class="open__layer open__layer--light" aria-hidden="true">{p.title}</p>
       </div>
       <div class="open__panel">
+        <nav class="back" aria-label="Tillbaka">
+          <a class="t-label mark" href="/smycken/">← Smycken</a>
+        </nav>
         {buyable ? (
           <form class="buy" data-buy data-id={p.slug}>
             <SizePicker sizes={p.sizes} />
@@ -193,46 +193,41 @@ const facts = [
 </script>
 
 <style>
-  .back {
-    padding-block-start: var(--space-3);
-  }
-
   /* ── Opening ─────────────────────────────── */
-  /* The photo at its own shape, never wider than it can carry (--photo-max). */
+  /* The photo runs off the left edge, from the header to the foot of the screen (Monografi), its side
+     never wider than it can carry (--photo-max). Below the header, not under it: the header's words
+     would vanish on a dark photo. */
   .open {
     position: relative;
     display: grid;
-    padding-block-start: var(--space-5);
+    min-height: calc(100svh - var(--header-height));
   }
 
   .open__image {
     margin: 0;
     overflow: hidden;
-    border-radius: var(--radius);
+    height: 61.8svh;
   }
 
-  /* A tall photo no taller than the screen leaves room for: trimmed top and bottom (a crop, never
-     enlarged). */
   .open__image img {
     display: block;
     width: 100%;
-    height: auto;
-    max-height: calc(100svh - var(--header-height) - var(--space-13));
+    height: 100%;
     object-fit: cover;
   }
 
-  /* Phone: the name follows the photo, pulled up so its top 62% lies over it. */
+  /* Phone: the name sits on the photo's foot, its top 62% over it. */
   .open__name {
     --seam-y: 62%;
-    position: relative;
+    position: absolute;
     z-index: var(--z-content);
-    margin-block-start: calc(var(--lh-display) * -0.62);
+    inset-block-start: calc(61.8svh - var(--lh-display) * 0.62);
+    inset-inline-start: var(--margin);
     display: grid;
-    font-family: var(--font-display);
     font-size: var(--size-display);
     line-height: var(--lh-display);
     letter-spacing: var(--tracking-display);
-    font-weight: var(--weight-display);
+    font-weight: var(--weight-medium);
     pointer-events: none;
   }
 
@@ -249,15 +244,21 @@ const facts = [
   }
 
   .open__layer--ink {
-    color: var(--logo-blue);
+    color: var(--color-fg);
     clip-path: var(--ink, inset(var(--seam-y) 0 0 0));
   }
 
+  /* The way back at the top, the buy block at the foot. */
   .open__panel {
     display: grid;
-    align-content: end;
+    grid-template-rows: auto 1fr;
     gap: var(--space-3);
-    padding-block: var(--space-5) var(--space-13);
+    padding: var(--space-3) var(--margin) var(--space-13);
+  }
+
+  .buy,
+  .open__panel > .buy__row {
+    align-self: end;
   }
 
   .buy {
@@ -407,18 +408,20 @@ const facts = [
   @media (min-width: 768px) {
     /* The golden split, the photo's side no wider than --photo-max. */
     .open {
-      --photo-w: min((100% - 2 * var(--margin)) * 0.618, var(--photo-max));
-      grid-template-columns: min(var(--split-major), var(--photo-max)) 1fr;
-      column-gap: var(--space-5);
-      align-items: start;
+      --photo-w: min(var(--split-major), var(--photo-max));
+      grid-template-columns: var(--photo-w) 1fr;
+      height: calc(100svh - var(--header-height));
+    }
+
+    .open__image {
+      height: 100%;
     }
 
     /* Wider: the seam is vertical, 2.2ch into the name, at the photo's right edge. */
     .open__name {
-      position: absolute;
-      margin: 0;
+      inset-block-start: auto;
       inset-block-end: var(--space-13);
-      inset-inline-start: calc(var(--margin) + var(--photo-w) - 2.2ch);
+      inset-inline-start: calc(var(--photo-w) - 2.2ch);
       font-size: var(--type-9);
       line-height: round(up, var(--type-9), var(--baseline));
       white-space: nowrap;
@@ -434,7 +437,6 @@ const facts = [
 
     /* The buy block stacks directly above the name's line (the name reaches into this column). */
     .open__panel {
-      align-content: end;
       padding-block-end: calc(var(--space-13) + round(up, var(--type-9), var(--baseline)) + var(--space-3));
     }
 
