@@ -258,15 +258,17 @@ const prints = [
     align-items: center;
   }
 
-  /* A button like the site's others (Eget's ways): a hairline in the blue, filled blue on hover. */
+  /* A button like the site's others (Eget's ways), filled: pink on the blue; on hover the other way
+     round, a blue hairline on the pink. */
   .footer__contact {
     display: inline-flex;
     align-items: center;
     height: var(--space-8);
     padding-inline: var(--space-3);
-    border: var(--border-hairline) solid currentColor;
+    border: var(--border-hairline) solid var(--logo-blue);
     border-radius: var(--radius);
-    color: var(--logo-blue);
+    background: var(--logo-blue);
+    color: var(--bg-pink);
     transition:
       background-color var(--duration-233) var(--ease-out),
       color var(--duration-233) var(--ease-out);
@@ -275,8 +277,8 @@ const prints = [
   .footer .footer__contact:hover,
   .footer__contact[data-hover],
   .footer__contact:focus-visible {
-    background: var(--logo-blue);
-    color: var(--bg-pink);
+    background: transparent;
+    color: var(--logo-blue);
   }
 
   .footer__grid {
