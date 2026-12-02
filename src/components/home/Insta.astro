@@ -90,7 +90,7 @@ for (const post of posts) if (!photos.includes(post)) photos.push(post);
         n++;
         // Mostly middling, now and then small or large.
         const t = rand();
-        const size = (cell - gap) * (0.3 + 0.7 * t * t * (3 - 2 * t));
+        const size = (cell - gap) * (0.45 + 0.55 * t * t * (3 - 2 * t));
         const ratio = Number(el.dataset.h) / Number(el.dataset.w) || 1.25;
         const w = ratio > 1 ? size / ratio : size;
         const h = ratio > 1 ? size : size * ratio;
