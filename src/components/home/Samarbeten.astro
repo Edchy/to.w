@@ -123,7 +123,7 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
               {item.buy && (
                 <div class="sam__buy">
                   <p><span class="t-h3 t-num">{item.buy.price}</span>{item.buy.note && <span class="sam__quiet"> {item.buy.note}</span>}</p>
-                  <a class="sam__btn t-body mark" href={item.buy.href}>Beställ via e-post ↗</a>
+                  <a class="sam__btn t-body mark mark--box" href={item.buy.href}>Beställ via e-post ↗</a>
                 </div>
               )}
               {item.more && <a class="t-label sam__more mark" href={item.more.href} target="_blank" rel="noopener noreferrer">{item.more.label}</a>}
