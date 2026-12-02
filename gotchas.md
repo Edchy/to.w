@@ -32,3 +32,9 @@ The arch shape runs down to the card's bottom edge, so the bottom-left corner is
 lands on the arch, and when the arch is the text's colour it vanishes. The band above the shape (top
 ~20% of the card) is the one place every ground (circle, arch, blob) leaves clear. Check every shape,
 not just the one on screen, before placing anything on the cards.
+
+## Canvas text in a WebGL texture: the edge is in alpha
+Text drawn on a transparent 2D canvas keeps its antialiasing in the alpha channel; the colour channels
+of edge pixels are full strength (WebGL uploads them un-premultiplied). Reading coverage from `.r`
+gives hard, stair-stepped edges. Use `.a` for coverage. Also size the canvas for the card's largest
+on-screen size × devicePixelRatio (2048 wide for the product room), or close-ups go soft.

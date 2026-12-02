@@ -158,7 +158,8 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
         vec3 col = mix(bg, piece.rgb, piece.a);
         // Its name, price and "Ny", in the ground's partner colour.
         vec4 label = texture2D(uLabel, vUv);
-        col = mix(col, uText, max(label.r, label.g));
+        // The coverage is in alpha (the canvas's smooth edges); r and g only say which part it is.
+        col = mix(col, uText, label.a);
         // Far off: grey, then into the paper.
         col = mix(vec3(luma(col)), col, uNear);
         gl_FragColor = vec4(mix(uPaper, col, uFog), 1.0);
@@ -177,8 +178,8 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
       void main() {
         vec3 col = texture2D(uRing, cover(vUv, vec2(1.0, ${ASPECT.toFixed(2)}), uRingSize)).rgb;
         vec4 label = texture2D(uLabel, vUv);
-        col = mix(col, luma(col) > 0.5 ? uInk : uPaper, label.r);
-        col = mix(col, uMark, label.g);
+        col = mix(col, luma(col) > 0.5 ? uInk : uPaper, label.a * label.r);
+        col = mix(col, uMark, label.a * label.g);
         col = mix(vec3(luma(col)), col, uNear);
         gl_FragColor = vec4(mix(uPaper, col, uFog), 1.0);
       }
@@ -191,7 +192,8 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
     const mark = tokenColor("--logo-blue");
     const nameStyle = getComputedStyle(section.querySelector("[data-proom-name]")!);
     const priceStyle = getComputedStyle(section.querySelector("[data-proom-price]")!);
-    const LABEL_W = 1024;
+    // Wide enough for a card filling a sharp screen up close.
+    const LABEL_W = 2048;
     const label = (piece: Piece) => {
       const c = document.createElement("canvas");
       c.width = LABEL_W;
