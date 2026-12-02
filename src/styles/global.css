@@ -1,5 +1,7 @@
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/instrument-serif/400-italic.css";
 @import "@fontsource/nothing-you-could-do/latin-400.css";
 @import "./tokens.css";
 
@@ -107,33 +109,38 @@ h3 {
 }
 
 /* ── Type roles ──────────────────────────────────────── */
+/* Headings and display in Instrument Serif; text in Geist; labels in Geist Mono. */
 
 .t-display {
   font-size: var(--size-display);
   line-height: var(--lh-display);
   letter-spacing: var(--tracking-display);
-  font-weight: var(--weight-medium);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
 }
 
 .t-title {
   font-size: var(--size-title);
   line-height: var(--lh-title);
   letter-spacing: var(--tracking-display);
-  font-weight: var(--weight-medium);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
 }
 
 .t-h2 {
   font-size: var(--size-h2);
   line-height: var(--lh-h2);
   letter-spacing: var(--tracking-heading);
-  font-weight: var(--weight-medium);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
 }
 
 .t-h3 {
   font-size: var(--size-h3);
   line-height: var(--lh-h3);
   letter-spacing: var(--tracking-heading);
-  font-weight: var(--weight-medium);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
 }
 
 .t-lead {

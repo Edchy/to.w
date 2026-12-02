@@ -9,7 +9,6 @@ import Samarbeten from "../../components/home/Samarbeten.astro";
 import ProductRoom from "../../components/home/ProductRoom.astro";
 import Eget from "../../components/home/Eget.astro";
 import Insta from "../../components/home/Insta.astro";
-import TypeFlip from "../../components/TypeFlip.astro";
 import { getLabProducts } from "../../lab/data";
 
 const products = await getLabProducts(1400);
@@ -24,7 +23,6 @@ const products = await getLabProducts(1400);
     <Eget />
     <Insta />
   </div>
-  <TypeFlip />
 </Base>
 
 <style>

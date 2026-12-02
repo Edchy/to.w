@@ -44,18 +44,19 @@ const face = [
   "M-0.5,0.1 C-0.38,0.5 0.3,0.56 0.52,0.06",
 ];
 
-// Wordmark candidates (lab only, until one is chosen). "f" flips between them.
+// Wordmark faces: Instrument Serif (chosen, the site's display face) first; "f" still flips to the
+// other candidates in the lab.
 // Soft shapes only: round O, round dot, no sharp corners.
 import Scribble from "./Scribble.astro";
 
 const faces = [
+  { name: "Instrument Serif", family: '"Instrument Serif"', weight: 400, settings: "normal" },
   { name: "Josefin Sans", family: '"Josefin Sans Variable"', weight: 300, settings: "normal" },
   { name: "Quicksand", family: '"Quicksand Variable"', weight: 400, settings: "normal" },
   { name: "Comfortaa", family: '"Comfortaa Variable"', weight: 300, settings: "normal" },
   { name: "Outfit", family: '"Outfit Variable"', weight: 300, settings: "normal" },
   { name: "Urbanist", family: '"Urbanist Variable"', weight: 300, settings: "normal" },
   { name: "Fraunces, mjuk", family: '"Fraunces Variable"', weight: 300, settings: '"SOFT" 100, "WONK" 0' },
-  { name: "Instrument Serif", family: '"Instrument Serif"', weight: 400, settings: "normal" },
   { name: "Bodoni Moda", family: '"Bodoni Moda Variable"', weight: 500, settings: "normal" },
 ];
 ---
@@ -577,7 +578,8 @@ const faces = [
     font-size: min(31vw, 52svh);
     line-height: 1;
     letter-spacing: var(--tracking-display);
-    font-weight: var(--weight-medium);
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
     white-space: nowrap;
   }
 
