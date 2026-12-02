@@ -7,9 +7,9 @@
  *   reduce  — starts as "TO·W"; the T and W leave and "O·" grows into the hero.
  * intro: opens with the ring already in the hand (on paper, close, the poem readable); the first part of the
  * scroll sets it down and the sequence follows.
- * Click the ring to pick it up and read the engraving inside: it stays in the hand when you let go
- * (drag to turn and tilt it, wheel while pressing to zoom); click beside it, press Esc or scroll on to
- * put it down. The page goes to plain paper behind it and the inscription comes up faintly.
+ * Press the ring to pick it up and read the engraving inside (drag to turn and tilt it, wheel while
+ * pressing to zoom). Let go and it waits in the air two seconds: catch it again and you carry on;
+ * otherwise it goes back (so do a click beside it, Esc and scrolling on). The page goes to plain paper behind it and the inscription comes up faintly.
  */
 // tone: "silver" (polished), "ink" (dark as the dot; it turns silver when you pick it up), or "settle"
 // (silver above, darkening to ink as it comes down into its place in the word).
@@ -49,6 +49,10 @@ const face = [
 import Scribble from "./Scribble.astro";
 ---
 
+<!-- Until the ring is built and the wordmark measured, the page waits behind plain paper (a small
+     dot breathes if it takes a moment), so the first thing seen is the mark as it is meant to be. -->
+<div class="curtain" data-curtain data-tone={tone} aria-hidden="true"><span class="curtain__dot"></span></div>
+<noscript><style>.curtain { display: none; }</style></noscript>
 <div class="backdrop" data-backdrop data-intro={intro ? "" : undefined} aria-hidden="true"></div>
 <canvas class="ring-canvas" data-ring-canvas aria-hidden="true"></canvas>
 <!-- In the hand: a nod to the One Ring's inscription coming up in the fire ("It's some form of
@@ -96,6 +100,10 @@ import Scribble from "./Scribble.astro";
   const backdrop = document.querySelector<HTMLElement>("[data-backdrop]")!;
   const credit = document.querySelector<HTMLElement>("[data-credit]")!;
   const creditLine = credit.querySelector<HTMLElement>("[data-credit-line]")!;
+  const curtain = document.querySelector<HTMLElement>("[data-curtain]")!;
+  const lift = () => curtain.classList.add("is-up");
+  // Never wait forever on a slow or failed load.
+  setTimeout(lift, 8000);
 
   // In the hand, seconds after it is up: the lines, one at a time; the letters come up slowly from
   // REVEAL_AT over REVEAL_FOR.
@@ -112,15 +120,26 @@ import Scribble from "./Scribble.astro";
     const x = Math.min(1, Math.max(0, v));
     return x * x * (3 - 2 * x);
   };
+  // The last line stays this long, then fades away and leaves the ring to itself.
+  const LAST_FOR = 3.5;
   let heldAt: number | null = null;
   let spoken = -1;
   const speak = (since: number, up: boolean) => {
     let i = -1;
-    if (up) for (let k = 0; k < LINES.length; k++) if (since >= LINES[k][0]) i = k;
-    if (i !== spoken) {
-      spoken = i;
-      creditLine.textContent = i < 0 ? "" : LINES[i][1];
-      if (i >= 0) creditLine.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 377, easing: "ease-out" });
+    if (up && since < LINES[LINES.length - 1][0] + LAST_FOR)
+      for (let k = 0; k < LINES.length; k++) if (since >= LINES[k][0]) i = k;
+    if (i === spoken) return;
+    spoken = i;
+    if (i >= 0) {
+      creditLine.textContent = LINES[i][1];
+      creditLine.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 377, easing: "ease-out" });
+    } else if (creditLine.textContent) {
+      creditLine.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 987, easing: "ease-in-out", fill: "forwards" }).finished.then(
+        (a) => {
+          if (spoken < 0) creditLine.textContent = "";
+          a.cancel();
+        },
+      );
     }
   };
   const intro = hero.dataset.intro !== undefined;
@@ -163,6 +182,7 @@ import Scribble from "./Scribble.astro";
   if (!canRun) {
     hero.classList.add("is-static");
     backdrop.style.opacity = "0";
+    document.fonts.ready.then(lift);
   }
 
   if (canRun) {
@@ -284,6 +304,10 @@ import Scribble from "./Scribble.astro";
 
       oSlot.classList.add("is-ring");
       start();
+    }, undefined, () => {
+      // No ring after all: the O is a letter again.
+      hero.classList.add("is-static");
+      lift();
     });
 
     // Ink boxes (not line boxes) from canvas text metrics in the same font. The O: its centre as an
@@ -321,7 +345,11 @@ import Scribble from "./Scribble.astro";
       dotEl.style.transformOrigin = `${ink.dotDx}px ${ink.dotDy}px`;
     };
     // Measured once the wordmark's face (Instrument Serif) has loaded.
-    document.fonts.load(`400 100px "Instrument Serif"`).then(measure);
+    let measured = false;
+    document.fonts.load(`400 100px "Instrument Serif"`).then(() => {
+      measure();
+      measured = true;
+    });
     addEventListener("resize", measure);
 
     function start() {
@@ -338,14 +366,17 @@ import Scribble from "./Scribble.astro";
         },
       });
 
-      // Pick the ring up: click on it and it lifts towards you, tilted so you look inside it, and stays
-      // in the hand when you let go. Drag sideways to turn it (the poem passes by), up and down to tilt
-      // it, wheel while pressing to bring it closer. Click beside it, press Esc or scroll on to put it
-      // down; picked up again, it starts over.
+      // Pick the ring up: press on it and it lifts towards you, tilted so you look inside it. Drag
+      // sideways to turn it (the poem passes by), up and down to tilt it, wheel while pressing to bring
+      // it closer. Let go and it waits GRACE seconds before it goes back (a click beside it, Esc or
+      // scrolling on put it back at once); picked up again after that, it starts over.
       const hold = { lift: 0, tilt: 0, zoom: 1 };
       let velocity = 0;
       let held = false; // the button is down on it
       let up = false; // it is in the hand
+      // Let go and it waits in the air this long: catch it again and you are where you were.
+      const GRACE = 2;
+      let dropping: gsap.core.Tween | null = null;
       let last = { x: 0, y: 0 };
 
       // Where the ring is on screen, as a circle (the hole counts: it is easier to grab).
@@ -353,6 +384,7 @@ import Scribble from "./Scribble.astro";
       const onRing = (x: number, y: number) => Math.hypot(x - screen.x, y - screen.y) < screen.r * 1.1;
 
       const putDown = () => {
+        dropping?.kill();
         if (!up) return;
         up = false;
         // In the intro's hand the ring stays as you left it; anywhere else it drops back.
@@ -368,6 +400,7 @@ import Scribble from "./Scribble.astro";
         }
         e.preventDefault();
         held = true;
+        dropping?.kill();
         last = { x: e.clientX, y: e.clientY };
         document.documentElement.classList.add("is-holding");
         if (!up) {
@@ -380,6 +413,7 @@ import Scribble from "./Scribble.astro";
         if (!held) return;
         held = false;
         document.documentElement.classList.remove("is-holding");
+        dropping = gsap.delayedCall(GRACE, putDown);
       };
       addEventListener("pointerup", release);
       addEventListener("pointercancel", release);
@@ -563,6 +597,8 @@ import Scribble from "./Scribble.astro";
         screen.r = outer.scale.x / u / 2;
 
         renderer.render(scene, camera);
+        // The first frame with everything in place: lift the curtain.
+        if (measured && !curtain.classList.contains("is-up")) lift();
 
         // The lines turn white where the ring passes behind them: right after drawing, read the
         // ring's layer at a few points along the line (its alpha is the ring), every few frames.
@@ -637,6 +673,55 @@ import Scribble from "./Scribble.astro";
   :global(html.is-holding),
   :global(html.is-holding *) {
     cursor: grabbing !important;
+  }
+
+  .curtain {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-overlay);
+    display: grid;
+    place-items: center;
+    background: var(--color-bg);
+    color: var(--color-fg);
+    transition:
+      opacity var(--duration-610) var(--ease-out),
+      visibility 0s linear var(--duration-610);
+  }
+
+  .curtain[data-tone="blue"] {
+    color: var(--logo-blue);
+  }
+
+  .curtain:global(.is-up) {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* Only if the wait is long enough to notice: the mark's dot, breathing. */
+  .curtain__dot {
+    width: var(--space-1);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0;
+    animation: breathe var(--duration-1597) var(--ease-in-out) var(--duration-377) infinite alternate;
+  }
+
+  @keyframes breathe {
+    from {
+      opacity: 0.15;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .curtain__dot {
+      animation: none;
+      opacity: 1;
+    }
   }
 
   /* Bottom centre, where the held ring's hole leaves clear paper; shown (by the script) only while the
