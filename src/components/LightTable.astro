@@ -1,7 +1,7 @@
 ---
 // The light table (from the lab's Ljusbord): her Instagram posts and the pieces' photos on a surface
-// that runs on in every direction, drifting slowly on its own; drag it and throw it. It fills its
-// positioned parent. Whatever is put inside it (the slot) lies on the table among the photos: about a
+// that runs on in every direction, drifting slowly on its own; drag it and throw it. Edge to edge,
+// at least a screen tall, taller if what lies on it needs it. Whatever is put inside it (the slot) lies on the table among the photos: about a
 // third of the photos pass over it, the rest under. Links in it marked data-on-table stay links
 // wherever a photo covers them: hovering their box marks them (data-hover), a click in it follows them.
 // Posts link to the profile, the pieces to their pages. fade: which edges end in plain paper (the
@@ -256,13 +256,13 @@ for (const post of posts) if (!photos.includes(post)) photos.push(post);
 </script>
 
 <style>
-  /* It fills its (positioned) parent, edge to edge. */
+  /* Edge to edge, at least a screen tall (--ltable-min), taller if what lies on it needs more. */
   .ltable {
     --ltable-gap: var(--space-8);
     /* One-off: a cell of the table, sized to the screen. */
     --ltable-cell: clamp(220px, 26vw, 480px);
-    position: absolute;
-    inset: 0;
+    position: relative;
+    min-height: var(--ltable-min, 100svh);
     /* Its own stack: what lies on it sits between the photos under it and the ones over it. */
     isolation: isolate;
     overflow: clip;
@@ -332,8 +332,8 @@ for (const post of posts) if (!photos.includes(post)) photos.push(post);
      front. No z-index of its own, so it is not a layer apart: its text can blend with the photos it
      lies on. It lets presses through to the table (and the photos under it), except on its links. */
   .ltable__over {
-    position: absolute;
-    inset: 0;
+    position: relative;
+    min-height: inherit;
     pointer-events: none;
   }
 
