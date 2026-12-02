@@ -43,7 +43,8 @@ const posts = [
     min-height: 130svh;
     display: grid;
     place-items: center;
-    overflow: hidden;
+    /* Clipped at the sides only: the prints drift up and down past the section's edges whole, not cut. */
+    overflow-x: clip;
   }
 
   .insta__handle {

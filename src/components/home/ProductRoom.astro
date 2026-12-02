@@ -461,7 +461,7 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
   }
 
   /* Skip the room: its key with the arrow stacked the way it goes (below going down, above going
-     up), bottom centre, on its own bit of paper (the cards pass behind it in every colour). */
+     up), bottom centre, straight on the room (the key has its own face). */
   .proom__skip {
     position: absolute;
     z-index: var(--z-content);
@@ -473,7 +473,6 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
     align-items: center;
     gap: var(--space-1);
     padding: var(--space-1);
-    background: var(--color-bg);
     color: var(--color-fg-muted);
     transition: color var(--duration-144) var(--ease-out);
   }
