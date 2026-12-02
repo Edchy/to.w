@@ -31,8 +31,8 @@ const pieces = await Promise.all(
     <ul role="list" class="posters__grid">
       {pieces.map((p) => (
         <li>
-          <a class="poster" href={`/smycken/${p.slug}/`} style={`${p.style}; view-transition-name: ${morphName(p.slug)}`} data-shape={p.shape}>
-            <span class="poster__name" data-fit>{p.title}</span>
+          <a class="poster" href={`/smycken/${p.slug}/`} style={p.style} data-shape={p.shape}>
+            <span class="poster__name" data-fit style={`view-transition-name: ${morphName(p.slug)}`}>{p.title}</span>
             <span class="poster__form" aria-hidden="true"></span>
             {p.cutout ? (
               <img class="poster__ring" src={p.cutout} alt="" loading="lazy" draggable="false" />

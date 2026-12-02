@@ -79,7 +79,7 @@ a {
 }
 
 /* Between pages: the browser's own transition (where it has one; a plain load without, or with less
-   motion). Named pairs morph: a poster on Smycken and its piece's photo. */
+   motion). Named pairs morph: a piece's title on its poster (Smycken) and on its page. */
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
@@ -89,14 +89,6 @@ a {
 ::view-transition-group(*) {
   animation-duration: var(--duration-610);
   animation-timing-function: var(--ease-out);
-}
-
-/* A poster and a photo have different shapes: each image fills the morphing box, cropped, never
-   stretched. */
-::view-transition-old(*),
-::view-transition-new(*) {
-  height: 100%;
-  object-fit: cover;
 }
 
 /* The pair. On a lime ground a button keeps a blue edge (--mark-border), or it would vanish. */

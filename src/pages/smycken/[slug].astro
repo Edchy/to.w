@@ -40,14 +40,14 @@ const facts = [
     <nav class="back container" aria-label="Tillbaka">
       <a class="t-label mark" href="/smycken/">← Smycken</a>
     </nav>
-    <!-- Opening: the golden split. The name crosses the seam. The photo is the poster's other end: it
-         morphs from the poster that was clicked on Smycken (and back). -->
+    <!-- Opening: the golden split. The name crosses the seam; it morphs from the title of the poster
+         clicked on Smycken (and back). -->
     <section class="open container">
-      <figure class="open__image photo-reveal" style={`view-transition-name: ${morphName(p.slug)}`}>
+      <figure class="open__image photo-reveal">
         <img class="photo" src={hero.src} width={hero.width} height={hero.height} alt={`${p.title}${p.kind ? `, ${p.kind}` : ""} i återvunnet silver`} data-hero-img />
       </figure>
       <!-- The name crosses the seam: white over the photo, ink over the paper. Two clipped layers, never a colour blend. -->
-      <div class="open__name" data-name>
+      <div class="open__name" data-name style={`view-transition-name: ${morphName(p.slug)}`}>
         <h1 class="open__layer open__layer--ink">{p.title}</h1>
         <p class="open__layer open__layer--light" aria-hidden="true">{p.title}</p>
       </div>
@@ -173,7 +173,6 @@ const facts = [
 
   if (!reduced) {
     // Opening: the name rises, the photo settles.
-    gsap.from("[data-name]", { yPercent: 40, autoAlpha: 0, duration: 1.597, ease: "expo.out", delay: 0.1 });
 
     // The description darkens word by word as it is read.
     const text = document.querySelector<HTMLElement>("[data-words]");

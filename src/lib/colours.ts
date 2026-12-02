@@ -21,7 +21,7 @@ const FORM: Record<string, string> = {
 };
 const SHAPES = ["circle", "arch", "blob"] as const;
 
-/** The name a piece's poster and its page's photo share, so one morphs into the other between pages. */
+/** The name a piece's title on its poster and on its page share, so one morphs into the other between pages. */
 export const morphName = (slug: string) =>
   `piece-${slug.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 
