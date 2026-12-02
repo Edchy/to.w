@@ -49,7 +49,7 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
         <span class="t-title visually-hidden" data-proom-name>{pieces[0]?.title}</span>
         <span class="t-label t-num visually-hidden" data-proom-price>{pieces[0]?.price}</span>
       </a>
-      <button class="proom__skip t-label" type="button" aria-label="Hoppa över rummet" aria-keyshortcuts="E" data-proom-skip>
+      <button class="proom__skip t-label mark" type="button" aria-label="Hoppa över rummet" aria-keyshortcuts="E" data-proom-skip>
         <kbd class="proom__key" aria-hidden="true">E</kbd><span class="proom__arrow" aria-hidden="true" data-proom-arrow>↓</span>
       </button>
     </div>
@@ -476,12 +476,6 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
     gap: var(--space-1);
     padding: var(--space-1);
     color: var(--color-fg-muted);
-    transition: color var(--duration-144) var(--ease-out);
-  }
-
-  .proom__skip:hover,
-  .proom__skip:focus-visible {
-    color: var(--color-fg);
   }
 
   .proom__skip[data-up] .proom__arrow {

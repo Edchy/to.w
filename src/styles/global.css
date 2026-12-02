@@ -65,6 +65,25 @@ a {
   text-decoration: none;
 }
 
+/* Hover, site-wide (class "mark" on every link and button): blue on lime. A word gets a lime marker
+   behind it, a button fills lime; the text turns blue. [data-hover]: marked by a script (a link under
+   a photo on the light table). On a lime ground the pair inverts (see Eget). The hover wins over each
+   component's own colours (important), so no component needs a hover of its own. */
+.mark {
+  transition:
+    background-color var(--duration-144) var(--ease-out),
+    border-color var(--duration-144) var(--ease-out),
+    color var(--duration-144) var(--ease-out) !important;
+}
+
+.mark:hover,
+.mark[data-hover],
+.mark:focus-visible {
+  border-color: var(--bg-lime) !important;
+  background-color: var(--bg-lime) !important;
+  color: var(--logo-blue) !important;
+}
+
 ul[role="list"],
 ol[role="list"] {
   list-style: none;

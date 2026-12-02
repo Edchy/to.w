@@ -66,15 +66,15 @@ const prints = [
         <nav aria-label="Sidfot">
           <ul role="list" class="footer__bordwords">
             {links.map(({ href, label }) => (
-              <li><a href={href} data-on-table>{href === INSTAGRAM_HREF ? "Instagram" : label}</a></li>
+              <li><a class="mark" href={href} data-on-table>{href === INSTAGRAM_HREF ? "Instagram" : label}</a></li>
             ))}
           </ul>
         </nav>
         <p class="footer__bordfoot t-label">
-          <a class="footer__contact" href={CONTACT_EMAIL_HREF} data-on-table>Kontakt →</a>
+          <a class="footer__contact mark" href={CONTACT_EMAIL_HREF} data-on-table>Kontakt →</a>
           <span class="footer__credits t-muted">
             <span>© {new Date().getFullYear()} Tove Wätte</span>
-            <span>Site by <a href="https://thinksmall.studio" data-on-table>thinksmall.studio ↗</a></span>
+            <span>Site by <a class="mark" href="https://thinksmall.studio" data-on-table>thinksmall.studio ↗</a></span>
           </span>
         </p>
       </div>
@@ -262,7 +262,7 @@ const prints = [
     min-height: 0;
   }
 
-  /* Big in the logo blue, in the display serif; lime under the pointer (its box, under a photo too). */
+  /* Big in the logo blue, in the display serif; marked under the pointer (its box, under a photo too). */
   .footer__bordwords a {
     display: inline-block;
     font-family: var(--font-display);
@@ -271,14 +271,8 @@ const prints = [
     line-height: var(--lh-display);
     letter-spacing: var(--tracking-display);
     color: var(--logo-blue);
-    transition: color var(--duration-233) var(--ease-out);
   }
 
-  .footer .footer__bordwords a:hover,
-  .footer__bordwords a[data-hover],
-  .footer__bordwords a:focus-visible {
-    color: var(--bg-lime);
-  }
 
   .footer__bordfoot {
     display: flex;
@@ -302,8 +296,7 @@ const prints = [
     text-underline-offset: 0.2em;
   }
 
-  /* A button like the site's others (Eget's ways), filled: pink on the blue; on hover the other way
-     round, a blue hairline on the pink. */
+  /* A button like the site's others (Eget's ways), filled: the ground's colour on blue. */
   .footer__contact {
     display: inline-flex;
     align-items: center;
@@ -313,16 +306,6 @@ const prints = [
     border-radius: var(--radius);
     background: var(--logo-blue);
     color: var(--footer-ground);
-    transition:
-      background-color var(--duration-233) var(--ease-out),
-      color var(--duration-233) var(--ease-out);
-  }
-
-  .footer .footer__contact:hover,
-  .footer__contact[data-hover],
-  .footer__contact:focus-visible {
-    background: transparent;
-    color: var(--logo-blue);
   }
 
   .footer__grid {

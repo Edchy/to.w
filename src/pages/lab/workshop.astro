@@ -45,7 +45,7 @@ const pickValue = (course: Course) => {
           <h3 class="t-label">I priset ingår</h3>
           <ul role="list">{course.includes.map((item) => <li>{item}</li>)}</ul>
         </div>
-        <a class="course__pick t-label" href="#anmalan" data-pick={pickValue(course)}>Välj den här workshopen</a>
+        <a class="course__pick t-label mark" href="#anmalan" data-pick={pickValue(course)}>Välj den här workshopen</a>
         </div>
       </article>
     ))}
@@ -69,7 +69,7 @@ const pickValue = (course: Course) => {
         <label><span class="t-label">E-post</span><input type="email" name="email" autocomplete="email" required /></label>
         <label><span class="t-label">Telefon (valfritt)</span><input type="tel" name="telefon" autocomplete="tel" /></label>
         <label><span class="t-label">Meddelande eller fråga (valfritt)</span><textarea name="meddelande" rows="3"></textarea></label>
-        <button class="form__send t-label" type="submit">Skicka intresseanmälan</button>
+        <button class="form__send t-label mark" type="submit">Skicka intresseanmälan</button>
         <p class="t-label t-muted form__privacy">
           Dina uppgifter används bara för att svara om workshopen, raderas när den är över och delas aldrig vidare. Vill du att jag tar bort dem tidigare, <a href={CONTACT_EMAIL_HREF}>mejla mig</a>.
         </p>

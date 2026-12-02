@@ -117,16 +117,16 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
               </h3>
               <p class="t-body">
                 {item.parts.map((p) =>
-                  typeof p === "string" ? p : <a class="sam__link" href={p.href} target="_blank" rel="noopener noreferrer">{p.name}</a>,
+                  typeof p === "string" ? p : <a class="sam__link mark" href={p.href} target="_blank" rel="noopener noreferrer">{p.name}</a>,
                 )}
               </p>
               {item.buy && (
                 <div class="sam__buy">
                   <p><span class="t-h3 t-num">{item.buy.price}</span>{item.buy.note && <span class="sam__quiet"> {item.buy.note}</span>}</p>
-                  <a class="sam__btn t-body" href={item.buy.href}>Beställ via e-post ↗</a>
+                  <a class="sam__btn t-body mark" href={item.buy.href}>Beställ via e-post ↗</a>
                 </div>
               )}
-              {item.more && <a class="t-label sam__more" href={item.more.href} target="_blank" rel="noopener noreferrer">{item.more.label}</a>}
+              {item.more && <a class="t-label sam__more mark" href={item.more.href} target="_blank" rel="noopener noreferrer">{item.more.label}</a>}
             </div>
 
             <div class="sam__photos">
@@ -154,9 +154,9 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
   </div>
 
   <div class="sam__steps container">
-    <button class="sam__arrow t-lead" type="button" data-step="-1" aria-label="Föregående samarbete">←</button>
+    <button class="sam__arrow t-lead mark" type="button" data-step="-1" aria-label="Föregående samarbete">←</button>
     <p class="t-label t-num" aria-live="polite"><span data-count>1</span> / {items.length}</p>
-    <button class="sam__arrow t-lead" type="button" data-step="1" aria-label="Nästa samarbete">→</button>
+    <button class="sam__arrow t-lead mark" type="button" data-step="1" aria-label="Nästa samarbete">→</button>
   </div>
 </section>
 
@@ -414,11 +414,6 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
       color var(--duration-233) var(--ease-out);
   }
 
-  .sam__btn:hover,
-  .sam__btn:focus-visible {
-    background: transparent;
-    color: var(--ink);
-  }
 
   /* The photos: placed in % of their area, cut to the room's shapes; the arch stands on the edge. */
   .sam__media {

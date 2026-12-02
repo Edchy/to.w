@@ -20,30 +20,30 @@ const links = [
 ---
 
 <header class="header container" data-header>
-  <a class="header__mark t-label" href="/lab/hem/" aria-label="TO·W, startsida">TO·W</a>
+  <a class="header__mark t-label mark" href="/lab/hem/" aria-label="TO·W, startsida">TO·W</a>
   <div class="header__end">
-    <button class="t-label t-num header__cart" type="button" data-cart-open aria-haspopup="dialog" aria-label="Varukorg" hidden>
+    <button class="t-label t-num header__cart mark" type="button" data-cart-open aria-haspopup="dialog" aria-label="Varukorg" hidden>
       <svg class="header__bag" viewBox="0 0 12 13.5" aria-hidden="true">
         <path d="M1 5h10l-.7 8.5H1.7z" />
         <path d="M3.75 5V3.5a2.25 2.25 0 0 1 4.5 0V5" />
       </svg>
       <span data-cart-count>0</span>
     </button>
-    <button class="t-label" type="button" data-menu-open aria-haspopup="dialog" aria-controls="meny">Meny</button>
+    <button class="t-label mark" type="button" data-menu-open aria-haspopup="dialog" aria-controls="meny">Meny</button>
   </div>
 </header>
 
 <dialog class="menu" id="meny" aria-label="Meny" data-menu data-theme="dark">
   <img class="menu__photo" alt="" aria-hidden="true" data-menu-photo />
   <div class="menu__bar container">
-    <a class="t-label" href="/lab/hem/" aria-label="TO·W, startsida">TO·W</a>
-    <button class="t-label" type="button" data-menu-close>Stäng</button>
+    <a class="t-label mark" href="/lab/hem/" aria-label="TO·W, startsida">TO·W</a>
+    <button class="t-label mark" type="button" data-menu-close>Stäng</button>
   </div>
   <nav class="menu__nav container" aria-label="Huvudmeny">
     <ul role="list">
       {links.map(({ href, label, photo, external }) => (
         <li>
-          <a class="menu__link" href={href} data-photo={photo} aria-current={path.startsWith(href) ? "page" : undefined}>
+          <a class="menu__link mark" href={href} data-photo={photo} aria-current={path.startsWith(href) ? "page" : undefined}>
             <span class="menu__word">{label}</span>{external && <span class="menu__out" aria-hidden="true">↗</span>}
           </a>
         </li>
@@ -51,8 +51,8 @@ const links = [
     </ul>
   </nav>
   <div class="menu__foot container t-label">
-    <a href={CONTACT_EMAIL_HREF}>{CONTACT_EMAIL}</a>
-    <button class="t-num" type="button" data-cart-open>Varukorg <span data-cart-count>0</span></button>
+    <a class="mark" href={CONTACT_EMAIL_HREF}>{CONTACT_EMAIL}</a>
+    <button class="t-num mark" type="button" data-cart-open>Varukorg <span data-cart-count>0</span></button>
   </div>
 </dialog>
 
@@ -332,14 +332,14 @@ const links = [
     }
   }
 
-  /* Hovering one word quiets the others; the hovered one inverts over its photo. */
+  /* Hovering one word quiets the others; the hovered one is marked (.mark, over its photo). */
   .menu__nav ul:has(.menu__link:hover) .menu__link:not(:hover) {
     color: var(--color-fg-muted);
   }
 
   .menu__link:hover {
-    color: var(--mono-0);
-    mix-blend-mode: difference;
+    position: relative;
+    z-index: 1;
   }
 
   .menu__link[aria-current="page"] .menu__word {
@@ -355,11 +355,6 @@ const links = [
     gap: var(--space-2);
     padding-block: var(--space-3) var(--space-5);
     color: var(--color-fg-muted);
-  }
-
-  .menu__foot a:hover,
-  .menu__foot button:hover {
-    color: var(--color-fg);
   }
 
   .menu__photo {
