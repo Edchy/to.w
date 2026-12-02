@@ -8,7 +8,7 @@ import { getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import Base from "../../layouts/Base.astro";
 import { getLabProducts } from "../../lab/data";
-import { inPosterOrder, pieceColours } from "../../lib/colours";
+import { inPosterOrder, morphName, pieceColours } from "../../lib/colours";
 
 const products = await getLabProducts(700);
 const ordered = inPosterOrder(products);
@@ -31,7 +31,7 @@ const pieces = await Promise.all(
     <ul role="list" class="posters__grid">
       {pieces.map((p) => (
         <li>
-          <a class="poster" href={`/smycken/${p.slug}/`} style={p.style} data-shape={p.shape}>
+          <a class="poster" href={`/smycken/${p.slug}/`} style={`${p.style}; view-transition-name: ${morphName(p.slug)}`} data-shape={p.shape}>
             <span class="poster__name" data-fit>{p.title}</span>
             <span class="poster__form" aria-hidden="true"></span>
             {p.cutout ? (

@@ -21,6 +21,10 @@ const FORM: Record<string, string> = {
 };
 const SHAPES = ["circle", "arch", "blob"] as const;
 
+/** The name a piece's poster and its page's photo share, so one morphs into the other between pages. */
+export const morphName = (slug: string) =>
+  `piece-${slug.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+
 /** The pieces in poster order: the new ones first. */
 export const inPosterOrder = <T extends { isNew: boolean }>(pieces: T[]) => [
   ...pieces.filter((p) => p.isNew),
