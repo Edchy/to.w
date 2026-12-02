@@ -7,23 +7,20 @@ import Base from "../../layouts/Base.astro";
 import SizePicker from "../../components/SizePicker.astro";
 import { getLabProducts, type LabProduct } from "../../lab/data";
 import { getProducts, isPurchasable } from "../../lib/catalog";
-import { inPosterOrder, pieceColours } from "../../lib/colours";
 
 export async function getStaticPaths() {
   const products = await getLabProducts(1600);
   const catalog = await getProducts();
-  const order = inPosterOrder(products);
   return products.map((product) => ({
     params: { slug: product.slug },
     props: {
       product,
-      colours: pieceColours(order.indexOf(product)).style,
       buyable: isPurchasable(catalog.find((c) => c.slug === product.slug)!),
     },
   }));
 }
 
-const { product: p, buyable, colours } = Astro.props as { product: LabProduct; buyable: boolean; colours: string };
+const { product: p, buyable } = Astro.props as { product: LabProduct; buyable: boolean };
 const [hero, ...rest] = p.photos;
 const macro = rest[0] ?? hero;
 const pair = rest.length >= 3 ? [rest[1], rest[2]] : [];
@@ -38,10 +35,9 @@ const facts = [
 ---
 
 <Base title={p.title}>
-  <main class="mono" style={colours}>
-    <!-- Opening: the golden split on the piece's own ground (its poster's colours). The name crosses the seam. -->
-    <section class="band">
-    <div class="open container">
+  <main class="mono">
+    <!-- Opening: the golden split. The name crosses the seam. -->
+    <section class="open container">
       <figure class="open__image photo-reveal">
         <img class="photo" src={hero.src} width={hero.width} height={hero.height} alt={`${p.title}${p.kind ? `, ${p.kind}` : ""} i återvunnet silver`} data-hero-img />
       </figure>
@@ -65,7 +61,6 @@ const facts = [
           </div>
         )}
       </div>
-    </div>
     </section>
 
     <!-- A second photo, on the right, at a size the photo can carry (--photo-max). -->
@@ -113,7 +108,7 @@ const facts = [
   </main>
 
   {buyable && (
-    <div class="bar" data-bar hidden style={colours}>
+    <div class="bar" data-bar hidden>
       <span class="t-label">{p.title}</span>
       <span class="t-label t-num t-muted">{p.price}</span>
       <a class="t-label bar__btn mark mark--box" href="#top" data-bar-btn>Välj storlek ↑</a>
@@ -173,20 +168,6 @@ const facts = [
 
 <style>
   /* ── Opening ─────────────────────────────── */
-  /* The band: the piece's ground, edge to edge. Inside it the site's colours become the piece's
-     (ink for text, rules and the button; the ground behind the button's text), so the size picker
-     and the buy button follow. */
-  .band {
-    --color-bg: var(--ground);
-    --color-fg: var(--ink);
-    --color-fg-muted: var(--ink);
-    --color-rule: var(--ink);
-    --color-rule-strong: var(--ink);
-    background: var(--ground);
-    color: var(--ink);
-    padding-block-end: var(--space-8);
-  }
-
   /* The photo at its own shape, never wider than it can carry (--photo-max). */
   .open {
     position: relative;
@@ -200,10 +181,14 @@ const facts = [
     border-radius: var(--radius);
   }
 
+  /* A tall photo no taller than the screen leaves room for: trimmed top and bottom (a crop, never
+     enlarged). */
   .open__image img {
     display: block;
     width: 100%;
     height: auto;
+    max-height: calc(100svh - var(--header-height) - var(--space-13));
+    object-fit: cover;
   }
 
   /* Phone: the name follows the photo, pulled up so its top 62% lies over it. */
@@ -234,7 +219,7 @@ const facts = [
   }
 
   .open__layer--ink {
-    color: var(--color-fg);
+    color: var(--logo-blue);
     clip-path: inset(var(--seam-y) 0 0 0);
   }
 
@@ -372,9 +357,8 @@ const facts = [
     align-items: center;
     gap: var(--space-2);
     padding-inline-start: var(--space-2);
-    background: var(--ground);
-    color: var(--ink);
-    border: var(--border-hairline) solid var(--ink);
+    background: var(--color-bg);
+    border: var(--border-hairline) solid var(--color-fg);
     translate: 0 calc(100% + var(--space-5));
     transition: translate var(--duration-610) var(--ease-out);
   }
@@ -385,8 +369,8 @@ const facts = [
 
   .bar__btn {
     padding: var(--space-1) var(--space-2);
-    background: var(--ink);
-    color: var(--ground);
+    background: var(--color-fg);
+    color: var(--color-bg);
   }
 
   /* ── Wider screens: the golden split ─────── */
