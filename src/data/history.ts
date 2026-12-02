@@ -52,7 +52,7 @@ export const history: PastCollab[] = [
       { name: "Broder John", href: "https://open.spotify.com/artist/66iUd3sGrtkATTS7FHWPe4" },
       { name: "Hoopdiggas", href: "https://www.hoopdiggas.com/" },
     ],
-    text: "Jag hade äran att göra ett par ringar åt {Broder John} och {Hoopdiggas}, för hand i sterling silver precis som allt annat jag gör.",
+    text: "Jag hade äran att få göra ett par ringar åt {Broder John} och {Hoopdiggas}, för hand i sterling silver precis som allt annat jag gör.",
     media: [
       { src: hoopFingers, alt: "Ringarna på två fingrar." },
       { src: hoopBox, alt: "En av ringarna i sin ask." },
