@@ -1,0 +1,312 @@
+---
+// The light table (from the lab's Ljusbord): her Instagram posts and the pieces' photos on a surface
+// that runs on in every direction, drifting slowly on its own; drag it and throw it. It fills its
+// positioned parent. Whatever is put inside it (the slot) lies on the table among the photos: about a
+// third of the photos pass over it, the rest under. Links in it marked data-on-table stay links
+// wherever a photo covers them: hovering their box marks them (data-hover), a click in it follows them.
+// Posts link to the profile, the pieces to their pages.
+import { getImage } from "astro:assets";
+import trattoria from "../assets/img/instagram/trattoria.jpg";
+import sheep from "../assets/img/instagram/sheep.jpg";
+import flower from "../assets/img/instagram/flower.jpg";
+import blur from "../assets/img/instagram/blur.jpg";
+import { getLabProducts } from "../lab/data";
+import { INSTAGRAM_HREF } from "../config/site";
+
+const posts = await Promise.all(
+  [flower, trattoria, blur, sheep].map(async (src) => ({
+    src: (await getImage({ src, width: 700 })).src,
+    width: src.width,
+    height: src.height,
+    href: INSTAGRAM_HREF,
+  })),
+);
+const pieces = (await getLabProducts(700)).map((p) => ({
+  src: p.photos[0].src,
+  width: p.photos[0].width,
+  height: p.photos[0].height,
+  href: `/smycken/${p.slug}/`,
+}));
+// A post, then a couple of pieces, round and round; any posts left over at the end.
+const photos = pieces.flatMap((piece, i) => (i % 3 === 0 && posts[i / 3] ? [posts[i / 3], piece] : [piece]));
+for (const post of posts) if (!photos.includes(post)) photos.push(post);
+---
+
+<div class="ltable" data-ltable>
+  <ul role="list" class="ltable__items" aria-hidden="true">
+    {photos.map((p) => (
+      <li class="ltable__item" data-item data-w={p.width} data-h={p.height}>
+        <a class="ltable__link" href={p.href} tabindex="-1" draggable="false">
+          <img src={p.src} width={p.width} height={p.height} alt="" draggable="false" loading="lazy" />
+        </a>
+      </li>
+    ))}
+  </ul>
+  <div class="ltable__over">
+    <slot />
+  </div>
+</div>
+
+<script>
+  import { gsap, reduced } from "../lab/motion";
+
+  type Item = { el: HTMLElement; x: number; y: number; w: number; h: number };
+
+  document.querySelectorAll<HTMLElement>("[data-ltable]").forEach((table) => {
+    const list = table.querySelector<HTMLElement>(".ltable__items")!;
+    const links = [...table.querySelectorAll<HTMLAnchorElement>("[data-on-table]")];
+
+    let items: Item[] = [];
+    let tileW = 0;
+    let tileH = 0;
+    let W = 0;
+    let H = 0;
+
+    // A tile of square cells that repeats in every direction. Each cell holds one photo at most, at a
+    // size of its own (from a small print to most of the cell), somewhere inside it, so there is always
+    // paper round it; some cells stay empty. Too few photos to fill the tile: the set repeats.
+    function layout() {
+      W = table.clientWidth;
+      H = table.clientHeight;
+      const originals = [...list.querySelectorAll<HTMLElement>("[data-item]:not([data-clone])")];
+      list.querySelectorAll("[data-clone]").forEach((c) => c.remove());
+
+      // The margin round a photo and the cell size come from the CSS, resolved to pixels (see .ltable__items).
+      const style = getComputedStyle(list);
+      const gap = parseFloat(style.columnGap);
+      const cell = parseFloat(style.rowGap);
+      const cols = Math.ceil(W / cell) + 2;
+      const rows = Math.ceil(H / cell) + 2;
+
+      // Seeded, so it is laid out the same on every visit.
+      let seed = 7;
+      const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const els = [...originals];
+      items = [];
+      let n = 0;
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          if (rand() < 0.25) continue;
+          let el = els[n];
+          if (!el) {
+            el = originals[n % originals.length].cloneNode(true) as HTMLElement;
+            el.dataset.clone = "";
+            list.append(el);
+            els.push(el);
+          }
+          n++;
+          // Mostly middling, now and then small or large.
+          const t = rand();
+          const size = (cell - gap) * (0.45 + 0.55 * t * t * (3 - 2 * t));
+          const ratio = Number(el.dataset.h) / Number(el.dataset.w) || 1.25;
+          const w = ratio > 1 ? size / ratio : size;
+          const h = ratio > 1 ? size : size * ratio;
+          const x = col * cell + gap / 2 + (cell - gap - w) * rand();
+          const y = row * cell + gap / 2 + (cell - gap - h) * rand();
+          el.style.width = `${w}px`;
+          el.style.height = `${h}px`;
+          // About a third of the photos pass over what lies on the table, the rest under it.
+          el.classList.toggle("is-front", rand() < 0.33);
+          items.push({ el, x, y, w, h });
+        }
+      }
+      // Originals left over (more photos than cells) wait out of sight.
+      for (const el of els.slice(n)) el.style.transform = "translate3d(-200vw, 0, 0)";
+      tileW = cols * cell;
+      tileH = rows * cell;
+    }
+
+    // Left alone it drifts slowly; a throw takes over and settles back into the drift.
+    const DRIFT = reduced ? { x: 0, y: 0 } : { x: -0.35, y: -0.2 };
+    const view = { x: 0, y: 0, vx: DRIFT.x, vy: DRIFT.y, scale: 1 };
+    let dragging = false;
+    let moved = 0;
+    let last = { x: 0, y: 0, t: 0 };
+
+    table.addEventListener("pointerdown", (e) => {
+      // From anywhere, links included: a press that moves is a drag, one that doesn't is a click.
+      moved = 0;
+      dragging = true;
+      last = { x: e.clientX, y: e.clientY, t: performance.now() };
+      view.vx = view.vy = 0;
+      table.setPointerCapture(e.pointerId);
+      if (!reduced) gsap.to(view, { scale: 0.94, duration: 0.377, ease: "expo.out" });
+    });
+
+    // The link whose box is under a point, if any (under a photo too).
+    const at = (x: number, y: number) =>
+      links.find((link) => {
+        const r = link.getBoundingClientRect();
+        return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+      });
+    const hover = (link?: HTMLAnchorElement) => {
+      for (const l of links) l.toggleAttribute("data-hover", l === link);
+      table.classList.toggle("is-on-link", !!link);
+    };
+    table.addEventListener("pointermove", (e) => hover(dragging ? undefined : at(e.clientX, e.clientY)));
+    table.addEventListener("pointerleave", () => hover());
+
+    table.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - last.x;
+      const dy = e.clientY - last.y;
+      const dt = Math.max(1, performance.now() - last.t);
+      view.x += dx;
+      view.y += dy;
+      view.vx = (dx / dt) * 16;
+      view.vy = (dy / dt) * 16;
+      moved += Math.abs(dx) + Math.abs(dy);
+      last = { x: e.clientX, y: e.clientY, t: performance.now() };
+    });
+
+    const release = () => {
+      if (!dragging) return;
+      dragging = false;
+      if (reduced) view.vx = view.vy = 0;
+      gsap.to(view, { scale: 1, duration: 0.987, ease: "expo.out" });
+    };
+    table.addEventListener("pointerup", release);
+    table.addEventListener("pointercancel", release);
+
+    // The table moves, not the links: no browser drag of a link (its URL as a ghost).
+    table.addEventListener("dragstart", (e) => e.preventDefault());
+
+    // A drag is not a click. And a link on the table is always that link: a click inside its box
+    // follows it, even where a photo passes over it.
+    table.addEventListener(
+      "click",
+      (e) => {
+        if (moved > 6) return e.preventDefault();
+        const link = at(e.clientX, e.clientY);
+        if (!link || link.contains(e.target as Node)) return;
+        e.preventDefault();
+        link.click();
+      },
+      true,
+    );
+
+    const wrap = (v: number, size: number) => ((v % size) + size) % size;
+
+    layout();
+    addEventListener("resize", layout);
+
+    // It only moves while it is on screen.
+    let visible = false;
+    new IntersectionObserver(([entry]) => (visible = entry.isIntersecting)).observe(table);
+
+    const place = () => {
+      const cx = W / 2;
+      const cy = H / 2;
+      for (const item of items) {
+        const x = wrap(item.x + view.x, tileW) - (tileW - W) / 2;
+        const y = wrap(item.y + view.y, tileH) - (tileH - H) / 2;
+        // Held, the table drops back a little round the middle.
+        const sx = cx + (x - cx) * view.scale;
+        const sy = cy + (y - cy) * view.scale;
+        item.el.style.transform = `translate3d(${sx}px, ${sy}px, 0) scale(${view.scale})`;
+      }
+    };
+    place();
+
+    gsap.ticker.add(() => {
+      if (!visible) return;
+      if (!dragging) {
+        view.x += view.vx;
+        view.y += view.vy;
+        // Throws slow down towards the drift, never to a stop.
+        view.vx = DRIFT.x + (view.vx - DRIFT.x) * 0.94;
+        view.vy = DRIFT.y + (view.vy - DRIFT.y) * 0.94;
+      }
+      place();
+    });
+  });
+</script>
+
+<style>
+  /* It fills its (positioned) parent, edge to edge. */
+  .ltable {
+    --ltable-gap: var(--space-8);
+    /* One-off: a cell of the table, sized to the screen. */
+    --ltable-cell: clamp(220px, 26vw, 480px);
+    position: absolute;
+    inset: 0;
+    /* Its own stack: what lies on it sits between the photos under it and the ones over it. */
+    isolation: isolate;
+    overflow: clip;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    /* Up and down still scrolls the page on a phone; sideways moves the table. */
+    touch-action: pan-y;
+  }
+
+  .ltable:active {
+    cursor: grabbing;
+  }
+
+  .ltable:global(.is-on-link) {
+    cursor: pointer;
+  }
+
+  .ltable__items {
+    position: absolute;
+    inset: 0;
+    /* The table ends in plain paper top and bottom, so photos fade out there instead of being cut. */
+    mask-image: linear-gradient(transparent, #000 var(--space-13), #000 calc(100% - var(--space-13)), transparent);
+    /* Not laid out as a grid: the two gaps only carry the sizes, resolved, to the script. */
+    column-gap: var(--ltable-gap);
+    row-gap: var(--ltable-cell);
+  }
+
+  .ltable__item {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  .ltable__item:global(.is-front) {
+    z-index: calc(var(--z-content) + 1);
+  }
+
+  .ltable__link,
+  .ltable__item img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* In their own colours, not the site's grey rest. */
+  .ltable__item img {
+    filter: none;
+    object-fit: cover;
+    border-radius: var(--radius);
+    -webkit-user-drag: none;
+  }
+
+  /* What lies on the table: over the photos under it (it comes after them), under the ones marked
+     front. No z-index of its own, so it is not a layer apart: its text can blend with the photos it
+     lies on. It lets presses through to the table (and the photos under it), except on its links. */
+  .ltable__over {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* Text on the table is printed onto the photos: where one lies under it, the photo shows through
+     the letters, darkened, as ink on a print would. */
+  .ltable__over > :global(*) {
+    mix-blend-mode: multiply;
+  }
+
+  .ltable__over :global(a) {
+    pointer-events: auto;
+  }
+
+  @media (max-width: 767px) {
+    .ltable {
+      --ltable-gap: var(--space-3);
+    }
+  }
+</style>

@@ -1,14 +1,13 @@
 ---
 // Bygget: the site as it is chosen, built up one part at a time from the studies.
 // The homepage: the hero from 14, Samarbeten (every collab pouring in as its colour), every piece
-// in 03's room (the new ones first, marked), "Vill du skapa något eget?" (a banner), Instagram.
+// in 03's room (the new ones first, marked), "Vill du skapa något eget?" (a banner); the footer's light table is the Instagram.
 import "lenis/dist/lenis.css";
 import Base from "../../layouts/Base.astro";
 import RingMark from "../../components/RingMark.astro";
 import Samarbeten from "../../components/home/Samarbeten.astro";
 import ProductRoom from "../../components/home/ProductRoom.astro";
 import Eget from "../../components/home/Eget.astro";
-import Insta from "../../components/home/Insta.astro";
 import { getLabProducts } from "../../lab/data";
 
 const products = await getLabProducts(1400);
@@ -21,7 +20,6 @@ const products = await getLabProducts(1400);
     <Samarbeten />
     <ProductRoom products={products} />
     <Eget />
-    <Insta />
   </div>
 </Base>
 

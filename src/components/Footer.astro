@@ -1,13 +1,16 @@
 ---
-// The site footer. It lies under the page and is uncovered as you reach the end. Three versions are
-// on trial, picked with ?sidfot=signatur|ord|ljusbord (remembered in this browser):
+// The site footer. It lies under the page and is uncovered as you reach the end. Four versions are
+// on trial, picked with ?sidfot=bord|signatur|ord|ljusbord (remembered in this browser):
+//   bord      — (the default) ord on the light table: the pages, and @tovewatte for Instagram, as the
+//               big type among her photos drifting on paper; it takes the place of an Instagram section.
 //   signatur  — "Tove" written by hand as the footer opens, the giant mark below.
 //   ord       — the pages themselves as the big type.
 //   ljusbord  — photos scattered over the giant mark; drag and throw them.
 // The address is always small: "Skriv till mig" with the address beside it.
 import { Image } from "astro:assets";
 import Scribble from "./Scribble.astro";
-import { CONTACT_EMAIL, CONTACT_EMAIL_HREF } from "../config/site";
+import LightTable from "./LightTable.astro";
+import { CONTACT_EMAIL, CONTACT_EMAIL_HREF, INSTAGRAM, INSTAGRAM_HREF } from "../config/site";
 import flower from "../assets/img/instagram/flower.jpg";
 import blur from "../assets/img/instagram/blur.jpg";
 import sheep from "../assets/img/instagram/sheep.jpg";
@@ -19,7 +22,7 @@ const links = [
   { href: "/smycken/", label: "Smycken" },
   { href: "/lab/workshop/", label: "Workshop" },
   { href: "/lab/om/", label: "Om" },
-  { href: "https://instagram.com/tovewatte", label: "Instagram ↗" },
+  { href: INSTAGRAM_HREF, label: "Instagram ↗" },
 ];
 // Where each print lands on the table (% of the footer) and how it lies.
 const prints = [
@@ -32,18 +35,40 @@ const prints = [
 ];
 ---
 
-<footer class="footer" data-theme="dark" data-footer data-variant="signatur">
+<footer class="footer" data-theme="light" data-footer data-variant="bord">
   <script is:inline>
     (() => {
-      const known = ["signatur", "ord", "ljusbord"];
+      const known = ["bord", "signatur", "ord", "ljusbord"];
       const pick = new URLSearchParams(location.search).get("sidfot");
       if (known.includes(pick)) localStorage.setItem("tow:sidfot", pick);
       const v = known.includes(pick) ? pick : localStorage.getItem("tow:sidfot");
-      if (known.includes(v)) document.currentScript.parentElement.dataset.variant = v;
+      const footer = document.currentScript.parentElement;
+      if (known.includes(v)) footer.dataset.variant = v;
+      // The light table lies on paper; the others are in ink.
+      footer.dataset.theme = footer.dataset.variant === "bord" ? "light" : "dark";
     })();
   </script>
 
-  <div class="container footer__grid">
+  <div class="footer__bord only-bord">
+    <LightTable>
+      <div class="footer__bordin container">
+        <nav aria-label="Sidfot">
+          <ul role="list" class="footer__bordwords">
+            {links.map(({ href, label }) => {
+              const insta = href === INSTAGRAM_HREF;
+              return <li><a href={href} data-on-table>{insta ? INSTAGRAM : label}</a></li>;
+            })}
+          </ul>
+        </nav>
+        <p class="footer__bordfoot t-label">
+          <a href={CONTACT_EMAIL_HREF} data-on-table>Skriv till mig <span class="t-muted">{CONTACT_EMAIL}</span></a>
+          <span class="t-muted">© {new Date().getFullYear()} Tove Wätte</span>
+        </p>
+      </div>
+    </LightTable>
+  </div>
+
+  <div class="container footer__grid not-bord">
     <div class="footer__sign only-signatur" data-sign>
       <Scribble text="Tove" word="tove" class="footer__hand" />
     </div>
@@ -76,7 +101,7 @@ const prints = [
     ))}
   </div>
 
-  <p class="footer__mark not-ord" aria-hidden="true">TO·W</p>
+  <p class="footer__mark not-ord not-bord" aria-hidden="true">TO·W</p>
 </footer>
 
 <script>
@@ -178,8 +203,60 @@ const prints = [
   .footer:not([data-variant="signatur"]) .only-signatur,
   .footer:not([data-variant="ord"]) .only-ord,
   .footer:not([data-variant="ljusbord"]) .only-ljusbord,
-  .footer[data-variant="ord"] .not-ord {
+  .footer:not([data-variant="bord"]) .only-bord,
+  .footer[data-variant="ord"] .not-ord,
+  .footer[data-variant="bord"] .not-bord {
     display: none;
+  }
+
+  /* bord: a screen of the light table, the pages lying on it. */
+  .footer[data-variant="bord"] {
+    padding-block-start: 0;
+  }
+
+  .footer__bord {
+    position: relative;
+    height: 100svh;
+  }
+
+  .footer__bordin {
+    display: grid;
+    align-content: space-between;
+    height: 100%;
+    padding-block: var(--space-13) var(--space-3);
+  }
+
+  /* Big and heavy in the logo blue, like the handle on the Instagram table; lime under the pointer
+     (its box, under a photo too). */
+  .footer__bordwords a {
+    display: inline-block;
+    font-family: var(--font-sans);
+    font-weight: var(--weight-semibold);
+    font-size: var(--size-display);
+    line-height: var(--lh-display);
+    letter-spacing: var(--tracking-display);
+    color: var(--logo-blue);
+    transition: color var(--duration-233) var(--ease-out);
+  }
+
+  .footer .footer__bordwords a:hover,
+  .footer__bordwords a[data-hover],
+  .footer__bordwords a:focus-visible {
+    color: var(--bg-lime);
+  }
+
+  .footer__bordfoot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .footer__bordfoot a {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding-block: var(--space-1);
   }
 
   .footer__grid {
