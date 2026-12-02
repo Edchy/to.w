@@ -4,7 +4,8 @@
 // positioned parent. Whatever is put inside it (the slot) lies on the table among the photos: about a
 // third of the photos pass over it, the rest under. Links in it marked data-on-table stay links
 // wherever a photo covers them: hovering their box marks them (data-hover), a click in it follows them.
-// Posts link to the profile, the pieces to their pages.
+// Posts link to the profile, the pieces to their pages. fade: which edges end in plain paper (the
+// photos fade out there): leave the edge open where the next table carries the surface on.
 import { getImage } from "astro:assets";
 import trattoria from "../assets/img/instagram/trattoria.jpg";
 import sheep from "../assets/img/instagram/sheep.jpg";
@@ -12,6 +13,9 @@ import flower from "../assets/img/instagram/flower.jpg";
 import blur from "../assets/img/instagram/blur.jpg";
 import { getLabProducts } from "../lab/data";
 import { INSTAGRAM_HREF } from "../config/site";
+
+type Props = { fade?: "both" | "top" | "bottom" | "none" };
+const { fade = "both" } = Astro.props;
 
 const posts = await Promise.all(
   [flower, trattoria, blur, sheep].map(async (src) => ({
@@ -32,7 +36,7 @@ const photos = pieces.flatMap((piece, i) => (i % 3 === 0 && posts[i / 3] ? [post
 for (const post of posts) if (!photos.includes(post)) photos.push(post);
 ---
 
-<div class="ltable" data-ltable>
+<div class="ltable" data-ltable data-fade={fade}>
   <ul role="list" class="ltable__items" aria-hidden="true">
     {photos.map((p) => (
       <li class="ltable__item" data-item data-w={p.width} data-h={p.height}>
@@ -50,39 +54,52 @@ for (const post of posts) if (!photos.includes(post)) photos.push(post);
 <script>
   import { gsap, reduced } from "../lab/motion";
 
-  type Item = { el: HTMLElement; x: number; y: number; w: number; h: number };
+  // Every table on the page is a window onto one surface: one position, one drag. Photos are laid out
+  // in page coordinates, so one sliding out of the foot of one table carries on into the next.
+  type Item = { el: HTMLElement; x: number; y: number };
+  type Table = { el: HTMLElement; items: Item[]; top: number; W: number; H: number; visible: boolean };
 
-  document.querySelectorAll<HTMLElement>("[data-ltable]").forEach((table) => {
-    const list = table.querySelector<HTMLElement>(".ltable__items")!;
-    const links = [...table.querySelectorAll<HTMLAnchorElement>("[data-on-table]")];
+  const tables: Table[] = [...document.querySelectorAll<HTMLElement>("[data-ltable]")].map((el) => ({
+    el,
+    items: [],
+    top: 0,
+    W: 0,
+    H: 0,
+    visible: false,
+  }));
+  let tileW = 0;
+  let tileH = 0;
+  let cell = 0;
 
-    let items: Item[] = [];
-    let tileW = 0;
-    let tileH = 0;
-    let W = 0;
-    let H = 0;
-
-    // A tile of square cells that repeats in every direction. Each cell holds one photo at most, at a
-    // size of its own (from a small print to most of the cell), somewhere inside it, so there is always
-    // paper round it; some cells stay empty. Too few photos to fill the tile: the set repeats.
-    function layout() {
-      W = table.clientWidth;
-      H = table.clientHeight;
+  // A tile of square cells that repeats in every direction. Each cell holds one photo at most, at a
+  // size of its own (from a small print to most of the cell), somewhere inside it, so there is always
+  // paper round it; some cells stay empty. Every table lays out the same tile (same photos, same seed).
+  function layout() {
+    let tallest = 0;
+    for (const t of tables) {
+      const r = t.el.getBoundingClientRect();
+      t.top = r.top + scrollY;
+      t.W = r.width;
+      t.H = r.height;
+      tallest = Math.max(tallest, t.H);
+    }
+    for (const t of tables) {
+      const list = t.el.querySelector<HTMLElement>(".ltable__items")!;
       const originals = [...list.querySelectorAll<HTMLElement>("[data-item]:not([data-clone])")];
       list.querySelectorAll("[data-clone]").forEach((c) => c.remove());
 
       // The margin round a photo and the cell size come from the CSS, resolved to pixels (see .ltable__items).
       const style = getComputedStyle(list);
       const gap = parseFloat(style.columnGap);
-      const cell = parseFloat(style.rowGap);
-      const cols = Math.ceil(W / cell) + 2;
-      const rows = Math.ceil(H / cell) + 2;
+      cell = parseFloat(style.rowGap);
+      const cols = Math.ceil(t.W / cell) + 2;
+      const rows = Math.ceil(tallest / cell) + 2;
 
-      // Seeded, so it is laid out the same on every visit.
+      // Seeded, so it is laid out the same in every table and on every visit.
       let seed = 7;
       const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
       const els = [...originals];
-      items = [];
+      t.items = [];
       let n = 0;
       for (let row = 0; row < rows; row++) {
         for (let col = 0; col < cols; col++) {
@@ -96,8 +113,8 @@ for (const post of posts) if (!photos.includes(post)) photos.push(post);
           }
           n++;
           // Mostly middling, now and then small or large.
-          const t = rand();
-          const size = (cell - gap) * (0.45 + 0.55 * t * t * (3 - 2 * t));
+          const k = rand();
+          const size = (cell - gap) * (0.45 + 0.55 * k * k * (3 - 2 * k));
           const ratio = Number(el.dataset.h) / Number(el.dataset.w) || 1.25;
           const w = ratio > 1 ? size / ratio : size;
           const h = ratio > 1 ? size : size * ratio;
@@ -107,7 +124,7 @@ for (const post of posts) if (!photos.includes(post)) photos.push(post);
           el.style.height = `${h}px`;
           // About a third of the photos pass over what lies on the table, the rest under it.
           el.classList.toggle("is-front", rand() < 0.33);
-          items.push({ el, x, y, w, h });
+          t.items.push({ el, x, y });
         }
       }
       // Originals left over (more photos than cells) wait out of sight.
@@ -115,13 +132,18 @@ for (const post of posts) if (!photos.includes(post)) photos.push(post);
       tileW = cols * cell;
       tileH = rows * cell;
     }
+  }
 
-    // Left alone it drifts slowly; a throw takes over and settles back into the drift.
-    const DRIFT = reduced ? { x: 0, y: 0 } : { x: -0.35, y: -0.2 };
-    const view = { x: 0, y: 0, vx: DRIFT.x, vy: DRIFT.y, scale: 1 };
-    let dragging = false;
-    let moved = 0;
-    let last = { x: 0, y: 0, t: 0 };
+  // Left alone it drifts slowly; a throw takes over and settles back into the drift.
+  const DRIFT = reduced ? { x: 0, y: 0 } : { x: -0.35, y: -0.2 };
+  const view = { x: 0, y: 0, vx: DRIFT.x, vy: DRIFT.y, scale: 1 };
+  let dragging = false;
+  let moved = 0;
+  let last = { x: 0, y: 0, t: 0 };
+
+  for (const t of tables) {
+    const table = t.el;
+    const links = [...table.querySelectorAll<HTMLAnchorElement>("[data-on-table]")];
 
     table.addEventListener("pointerdown", (e) => {
       // From anywhere, links included: a press that moves is a drag, one that doesn't is a click.
@@ -185,40 +207,51 @@ for (const post of posts) if (!photos.includes(post)) photos.push(post);
       true,
     );
 
-    const wrap = (v: number, size: number) => ((v % size) + size) % size;
-
-    layout();
-    addEventListener("resize", layout);
-
     // It only moves while it is on screen.
-    let visible = false;
-    new IntersectionObserver(([entry]) => (visible = entry.isIntersecting)).observe(table);
+    new IntersectionObserver(([entry]) => (t.visible = entry.isIntersecting)).observe(table);
+  }
 
-    const place = () => {
-      const cx = W / 2;
-      const cy = H / 2;
-      for (const item of items) {
-        const x = wrap(item.x + view.x, tileW) - (tileW - W) / 2;
-        const y = wrap(item.y + view.y, tileH) - (tileH - H) / 2;
-        // Held, the table drops back a little round the middle.
-        const sx = cx + (x - cx) * view.scale;
-        const sy = cy + (y - cy) * view.scale;
-        item.el.style.transform = `translate3d(${sx}px, ${sy}px, 0) scale(${view.scale})`;
-      }
-    };
-    place();
+  const wrap = (v: number, size: number) => ((v % size) + size) % size;
 
-    gsap.ticker.add(() => {
-      if (!visible) return;
-      if (!dragging) {
-        view.x += view.vx;
-        view.y += view.vy;
-        // Throws slow down towards the drift, never to a stop.
-        view.vx = DRIFT.x + (view.vx - DRIFT.x) * 0.94;
-        view.vy = DRIFT.y + (view.vy - DRIFT.y) * 0.94;
-      }
-      place();
-    });
+  // Each table shows the part of the surface behind it: page coordinates, less its own top. Held, the
+  // whole surface drops back a little round the middle of the screen.
+  const place = (t: Table) => {
+    const left = t.el.getBoundingClientRect().left;
+    const screenTop = t.top - scrollY;
+    const cx = innerWidth / 2;
+    const cy = innerHeight / 2;
+    for (const item of t.items) {
+      // A cell's room above and to the left, so photos come in from beyond the edges.
+      const x = wrap(item.x + view.x + cell, tileW) - cell;
+      const y = wrap(item.y + view.y - t.top + cell, tileH) - cell;
+      const sx = cx + (left + x - cx) * view.scale - left;
+      const sy = cy + (screenTop + y - cy) * view.scale - screenTop;
+      item.el.style.transform = `translate3d(${sx}px, ${sy}px, 0) scale(${view.scale})`;
+    }
+  };
+
+  layout();
+  tables.forEach(place);
+  addEventListener("resize", () => {
+    layout();
+    tables.forEach(place);
+  });
+  // Images and fonts above can move the tables down after the first layout.
+  addEventListener("load", () => {
+    layout();
+    tables.forEach(place);
+  });
+
+  gsap.ticker.add(() => {
+    if (!tables.some((t) => t.visible)) return;
+    if (!dragging) {
+      view.x += view.vx;
+      view.y += view.vy;
+      // Throws slow down towards the drift, never to a stop.
+      view.vx = DRIFT.x + (view.vx - DRIFT.x) * 0.94;
+      view.vy = DRIFT.y + (view.vy - DRIFT.y) * 0.94;
+    }
+    for (const t of tables) if (t.visible && t.H) place(t);
   });
 </script>
 
@@ -251,11 +284,21 @@ for (const post of posts) if (!photos.includes(post)) photos.push(post);
   .ltable__items {
     position: absolute;
     inset: 0;
-    /* The table ends in plain paper top and bottom, so photos fade out there instead of being cut. */
-    mask-image: linear-gradient(transparent, #000 var(--space-13), #000 calc(100% - var(--space-13)), transparent);
+    /* Where the table ends in plain paper, photos fade out instead of being cut (see fade). */
+    --fade-top: var(--space-13);
+    --fade-bottom: var(--space-13);
+    mask-image: linear-gradient(transparent, #000 var(--fade-top), #000 calc(100% - var(--fade-bottom)), transparent);
     /* Not laid out as a grid: the two gaps only carry the sizes, resolved, to the script. */
     column-gap: var(--ltable-gap);
     row-gap: var(--ltable-cell);
+  }
+
+  .ltable:is([data-fade="bottom"], [data-fade="none"]) .ltable__items {
+    --fade-top: 0px;
+  }
+
+  .ltable:is([data-fade="top"], [data-fade="none"]) .ltable__items {
+    --fade-bottom: 0px;
   }
 
   .ltable__item {

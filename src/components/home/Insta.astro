@@ -1,12 +1,13 @@
 ---
 // Instagram as a light table (LightTable): a screen of her posts and the pieces' photos drifting on
-// their own; drag and throw. @tovewatte large on it, among the photos; it turns lime on hover.
+// their own; drag and throw. @tovewatte large on it, among the photos; it turns lime on hover. Its
+// foot is left open: the footer's table carries the same surface on below it.
 import LightTable from "../LightTable.astro";
 import { INSTAGRAM, INSTAGRAM_HREF } from "../../config/site";
 ---
 
 <section class="insta section" aria-label="Instagram">
-  <LightTable>
+  <LightTable fade="top">
     <a class="insta__handle" href={INSTAGRAM_HREF} data-on-table>{INSTAGRAM}</a>
   </LightTable>
 </section>

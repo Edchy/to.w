@@ -1,8 +1,9 @@
 ---
-// The site footer. It lies under the page and is uncovered as you reach the end. Four versions are
+// The site footer, at the end of the page. Four versions are
 // on trial, picked with ?sidfot=bord|signatur|ord|ljusbord (remembered in this browser):
 //   bord      — (the default) ord on the light table: the pages, and @tovewatte for Instagram, as the
-//               big type among her photos drifting on paper; it takes the place of an Instagram section.
+//               big type among her photos drifting on paper. Its top is left open: under an Instagram
+//               section the two tables are one surface.
 //   signatur  — "Tove" written by hand as the footer opens, the giant mark below.
 //   ord       — the pages themselves as the big type.
 //   ljusbord  — photos scattered over the giant mark; drag and throw them.
@@ -50,7 +51,7 @@ const prints = [
   </script>
 
   <div class="footer__bord only-bord">
-    <LightTable>
+    <LightTable fade="bottom">
       <div class="footer__bordin container">
         <nav aria-label="Sidfot">
           <ul role="list" class="footer__bordwords">
@@ -114,8 +115,7 @@ const prints = [
   if (hand && !reduced) {
     const write = () => {
       if (footer.dataset.variant !== "signatur") return;
-      // The footer is sticky, so it never moves on screen: how far it is uncovered is how close the
-      // scroll is to the end, over the footer's height.
+      // How much of the footer is on screen: how close the scroll is to the end, over its height.
       const end = document.documentElement.scrollHeight - innerHeight;
       const shown = 1 - (end - scrollY) / footer.offsetHeight;
       const p = Math.min(1, Math.max(0, (shown - 0.3) / 0.6));
@@ -187,9 +187,7 @@ const prints = [
 
 <style>
   .footer {
-    position: sticky;
-    inset-block-end: 0;
-    z-index: var(--z-canvas);
+    position: relative;
     display: grid;
     align-content: space-between;
     min-height: 61.8svh;
