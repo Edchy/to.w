@@ -36,10 +36,10 @@ const facts = [
 ].filter(([, v]) => v);
 ---
 
-<Base title={p.title} flush>
+<Base title={p.title}>
   <main class="mono">
     <!-- Opening: the golden split. The name crosses the seam. -->
-    <section class="open">
+    <section class="open container">
       <figure class="open__image photo-reveal">
         <img class="photo" src={hero.src} width={hero.width} height={hero.height} alt={`${p.title}${p.kind ? `, ${p.kind}` : ""} i återvunnet silver`} data-hero-img />
       </figure>
@@ -65,7 +65,7 @@ const facts = [
       </div>
     </section>
 
-    <!-- Close-up across the full width. -->
+    <!-- A second photo, on the right, at a size the photo can carry (--photo-max). -->
     <figure class="macro" data-macro>
       <img src={macro.src} width={macro.width} height={macro.height} alt="" loading="lazy" class="photo" data-macro-img />
     </figure>
@@ -154,13 +154,6 @@ const facts = [
     gsap.from("[data-name]", { yPercent: 40, autoAlpha: 0, duration: 1.597, ease: "expo.out", delay: 0.1 });
     gsap.from("[data-hero-img]", { scale: 1.15, duration: 2.584, ease: "expo.out" });
 
-    // The close-up drifts inside its frame.
-    gsap.fromTo(
-      "[data-macro-img]",
-      { yPercent: -7, scale: 1.2 },
-      { yPercent: 7, scale: 1.2, ease: "none", scrollTrigger: { trigger: "[data-macro]", start: "top bottom", end: "bottom top", scrub: true } },
-    );
-
     // The description darkens word by word as it is read.
     const text = document.querySelector<HTMLElement>("[data-words]");
     if (text) {
@@ -181,31 +174,31 @@ const facts = [
 
 <style>
   /* ── Opening ─────────────────────────────── */
+  /* The photo at its own shape, never wider than it can carry (--photo-max). */
   .open {
     position: relative;
     display: grid;
-    min-height: 100svh;
+    padding-block-start: var(--space-5);
   }
 
   .open__image {
     margin: 0;
     overflow: hidden;
-    height: 61.8svh;
+    border-radius: var(--radius);
   }
 
   .open__image img {
+    display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
+    height: auto;
   }
 
+  /* Phone: the name follows the photo, pulled up so its top 62% lies over it. */
   .open__name {
     --seam-y: 62%;
-    --seam-x: 0;
-    position: absolute;
+    position: relative;
     z-index: var(--z-content);
-    inset-block-start: calc(61.8svh - var(--lh-display) * 0.62);
-    inset-inline-start: var(--margin);
+    margin-block-start: calc(var(--lh-display) * -0.62);
     display: grid;
     font-size: var(--size-display);
     line-height: var(--lh-display);
@@ -235,7 +228,7 @@ const facts = [
     display: grid;
     align-content: end;
     gap: var(--space-3);
-    padding: var(--space-8) var(--margin) var(--space-13);
+    padding-block: var(--space-5) var(--space-13);
   }
 
   .buy {
@@ -261,16 +254,16 @@ const facts = [
 
   /* ── Close-up ────────────────────────────── */
   .macro {
-    margin: 0;
-    height: 61.8svh;
+    max-width: var(--photo-max);
+    margin: var(--space-13) var(--margin) 0 auto;
     overflow: hidden;
+    border-radius: var(--radius);
   }
 
   .macro img {
+    display: block;
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transform: scale(1.2);
+    height: auto;
   }
 
   /* ── Story ───────────────────────────────── */
@@ -299,11 +292,13 @@ const facts = [
     grid-column: 1 / -1;
   }
 
+  /* At their own shape (a crop would blow them up), no wider than they can carry. */
   .pair img {
+    display: block;
     width: 100%;
+    max-width: var(--photo-max);
     height: auto;
-    aspect-ratio: 1 / var(--phi-sqrt);
-    object-fit: cover;
+    border-radius: var(--radius);
   }
 
   /* ── Ledger ──────────────────────────────── */
@@ -348,6 +343,7 @@ const facts = [
     aspect-ratio: 1 / var(--phi-sqrt);
     object-fit: cover;
     scroll-snap-align: start;
+    border-radius: var(--radius);
   }
 
   /* ── Next ────────────────────────────────── */
@@ -415,20 +411,20 @@ const facts = [
 
   /* ── Wider screens: the golden split ─────── */
   @media (min-width: 768px) {
+    /* The golden split, the photo's side no wider than --photo-max. */
     .open {
-      grid-template-columns: var(--split-major) var(--split-minor);
-      height: 100svh;
+      --photo-w: min((100% - 2 * var(--margin)) * 0.618, var(--photo-max));
+      grid-template-columns: min(var(--split-major), var(--photo-max)) 1fr;
+      column-gap: var(--space-5);
+      align-items: start;
     }
 
-    .open__image {
-      height: 100%;
-    }
-
-    /* Wider: the seam is vertical, 2.2ch into the name. */
+    /* Wider: the seam is vertical, 2.2ch into the name, at the photo's right edge. */
     .open__name {
-      inset-block-start: auto;
+      position: absolute;
+      margin: 0;
       inset-block-end: var(--space-13);
-      inset-inline-start: calc(var(--split-major) - 2.2ch);
+      inset-inline-start: calc(var(--margin) + var(--photo-w) - 2.2ch);
       font-size: var(--type-9);
       line-height: round(up, var(--type-9), var(--baseline));
       white-space: nowrap;
