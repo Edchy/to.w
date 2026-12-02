@@ -27,12 +27,16 @@ import { INSTAGRAM_HREF } from "../config/site";
 type Props = { fade?: "both" | "top" | "bottom" | "none" };
 const { fade = "both" } = Astro.props;
 
+// The dark ones (night, dusk, black grounds) always lie under what is on the table: over the words
+// they would read as a black hole in them.
+const dark = [flower, moon, workbench, forest, rings, hands, dusk];
 const posts = await Promise.all(
   [flower, moon, workbench, trattoria, forest, rings, blur, valley, hands, sheep, dusk, branch, field, peak].map(async (src) => ({
     src: (await getImage({ src, width: 700 })).src,
     width: src.width,
     height: src.height,
     href: INSTAGRAM_HREF,
+    dark: dark.includes(src),
   })),
 );
 // Her pink bird among them: a drawing, lying on the table as it is (no corners, linking nowhere).
@@ -47,6 +51,7 @@ const photos = [...posts.slice(0, 5), drawing, ...posts.slice(5)];
         class:list={["ltable__item", { "is-cut": "cut" in p }]}
         style={"cut" in p ? `--src: url(${p.src})` : undefined}
         data-item
+        data-under={"dark" in p && p.dark ? "" : undefined}
         data-w={p.width}
         data-h={p.height}
       >
@@ -139,8 +144,10 @@ const photos = [...posts.slice(0, 5), drawing, ...posts.slice(5)];
           const y = row * cell + gap / 2 + (cell - gap - h) * rand();
           el.style.width = `${w}px`;
           el.style.height = `${h}px`;
-          // About a third of the photos pass over what lies on the table, the rest under it.
-          el.classList.toggle("is-front", rand() < 0.33);
+          // Some photos pass over what lies on the table (about half the light, smaller ones), the rest
+          // under it; never a dark one, nor a large one (it would cover too much of the words).
+          const front = rand() < 0.5;
+          el.classList.toggle("is-front", front && !("under" in el.dataset) && k < 0.75);
           t.items.push({ el, x, y });
         }
       }
@@ -353,18 +360,12 @@ const photos = [...posts.slice(0, 5), drawing, ...posts.slice(5)];
   }
 
   /* What lies on the table: over the photos under it (it comes after them), under the ones marked
-     front. No z-index of its own, so it is not a layer apart: its text can blend with the photos it
-     lies on. It lets presses through to the table (and the photos under it), except on its links. */
+     front. It lets presses through to the table (and the photos under it), except on its links. Its
+     text stays its own colour over the photos (no blend: a dark photo under it would black it out). */
   .ltable__over {
     position: relative;
     min-height: inherit;
     pointer-events: none;
-  }
-
-  /* Text on the table is printed onto the photos: where one lies under it, the photo shows through
-     the letters, darkened, as ink on a print would. */
-  .ltable__over > :global(*) {
-    mix-blend-mode: multiply;
   }
 
   .ltable__over :global(a) {
