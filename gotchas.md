@@ -38,3 +38,10 @@ Text drawn on a transparent 2D canvas keeps its antialiasing in the alpha channe
 of edge pixels are full strength (WebGL uploads them un-premultiplied). Reading coverage from `.r`
 gives hard, stair-stepped edges. Use `.a` for coverage. Also size the canvas for the card's largest
 on-screen size × devicePixelRatio (2048 wide for the product room), or close-ups go soft.
+
+## Product room: text must stand clear of every colour it touches
+Made twice: the price on the arch, then the name behind the circle, both in the shape's own colour, so
+the text vanished where they met. A card's text touches its ground AND its shape (and the blues
+--logo-blue / --bg-cobalt read as one). The colours are now chosen in code (`colours(i)` in
+ProductRoom: the shape is the palette colour with the most contrast against the text), so no fixed
+pairing can bring it back. Before placing text over anything, list every colour under it and check each.

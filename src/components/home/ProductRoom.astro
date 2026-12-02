@@ -65,11 +65,27 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
   const PALETTE = ["--bg-cobalt", "--bg-tomato", "--bg-lime", "--bg-pink", "--bg-ochre"];
   // The text on each ground: another colour, never black (as on the collab cards).
   const TEXT_ON: Record<string, string> = {
-    "--bg-cobalt": "--bg-pink",
+    "--bg-cobalt": "--bg-lime",
     "--bg-tomato": "--bg-lime",
     "--bg-lime": "--logo-blue",
     "--bg-pink": "--logo-blue",
     "--bg-ochre": "--bg-cobalt",
+  };
+  // Each card's three colours. The name runs behind the shape, so the shape must stand clear of the
+  // text: of the palette's other colours (not the ground), the one with the most contrast against it.
+  const luminance = (token: string) => {
+    const c = tokenColor(token).convertSRGBToLinear();
+    return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+  };
+  const contrast = (a: string, b: string) => {
+    const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m);
+    return (x + 0.05) / (y + 0.05);
+  };
+  const colours = (i: number) => {
+    const ground = PALETTE[(i + 2) % PALETTE.length];
+    const text = TEXT_ON[ground];
+    const shape = PALETTE.filter((c) => c !== ground).sort((a, b) => contrast(b, text) - contrast(a, text))[0];
+    return { ground, text, shape };
   };
 
   document.querySelectorAll<HTMLElement>("[data-proom]").forEach((section) => {
@@ -89,7 +105,6 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     const paper = tokenColor("--color-bg");
     renderer.setClearColor(paper);
-    const palette = PALETTE.map(tokenColor);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 60);
@@ -261,11 +276,11 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
         uTime: { value: 0 },
         uNear: { value: 0 },
         uFog: { value: 0 },
-        uColor: { value: palette[i % palette.length] },
-        uColor2: { value: palette[(i + 2) % palette.length] },
+        uColor: { value: tokenColor(colours(i).shape) },
+        uColor2: { value: tokenColor(colours(i).ground) },
         uPaper: { value: paper },
         uInk: { value: ink },
-        uText: { value: tokenColor(TEXT_ON[PALETTE[(i + 2) % PALETTE.length]]) },
+        uText: { value: tokenColor(colours(i).text) },
         uLabel: { value: label(piece) },
       };
       const mesh = new THREE.Mesh(
