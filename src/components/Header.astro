@@ -6,13 +6,14 @@ import { CONTACT_EMAIL, CONTACT_EMAIL_HREF, INSTAGRAM_HREF } from "../config/sit
 import { pagePhoto } from "../lib/pagePhotos";
 
 const path = Astro.url.pathname;
+// The page you're on doesn't bring its photo.
 const links = await Promise.all(
   [
     { href: "/smycken/", label: "Smycken" },
     { href: "/lab/workshop/", label: "Workshop" },
     { href: "/lab/om/", label: "Lite om mig" },
     { href: INSTAGRAM_HREF, label: "Instagram", external: true },
-  ].map(async (link) => ({ ...link, photo: await pagePhoto(link.href) })),
+  ].map(async (link) => ({ ...link, photo: link.href === path ? undefined : await pagePhoto(link.href) })),
 );
 ---
 

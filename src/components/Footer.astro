@@ -29,8 +29,8 @@ const { table = false } = Astro.props;
 const Wrap = table ? LightTable : "div";
 const wrapProps = table ? { fade: "bottom" as const } : {};
 
-// The page you're on doesn't bring its photo (a study, /lab/om-c/, counts as its page, /lab/om/).
-const here = Astro.url.pathname.replace(/-[a-z]\/$/, "/");
+// The page you're on doesn't bring its photo.
+const here = Astro.url.pathname;
 const links = await Promise.all(
   [
     { href: "/smycken/", label: "Smycken" },
