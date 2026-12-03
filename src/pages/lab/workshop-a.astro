@@ -32,8 +32,8 @@ const lines: Record<number, string> = {
     <section class="evening__photos container" aria-label="Bilder från en kväll">
       {photos.map((photo, i) => (
         <>
-          <figure class="photo-reveal" style={`--at: ${place[i]}`}>
-            <Image class="photo" src={photo.src} alt={photo.alt} widths={[800, 1600]} sizes="(min-width: 768px) 60vw, 100vw" />
+          <figure style={`--at: ${place[i]}`}>
+            <Image src={photo.src} alt={photo.alt} widths={[800, 1600]} sizes="(min-width: 768px) 60vw, 100vw" />
           </figure>
           {lines[i] && <p class="evening__line">{lines[i]}</p>}
         </>
@@ -84,10 +84,12 @@ const lines: Record<number, string> = {
     grid-column: 1 / -1;
   }
 
+  /* Grey and still: no colour on hover here (not .photo). */
   .evening__photos img {
     display: block;
     width: 100%;
     height: auto;
+    filter: var(--photo-filter-rest);
   }
 
   .evening__line {
