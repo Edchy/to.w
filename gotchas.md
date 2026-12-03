@@ -60,3 +60,6 @@ In a scoped `<style>`, `.a:not(:global(.b))` is left as-is: an invalid selector 
 
 ## Swapped an image, the page still shows the old one (dev)
 In `astro dev`, a processed image (`getImage`) keeps the same `/_image?…` address when its source file changes, so the browser shows its cached copy. A built site names files by content, so it's dev-only. After replacing an image: hard reload (Cmd+Shift+R) or disable the cache in DevTools before judging it.
+
+## An edited page's styles don't change in dev (stale style module)
+Sometimes Astro's dev server keeps serving an old `…astro?astro&type=style…` module after an edit (seen on a newly created page edited soon after). The HTML has the new CSS, the browser applies the old. Check with `curl "http://localhost:4400/src/pages/<page>.astro?astro&type=style&index=0&lang.css"`; if it's old, restart the dev server.
