@@ -15,10 +15,6 @@ const products = await getLabProducts(1400);
 ---
 
 <Base flush footerTable>
-  <!-- A study: ?eyebrow shows a small centred label over each section (.eyebrow, global.css). -->
-  <script is:inline>
-    if (new URLSearchParams(location.search).has("eyebrow")) document.documentElement.dataset.eyebrow = "";
-  </script>
   <RingMark sequence="gather" tone="blue" scribble="silversmycken" smile />
 
   <div class="rest">

@@ -44,8 +44,8 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
   <div class="proom__track" style={`height: ${walk}`} data-proom-track hidden>
     <div class="proom__stage">
       <canvas class="proom__canvas" data-proom-canvas aria-hidden="true"></canvas>
-      <!-- The eyebrow (study) stays with the room while you walk it. -->
-      <p class="eyebrow t-label proom__eyebrow" aria-hidden="true">Smycken</p>
+      <!-- The eyebrow stays with the room while you walk it. -->
+      <p class="section-eyebrow t-label proom__eyebrow" aria-hidden="true">Smycken</p>
       <a class="proom__now container" data-proom-link href={`/smycken/${pieces[0]?.slug}/`}>
         <span class="t-label proom__ny visually-hidden" data-proom-ny hidden={!pieces[0]?.isNew}>Ny</span>
         <span class="t-title visually-hidden" data-proom-name>{pieces[0]?.title}</span>
@@ -496,7 +496,7 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
   }
 
   /* In the room's still screen, centred under the header (over the corridor, not over a card's words). */
-  :global([data-eyebrow]) .proom__eyebrow {
+  .proom__eyebrow {
     position: absolute;
     z-index: var(--z-content);
     inset-block-start: calc(var(--header-height) + var(--space-3));
