@@ -2,21 +2,10 @@
 // Nyheter: the new pieces as cards that stack. Each one fills the screen; the next slides up over it
 // while the one beneath sinks back a little.
 import type { LabProduct } from "../../lab/data";
+import { short } from "../../lib/text";
 
 type Props = { products: LabProduct[] };
 const fresh = Astro.props.products.filter((p) => p.isNew);
-
-// A long description is cut to the whole sentences that fit; the full text is on the piece's page.
-const MAX = 160;
-const short = (text: string) => {
-  if (text.length <= MAX) return text;
-  let out = "";
-  for (const { segment } of new Intl.Segmenter("sv", { granularity: "sentence" }).segment(text)) {
-    if ((out + segment).trim().length > MAX) break;
-    out += segment;
-  }
-  return out.trim() || `${text.slice(0, text.lastIndexOf(" ", MAX))}…`;
-};
 ---
 
 <section class="new" aria-labelledby="new-title">
