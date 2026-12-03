@@ -57,7 +57,8 @@ const pieces = await Promise.all(
     for (const el of document.querySelectorAll<HTMLElement>("[data-fit]")) {
       const box = el.parentElement!.clientWidth;
       el.style.fontSize = "100px";
-      const size = Math.min(0.2 * box, (0.66 * box * 100) / el.scrollWidth);
+      // At most 56% of the poster's width, and no taller than 16% of it.
+      const size = Math.min(0.16 * box, (0.56 * box * 100) / el.scrollWidth);
       el.style.fontSize = `${size}px`;
     }
   };
@@ -72,7 +73,8 @@ const pieces = await Promise.all(
 
   .posters__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    /* At least --space-21 + --space-5 (208px) wide: five across a laptop screen. */
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--space-21) + var(--space-5))), 1fr));
     gap: var(--space-3);
   }
 
