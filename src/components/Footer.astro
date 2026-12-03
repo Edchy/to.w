@@ -13,6 +13,7 @@
 // "Kontakt" button instead.
 import { Image } from "astro:assets";
 import Scribble from "./Scribble.astro";
+import { pagePhoto } from "../lib/pagePhotos";
 import LightTable from "./LightTable.astro";
 import { CONTACT_EMAIL, CONTACT_EMAIL_HREF, INSTAGRAM_HREF } from "../config/site";
 import flower from "../assets/img/instagram/flower.jpg";
@@ -28,12 +29,14 @@ const { table = false } = Astro.props;
 const Wrap = table ? LightTable : "div";
 const wrapProps = table ? { fade: "bottom" as const } : {};
 
-const links = [
-  { href: "/smycken/", label: "Smycken" },
-  { href: "/lab/workshop/", label: "Workshop" },
-  { href: "/lab/om/", label: "Lite om mig" },
-  { href: INSTAGRAM_HREF, label: "Instagram ↗" },
-];
+const links = await Promise.all(
+  [
+    { href: "/smycken/", label: "Smycken" },
+    { href: "/lab/workshop/", label: "Workshop" },
+    { href: "/lab/om/", label: "Lite om mig" },
+    { href: INSTAGRAM_HREF, label: "Instagram ↗" },
+  ].map(async (link) => ({ ...link, photo: await pagePhoto(link.href) })),
+);
 // Where each print lands on the table (% of the footer) and how it lies.
 const prints = [
   { src: flower, x: 4, y: 8, r: -6 },
@@ -60,13 +63,15 @@ const prints = [
     })();
   </script>
 
+  <!-- The big words bring their photos, as in the menu (lib/hoverPhoto.ts). -->
+  <img class="hover-photo" alt="" aria-hidden="true" data-footer-photo />
   <div class="footer__bord only-bord">
     <Wrap {...wrapProps}>
       <div class:list={["footer__bordin container", { "is-calm": !table }]}>
         <nav aria-label="Sidfot">
           <ul role="list" class="footer__bordwords">
-            {links.map(({ href, label }) => (
-              <li><a class="mark mark--lime" href={href} data-on-table>{href === INSTAGRAM_HREF ? "Instagram" : label}</a></li>
+            {links.map(({ href, label, photo }) => (
+              <li><a class="mark mark--lime" href={href} data-photo={photo} data-on-table>{href === INSTAGRAM_HREF ? "Instagram" : label}</a></li>
             ))}
           </ul>
         </nav>
@@ -119,8 +124,10 @@ const prints = [
 
 <script>
   import { reduced } from "../lab/motion";
+  import { hoverPhoto } from "../lib/hoverPhoto";
 
   const footer = document.querySelector<HTMLElement>("[data-footer]")!;
+  hoverPhoto(footer.querySelector(".footer__bordwords")!, footer.querySelector<HTMLImageElement>("[data-footer-photo]")!);
 
   // signatur: the pen follows how far the footer is uncovered.
   const hand = footer.querySelector<SVGSVGElement>(".footer__hand");
@@ -265,6 +272,7 @@ const prints = [
   /* Big in the logo blue, in the display serif; marked under the pointer (its box, under a photo too).
      Each link the whole row: hovered and clicked anywhere along it, not only on the word. */
   .footer__bordwords a {
+    position: relative;
     display: block;
     font-family: var(--font-display);
     font-weight: var(--weight-display);
@@ -274,6 +282,15 @@ const prints = [
     color: var(--logo-blue);
   }
 
+
+  /* As in the menu: hovering one word quiets the others; the hovered one lies over its photo. */
+  .footer__bordwords:has(a:hover) a:not(:hover) {
+    color: var(--color-fg-muted);
+  }
+
+  .footer__bordwords a:hover {
+    z-index: calc(var(--z-content) + 1);
+  }
 
   .footer__bordfoot {
     display: flex;

@@ -2,21 +2,18 @@
 // The site header: the mark and "Meny" (plus the cart once something is in it). It slides away while
 // you scroll down and comes back as soon as you scroll up. The menu is the whole screen: the pages as
 // huge words, each one bringing a photo of its own that follows the cursor.
-import { getImage } from "astro:assets";
-import { CONTACT_EMAIL, CONTACT_EMAIL_HREF } from "../config/site";
-import pendant from "../assets/img/collaboration/DSC_7961.avif";
-import workbench from "../assets/img/instagram/workbench.jpg";
-import portrait from "../assets/img/om/portrait.avif";
-import flower from "../assets/img/instagram/flower.jpg";
+import { CONTACT_EMAIL, CONTACT_EMAIL_HREF, INSTAGRAM_HREF } from "../config/site";
+import { pagePhoto } from "../lib/pagePhotos";
 
 const path = Astro.url.pathname;
-const photo = async (src: ImageMetadata) => (await getImage({ src, width: 800, format: "webp" })).src;
-const links = [
-  { href: "/smycken/", label: "Smycken", photo: await photo(pendant) },
-  { href: "/lab/workshop/", label: "Workshop", photo: await photo(workbench) },
-  { href: "/lab/om/", label: "Lite om mig", photo: await photo(portrait) },
-  { href: "https://instagram.com/tovewatte", label: "Instagram", photo: await photo(flower), external: true },
-];
+const links = await Promise.all(
+  [
+    { href: "/smycken/", label: "Smycken" },
+    { href: "/lab/workshop/", label: "Workshop" },
+    { href: "/lab/om/", label: "Lite om mig" },
+    { href: INSTAGRAM_HREF, label: "Instagram", external: true },
+  ].map(async (link) => ({ ...link, photo: await pagePhoto(link.href) })),
+);
 ---
 
 <header class="header container" data-header>
@@ -37,7 +34,7 @@ const links = [
 </header>
 
 <dialog class="menu" id="meny" aria-label="Meny" data-menu data-theme="dark" tabindex="-1">
-  <img class="menu__photo" alt="" aria-hidden="true" data-menu-photo />
+  <img class="hover-photo" alt="" aria-hidden="true" data-menu-photo />
   <div class="menu__bar container">
     <!-- The same wordmark as the header's, in lime on the menu's ink. -->
     <a class="header__mark menu__mark mark" href="/lab/bygge/" aria-label="TO·W, startsida"
@@ -65,6 +62,7 @@ const links = [
 <script>
   import { count, onChange, open as openCart } from "../scripts/cart";
   import { lenis } from "../lab/motion";
+  import { hoverPhoto } from "../lib/hoverPhoto";
 
   const headerCart = document.querySelector<HTMLButtonElement>(".header__cart")!;
   const render = () => {
@@ -113,36 +111,7 @@ const links = [
   );
 
   // The photo of the word under the pointer follows it, a little behind; leaving the word lets it go.
-  const img = menu.querySelector<HTMLImageElement>("[data-menu-photo]")!;
-  let x = 0;
-  let y = 0;
-  let tx = 0;
-  let ty = 0;
-  let raf = 0;
-  const follow = () => {
-    x += (tx - x) * 0.14;
-    y += (ty - y) * 0.14;
-    img.style.translate = `calc(${x}px - 50%) calc(${y}px - 50%)`;
-    img.style.rotate = `${Math.max(-8, Math.min(8, (tx - x) * 0.05))}deg`;
-    raf = menu.open ? requestAnimationFrame(follow) : 0;
-  };
-  menu.addEventListener("pointermove", (e) => {
-    tx = e.clientX;
-    ty = e.clientY;
-    if (!raf) raf = requestAnimationFrame(follow);
-  });
-  menu.querySelectorAll<HTMLAnchorElement>("[data-photo]").forEach((link) => {
-    link.addEventListener("pointerenter", (e) => {
-      if (e.pointerType !== "mouse") return;
-      if (!img.classList.contains("is-on")) {
-        x = tx = e.clientX;
-        y = ty = e.clientY;
-      }
-      img.src = link.dataset.photo!;
-      img.classList.add("is-on");
-    });
-    link.addEventListener("pointerleave", () => img.classList.remove("is-on"));
-  });
+  hoverPhoto(menu, menu.querySelector<HTMLImageElement>("[data-menu-photo]")!);
 
   // Away on the way down, back on the way up (and always at the top, and while it has focus).
   const header = document.querySelector<HTMLElement>("[data-header]")!;
@@ -419,31 +388,6 @@ const links = [
     gap: var(--space-2);
     padding-block: var(--space-3) var(--space-5);
     color: var(--color-fg-muted);
-  }
-
-  .menu__photo {
-    position: fixed;
-    inset: 0 auto auto 0;
-    width: var(--space-34);
-    aspect-ratio: 1 / var(--phi);
-    object-fit: cover;
-    pointer-events: none;
-    opacity: 0;
-    scale: 0.618;
-    transition:
-      opacity var(--duration-233) var(--ease-out),
-      scale var(--duration-377) var(--ease-out);
-  }
-
-  .menu__photo:global(.is-on) {
-    opacity: 1;
-    scale: 1;
-  }
-
-  @media (hover: none) {
-    .menu__photo {
-      display: none;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {

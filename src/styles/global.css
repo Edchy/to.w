@@ -325,3 +325,31 @@ html[data-debug-grid] .debug-grid {
 .debug-grid__columns > span {
   background: color-mix(in oklch, var(--color-fg) 5%, transparent);
 }
+
+/* A photo brought by a big word under the pointer (see lib/hoverPhoto.ts: the menu, the footer): it
+   follows the pointer, growing in as it comes and fading as it goes. Mouse only. */
+.hover-photo {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: var(--z-content);
+  width: var(--space-34);
+  aspect-ratio: 1 / var(--phi);
+  object-fit: cover;
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.618;
+  transition:
+    opacity var(--duration-233) var(--ease-out),
+    scale var(--duration-377) var(--ease-out);
+}
+
+.hover-photo.is-on {
+  opacity: 1;
+  scale: 1;
+}
+
+@media (hover: none) {
+  .hover-photo {
+    display: none;
+  }
+}
