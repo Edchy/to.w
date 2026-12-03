@@ -24,6 +24,7 @@ import peak from "../assets/img/instagram/peak.jpg";
 import fingers from "../assets/img/instagram/DSC_7933.avif";
 import water from "../assets/img/instagram/DSC_8013.avif";
 import palm from "../assets/img/instagram/DSC_8015.avif";
+import ringHands from "../assets/img/hero/hands.webp";
 import bird from "../assets/img/illustrations/bird.webp";
 import { INSTAGRAM_HREF } from "../config/site";
 
@@ -34,7 +35,7 @@ const { fade = "both" } = Astro.props;
 // they would read as a black hole in them.
 const dark = [flower, moon, workbench, forest, rings, hands, dusk, water, palm];
 const posts = await Promise.all(
-  [flower, moon, workbench, trattoria, forest, rings, blur, valley, hands, sheep, dusk, branch, field, peak, fingers, water, palm].map(async (src) => ({
+  [flower, moon, workbench, trattoria, forest, rings, blur, valley, hands, sheep, dusk, branch, ringHands, field, peak, fingers, water, palm].map(async (src) => ({
     src: (await getImage({ src, width: 700 })).src,
     width: src.width,
     height: src.height,
