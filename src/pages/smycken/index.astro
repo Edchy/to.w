@@ -73,9 +73,11 @@ const pieces = await Promise.all(
 
   .posters__grid {
     display: grid;
-    /* At least --space-21 + --space-5 (208px) wide: five across a laptop screen. */
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--space-21) + var(--space-5))), 1fr));
-    gap: var(--space-3);
+    /* Airy: each poster a set size (--space-21 + --space-8, 232px; the whole width on a phone), at least
+       --space-8 apart, and the room left over goes between them, not into them. */
+    grid-template-columns: repeat(auto-fill, min(100%, calc(var(--space-21) + var(--space-8))));
+    justify-content: space-between;
+    gap: var(--space-13) var(--space-8);
   }
 
   /* One poster: sizes in its own width (cqw), like the front page's cards (1% of the width = 1cqw). */
