@@ -1,6 +1,7 @@
 ---
 // Om, study C, "Text and photos": the greeting; then each paragraph beside a photo,
-// alternating sides like a magazine spread: filing by hand, the wax ring, the portrait, the set table.
+// alternating sides like a magazine spread: her hands, the torch at the bench, the portrait, a palm
+// full of rings (her own photos, from the light table).
 import "lenis/dist/lenis.css";
 import { Image } from "astro:assets";
 import Base from "../../layouts/Base.astro";
@@ -8,13 +9,13 @@ import Greeting from "../../components/om/Greeting.astro";
 import { CONTACT_EMAIL_HREF } from "../../config/site";
 import { intro, casting, recycled, closing } from "../../data/om";
 import portrait from "../../assets/img/om/portrait.avif";
-import filing from "../../assets/img/workshop/DSC_7729.avif";
-import wax from "../../assets/img/workshop/DSC_7700.avif";
-import table from "../../assets/img/workshop/DSC_7707.avif";
+import hands from "../../assets/img/instagram/hands.jpg";
+import bench from "../../assets/img/instagram/workbench.jpg";
+import palm from "../../assets/img/instagram/DSC_8015.avif";
 
 const spreads = [
-  { photo: filing, alt: "Händer filar på en vaxmodell vid ett arbetsbord.", text: intro },
-  { photo: wax, alt: "En blå vaxmodell av en ring på ett litet fat.", text: casting },
+  { photo: hands, alt: "Två händer med silverringar, knäppta.", text: intro },
+  { photo: bench, alt: "En lödlåga värmer silver på ett arbetsbord, bredvid två ringar.", text: casting },
   { photo: portrait, alt: "Tove Wätte håller händerna framför ansiktet och bär flera silverringar.", text: recycled },
 ];
 ---
@@ -36,7 +37,7 @@ const spreads = [
       }
       <div class="spread" data-side="right">
         <figure class="spread__photo photo-reveal">
-          <Image class="photo" src={table} alt="Ett dukat långbord med verktyg, inför en workshop." widths={[600, 1200]} sizes="(min-width: 768px) 40vw, 100vw" />
+          <Image class="photo" src={palm} alt="En öppen handflata full av silverringar." widths={[600, 1200]} sizes="(min-width: 768px) 40vw, 100vw" />
         </figure>
         <p class="t-lead spread__text">{closing.before}<a class="mark" href={CONTACT_EMAIL_HREF}>{closing.link}</a>{closing.after}</p>
       </div>
