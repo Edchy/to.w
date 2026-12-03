@@ -876,8 +876,17 @@ import { formatPrice } from "../config/shop";
   }
 
   /* With a scribble the mark stands a little higher, to leave a line for it underneath. */
+  /* With the scribble, the mark and the scribble are one composition, sized as one in a single unit
+     (--hero-u): 1% of the screen's width, or less on a short screen, so that the whole of it (the
+     mark, 0.9 of its size tall, its foot 19 units up for the scribble under it) fits under the header.
+     So the two always keep their proportions. (One-off numbers: the composition's own.) */
+  .hero[data-scribbled] {
+    --hero-u: min(1vw, (100svh - var(--header-height) - var(--space-3)) / (36 * 0.9 + 19));
+  }
+
   .hero[data-scribbled] .hero__word {
-    --hero-word-end: var(--space-34);
+    --hero-word-end: calc(19 * var(--hero-u));
+    font-size: calc(36 * var(--hero-u));
   }
 
   /* Big, across the foot of the mark and over the ring, like pen scrawled on the screen. */
@@ -886,11 +895,10 @@ import { formatPrice } from "../config/shop";
     /* Above the ring's canvas, below the header. */
     z-index: calc(var(--z-header) - 1);
     inset-inline-start: 50%;
-    /* The page's rhythm (see .section), one step more for the hero, the biggest thing on the page:
-       --space-21 under its last line. */
-    inset-block-end: var(--space-21);
-    /* One-off: sized to the viewport like the mark. */
-    width: 50vw;
+    /* 12 units under its last line (about --space-21 at full size, the page's rhythm one step up). */
+    inset-block-end: calc(12 * var(--hero-u));
+    /* In the composition's unit, so it shrinks with the mark. */
+    width: calc(50 * var(--hero-u));
     translate: -44% 0;
     rotate: -5deg;
     color: var(--color-fg);
