@@ -1,21 +1,13 @@
 ---
 // Workshop, study C, "Light table": the title and whether it runs lie on the light table among the
 // evening's photos, drifting; drag it and throw it; in the logo blue, which holds over the dark photos.
-// Below: the welcome, big; the price and the places as large as the title; the evening in two steps
-// (wax, then silver) beside what's included; the form.
+// Below: the welcome, big; then the course (components/workshop/Course.astro).
 import "lenis/dist/lenis.css";
 import Base from "../../layouts/Base.astro";
 import LightTable from "../../components/LightTable.astro";
 import Notice from "../../components/workshop/Notice.astro";
-import Signup from "../../components/workshop/Signup.astro";
-import { course, evening, openDates } from "../../data/workshop";
-import { spotsLabel } from "../../data/courses";
-
-// The two paragraphs are the two halves of it: her wax, then her silver.
-const steps = [
-  { title: "Du formar den i vax.", text: course.body[0] },
-  { title: "Jag gjuter den i silver.", text: course.body[1] },
-];
+import Course from "../../components/workshop/Course.astro";
+import { course, evening } from "../../data/workshop";
 ---
 
 <Base title="Workshop" flush>
@@ -31,38 +23,11 @@ const steps = [
       <p class="table__statement">{course.intro}</p>
     </section>
 
-    <section class="table__facts container">
-      <dl>
-        <div><dt class="t-label">Pris</dt><dd class="table__big">{course.price}</dd></div>
-        <div><dt class="t-label">Platser</dt><dd class="table__big">{spotsLabel(course.spots, openDates.length > 1)}</dd></div>
-        {course.place && <div><dt class="t-label">Plats</dt><dd class="table__big">{course.place}</dd></div>}
-      </dl>
-    </section>
-
-    <section class="table__steps container">
-      {steps.map((step) => (
-        <div class="table__step">
-          <h2 class="table__h3">{step.title}</h2>
-          <p class="t-body">{step.text}</p>
-        </div>
-      ))}
-      <div class="table__step">
-        <h2 class="table__h3">I priset ingår.</h2>
-        <ul role="list" class="t-body table__includes">{course.includes.map((item) => <li>{item}</li>)}</ul>
-      </div>
-    </section>
-
-    <section class="table__signup" data-theme="dark">
-      <div class="table__signin container">
-        <h2 class="table__h2">Anmäl intresse</h2>
-        <Signup />
-      </div>
-    </section>
+    <Course />
   </main>
 </Base>
 
 <style>
-
   /* Blue: black type vanished over the darkest photos. */
   .table__head {
     display: grid;
@@ -74,10 +39,7 @@ const steps = [
   }
 
   .table__title,
-  .table__h2,
-  .table__statement,
-  .table__big,
-  .table__h3 {
+  .table__statement {
     font-family: var(--font-display);
     font-weight: var(--weight-display);
     letter-spacing: var(--tracking-display);
@@ -94,96 +56,5 @@ const steps = [
     line-height: round(up, calc(var(--type-5) * var(--leading-heading)), var(--baseline));
     max-width: 24ch;
     padding-block: var(--space-13);
-  }
-
-  .table__facts dl {
-    display: grid;
-    gap: var(--space-8);
-    padding-block: var(--space-8);
-    border-block: var(--border-hairline) solid var(--color-rule-strong);
-  }
-
-  .table__facts dl > div {
-    display: grid;
-    gap: var(--space-2);
-  }
-
-  .table__big {
-    font-size: var(--type-6);
-    line-height: round(up, calc(var(--type-6) * var(--leading-heading)), var(--baseline));
-  }
-
-  .table__steps {
-    display: grid;
-    gap: var(--space-8);
-    padding-block: var(--space-13);
-  }
-
-  .table__step {
-    display: grid;
-    gap: var(--space-3);
-    align-content: start;
-  }
-
-  .table__h3 {
-    font-size: var(--type-3);
-    line-height: round(up, calc(var(--type-3) * var(--leading-heading)), var(--baseline));
-  }
-
-  .table__includes {
-    display: grid;
-    gap: var(--space-1);
-  }
-
-  .table__includes li::before {
-    content: "— ";
-  }
-
-  /* The form on a ground of its own: the logo blue, as the title above. Its muted type and rules lighter
-     than the dark theme's, to read on blue; the button white with blue type. */
-  .table__signup {
-    --color-bg: var(--logo-blue);
-    --color-fg-muted: var(--mono-2);
-    --color-rule-strong: var(--mono-2);
-    background: var(--color-bg);
-    color: var(--color-fg);
-    padding-block: var(--space-13) var(--space-21);
-  }
-
-  .table__signin {
-    display: grid;
-    gap: var(--space-5);
-  }
-
-  .table__h2 {
-    font-size: var(--type-7);
-    line-height: round(up, calc(var(--type-7) * var(--leading-display)), var(--baseline));
-  }
-
-  @media (min-width: 768px) {
-    .table__facts dl {
-      grid-auto-flow: column;
-      grid-auto-columns: minmax(0, 1fr);
-      column-gap: var(--gutter);
-    }
-
-    .table__steps,
-    .table__signin {
-      grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-      column-gap: var(--gutter);
-    }
-
-    .table__step {
-      grid-column: span 4;
-    }
-
-    .table__h2 {
-      grid-column: 1 / span 5;
-      max-width: 8ch;
-    }
-
-    .table__signin > :global(.form) {
-      grid-column: 7 / -1;
-    }
   }
 </style>
