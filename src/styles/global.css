@@ -355,3 +355,16 @@ html[data-debug-grid] .debug-grid {
     display: none;
   }
 }
+
+/* A study (?eyebrow on the front page): a small centred label over each section. Hidden otherwise;
+   the section's own heading (often visually hidden) is what screen readers get. */
+.eyebrow {
+  display: none;
+}
+
+[data-eyebrow] .eyebrow {
+  display: block;
+  margin-block-end: var(--space-5);
+  text-align: center;
+  color: var(--color-fg-muted);
+}
