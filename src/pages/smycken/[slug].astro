@@ -223,16 +223,20 @@ const facts = [
   /* ── Opening ─────────────────────────────── */
   /* The photo runs off the top and left edges, a screen tall (Monografi), its side never wider than
      it can carry (--photo-max). The page starts under the see-through header. */
+  /* Phone: a column exactly a screen tall (dvh: the browser's own bars counted), the photo taking what
+     the name, the description and the buy block leave, so all of them are in the first view. */
   .open {
     position: relative;
-    display: grid;
-    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
   }
 
   .open__image {
+    flex: 1 1 0;
+    min-height: 30dvh;
     margin: 0;
     overflow: hidden;
-    height: 61.8svh;
   }
 
   /* The photo fills its box and never sets the height (a tall one would stretch the opening and push
@@ -250,13 +254,13 @@ const facts = [
     object-fit: cover;
   }
 
-  /* Phone: the name sits on the photo's foot, its top 62% over it. */
+  /* Phone: the name follows the photo, pulled up so its top 62% lies over it. */
   .open__name {
     --seam-y: 62%;
-    position: absolute;
+    position: relative;
     z-index: var(--z-content);
-    inset-block-start: calc(61.8svh - var(--lh-display) * 0.62);
-    inset-inline-start: var(--margin);
+    margin-block-start: calc(var(--lh-display) * -0.62);
+    margin-inline-start: var(--margin);
     display: grid;
     font-size: var(--size-display);
     line-height: var(--lh-display);
@@ -288,7 +292,7 @@ const facts = [
     display: grid;
     grid-template-rows: auto 1fr;
     gap: var(--space-3);
-    padding: var(--space-8) var(--margin) var(--space-13);
+    padding: var(--space-2) var(--margin) var(--space-3);
   }
 
   /* The description, the sizes, the price and the button, together at the panel's foot. */
@@ -311,8 +315,11 @@ const facts = [
     gap: var(--space-3);
   }
 
+  /* The price and the button share a line while they fit; when they don't, the button takes its own
+     line (on the right), rather than either breaking its words. */
   .buy__row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
@@ -321,7 +328,12 @@ const facts = [
   }
 
   /* Its edge is its fill at rest; on hover it can stay when the fill turns the ground's colour. */
+  .buy__row > * {
+    white-space: nowrap;
+  }
+
   .buy__btn {
+    margin-inline-start: auto;
     height: var(--space-8);
     padding-inline: var(--space-5);
     border: var(--border-hairline) solid var(--color-fg);
@@ -455,6 +467,7 @@ const facts = [
       --name-size: min(var(--type-10), 20svh);
       /* The room under the name; less on a short screen. */
       --name-foot: var(--space-13);
+      display: grid;
       grid-template-columns: var(--photo-w) 1fr;
       /* A screen tall, taller when a long description needs it (the name stays clear below). */
       min-height: 100svh;
@@ -462,11 +475,13 @@ const facts = [
 
     .open__image {
       height: 100%;
+      min-height: 0;
     }
 
     /* Wider: the seam is vertical, 2.2ch into the name, at the photo's right edge. */
     .open__name {
-      inset-block-start: auto;
+      position: absolute;
+      margin: 0;
       inset-block-end: var(--name-foot);
       inset-inline-start: calc(var(--photo-w) - 2.2ch);
       font-size: var(--name-size);
