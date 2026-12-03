@@ -61,8 +61,10 @@ const facts = [
         <div class="open__buy">
         {lead && <p class="t-lead open__text">{lead}</p>}
         {buyable ? (
-          <form class="buy" data-buy data-id={p.slug}>
+          <form class="buy" data-buy data-id={p.slug} novalidate>
             <SizePicker sizes={p.sizes} />
+            <!-- Asked for in her hand (and the rings hop) when "Lägg i varukorgen" is pressed with no size. -->
+            <p class="buy__ask t-hand-block" role="alert" data-ask hidden>Vilken storlek? ↑</p>
             <div class="buy__row">
               <p class="t-h3 t-num">{p.price}</p>
               <button class="buy__btn t-label mark mark--box" type="submit">Lägg i varukorgen</button>
@@ -134,14 +136,29 @@ const facts = [
   import { gsap, ScrollTrigger, reduced, lenis } from "../../lab/motion";
   import { add, open } from "../../scripts/cart";
 
-  // Buy: into the cart, and the cart opens.
+  // Buy: into the cart, and the cart opens. Without a size: the rings hop, one after another, and she
+  // asks which (instead of the browser's own warning).
   const form = document.querySelector<HTMLFormElement>("[data-buy]");
+  const ask = document.querySelector<HTMLElement>("[data-ask]");
+  const sizes = form?.querySelector<HTMLElement>("[data-sizes]");
   form?.addEventListener("submit", (e) => {
     e.preventDefault();
     const size = new FormData(form).get("size");
-    if (typeof size !== "string") return;
+    if (typeof size !== "string") {
+      if (ask) ask.hidden = false;
+      if (sizes) {
+        sizes.classList.remove("is-asking");
+        void sizes.offsetWidth; // restart the hop on every press
+        sizes.classList.add("is-asking");
+      }
+      return;
+    }
     add(form.dataset.id!, size);
     open();
+  });
+  form?.addEventListener("change", () => {
+    if (ask) ask.hidden = true;
+    sizes?.classList.remove("is-asking");
   });
 
   // The bar appears once the buy form has scrolled away.
@@ -283,6 +300,10 @@ const facts = [
 
   .open__text {
     max-width: var(--measure);
+  }
+
+  .buy__ask {
+    margin: 0;
   }
 
   .buy {

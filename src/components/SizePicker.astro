@@ -13,8 +13,8 @@ const numeric = sizes.filter((s) => !Number.isNaN(Number(s)));
   <fieldset class="sizes" data-sizes>
     <legend class="visually-hidden">Storlek</legend>
     <div class="sizes__row">
-      {numeric.map((size) => (
-        <label class="size" style={`--d: ${size}`}>
+      {numeric.map((size, i) => (
+        <label class="size" style={`--d: ${size}; --i: ${i}`}>
           <input type="radio" name={name} value={size} required checked={numeric.length === 1} />
           <span class="size__ring" aria-hidden="true" />
           <span class="t-label t-num size__n">{size}</span>
@@ -84,6 +84,22 @@ const numeric = sizes.filter((s) => !Number.isNaN(Number(s)));
 
   .size__n {
     color: var(--color-fg-muted);
+  }
+
+  /* Asked to choose (no size picked): the rings hop, one after another. */
+  @media (prefers-reduced-motion: no-preference) {
+    .sizes:global(.is-asking) .size__ring {
+      animation: hop var(--duration-610) var(--ease-out) calc(var(--i) * var(--duration-89));
+    }
+  }
+
+  @keyframes hop {
+    40% {
+      translate: 0 -30%;
+    }
+    70% {
+      translate: 0 5%;
+    }
   }
 
   .size input:checked ~ .size__n {
