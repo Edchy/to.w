@@ -63,3 +63,6 @@ In `astro dev`, a processed image (`getImage`) keeps the same `/_image?…` addr
 
 ## An edited page's styles don't change in dev (stale style module)
 Sometimes Astro's dev server keeps serving an old `…astro?astro&type=style…` module after an edit (seen on a newly created page edited soon after). The HTML has the new CSS, the browser applies the old. Check with `curl "http://localhost:4400/src/pages/<page>.astro?astro&type=style&index=0&lang.css"`; if it's old, restart the dev server.
+
+## Astro: a page's scoped style can't place a child component's root
+`.parent > :first-child` in a page's `<style>` is scoped to the page, so it never matches the root of a child component (that root carries the child's scope, not the page's). The rule silently drops: on the Workshop study A, `<Details />` fell into one grid column of twelve, cramped, with a big gap beside it. Wrap the component in an element of the page's own (`<div class="x"><Details /></div>`) and place that, or check with a browser measurement, not just the CSS.

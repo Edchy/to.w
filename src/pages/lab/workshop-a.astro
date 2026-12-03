@@ -39,7 +39,9 @@ const lines: Record<number, string> = {
     </section>
 
     <section class="evening__end container">
-      <Details />
+      <div class="evening__details">
+        <Details />
+      </div>
       <div class="evening__signup">
         <h2 class="evening__h2">Anmäl intresse</h2>
         <Signup />
@@ -131,7 +133,7 @@ const lines: Record<number, string> = {
       column-gap: var(--gutter);
     }
 
-    .evening__end > :first-child {
+    .evening__details {
       grid-column: 1 / span 5;
     }
 
