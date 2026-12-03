@@ -1,8 +1,9 @@
 ---
 // A piece's page (from study 12, Monografi). Opening: the golden split, the photo on the left and the
 // description and buy block on the right, the name crossing the seam (white over the photo, ink over
-// the paper). Then a close-up, a pair of photos, the facts as a ledger with her note in her hand, and
-// the rest of the photos in a strip. A bar offers the size picker again once the buy block has scrolled away.
+// the paper). Then the rest of the photos as an exhibition (after /lab/utstallning/: a composition
+// each, opening like a shutter), the whole description and the facts as a ledger with her note in her
+// hand. A bar offers the size picker again once the buy block has scrolled away.
 import Base from "../../layouts/Base.astro";
 import SizePicker from "../../components/SizePicker.astro";
 import { getLabProducts, type LabProduct } from "../../lab/data";
@@ -24,9 +25,19 @@ export async function getStaticPaths() {
 
 const { product: p, buyable } = Astro.props as { product: LabProduct; buyable: boolean };
 const [hero, ...rest] = p.photos;
-const macro = rest[0] ?? hero;
-const pair = rest.length >= 3 ? [rest[1], rest[2]] : [];
-const strip = rest.slice(pair.length ? 3 : 1);
+// The rest of the photos as an exhibition: compositions in turn, each taking one photo or two (a pair
+// needs two; with one left it becomes a wide one).
+const PLAN = [
+  ["wide", 1],
+  ["pair", 2],
+  ["small", 1],
+  ["right", 1],
+] as const;
+const spreads: { kind: string; photos: typeof rest }[] = [];
+for (let left = [...rest], k = 0; left.length; k++) {
+  const [kind, n] = PLAN[k % PLAN.length];
+  spreads.push(n > left.length ? { kind: "wide", photos: left.splice(0, 1) } : { kind, photos: left.splice(0, n) });
+}
 // The opening shows the description's first sentences (what fits a short screen); the whole of it, when
 // that was cut, comes again above the facts.
 const lead = p.description ? short(p.description) : "";
@@ -79,17 +90,18 @@ const facts = [
       </div>
     </section>
 
-    <!-- A second photo, on the right, at a size the photo can carry (--photo-max). -->
-    <figure class="macro" data-macro>
-      <img src={macro.src} width={macro.width} height={macro.height} alt="" loading="lazy" class="photo" data-macro-img />
-    </figure>
-
-    {pair.length > 0 && (
-      <section class="pair container grid">
-        {pair.map((photo, i) => (
-          <figure class={`pair__${i ? "b" : "a"}`}>
-            <img class="photo" src={photo.src} width={photo.width} height={photo.height} alt="" loading="lazy" />
-          </figure>
+    {spreads.length > 0 && (
+      <section class="show" aria-label="Fler bilder">
+        {spreads.map((spread) => (
+          <div class={`spread spread--${spread.kind} container grid`}>
+            {spread.photos.map((photo, i) => (
+              <figure class={`spread__photo spread__photo--${i}`} data-depth={i ? "0.08" : "-0.05"}>
+                <span class="spread__frame" data-shutter>
+                  <img class="photo" src={photo.src} width={photo.width} height={photo.height} alt="" loading="lazy" />
+                </span>
+              </figure>
+            ))}
+          </div>
         ))}
       </section>
     )}
@@ -112,14 +124,6 @@ const facts = [
       </dl>
       {p.body && <p class="t-hand-block ledger__note">{p.body}</p>}
     </section>
-
-    {strip.length > 0 && (
-      <section class="strip" aria-label="Fler bilder">
-        {strip.map((photo) => (
-          <img class="photo" src={photo.src} width={photo.width} height={photo.height} alt="" loading="lazy" />
-        ))}
-      </section>
-    )}
 
   </main>
 
@@ -200,8 +204,27 @@ const facts = [
   if (!reduced) {
     // Opening: the name rises, the photo settles.
 
-    gsap.utils.toArray<HTMLElement>(".pair figure").forEach((fig, i) => {
-      gsap.fromTo(fig, { yPercent: i ? 14 : 0 }, { yPercent: i ? -14 : 0, ease: "none", scrollTrigger: { trigger: fig, scrub: true } });
+    // The exhibition: each photo opens like a shutter from the bottom as it comes in (no zoom: the
+    // photos can't carry one).
+    gsap.utils.toArray<HTMLElement>("[data-shutter]").forEach((frame) => {
+      gsap.from(frame, {
+        clipPath: "inset(100% 0% 0% 0%)",
+        duration: 1.597,
+        ease: "expo.out",
+        scrollTrigger: { trigger: frame, start: "top 88%" },
+      });
+    });
+    // Depth, on larger screens with a pointer only (phones keep it light): each photo drifts against
+    // the scroll at its own speed.
+    gsap.matchMedia().add("(min-width: 768px) and (hover: hover)", () => {
+      gsap.utils.toArray<HTMLElement>("[data-depth]").forEach((el) => {
+        const speed = Number(el.dataset.depth);
+        gsap.fromTo(
+          el,
+          { yPercent: -speed * 100 },
+          { yPercent: speed * 100, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } },
+        );
+      });
     });
   }
   ScrollTrigger.refresh();
@@ -341,15 +364,31 @@ const facts = [
     color: var(--color-bg);
   }
 
-  /* ── Close-up ────────────────────────────── */
-  .macro {
+  /* ── The exhibition ──────────────────────── */
+  .show {
+    padding-block: var(--space-13) var(--space-8);
+  }
+
+  .spread {
+    padding-block: var(--space-8);
+    row-gap: var(--space-5);
+    align-items: end;
+  }
+
+  .spread__photo {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  /* At its own shape (a crop would blow it up), no wider than it can carry. */
+  .spread__frame {
+    display: block;
     max-width: var(--photo-max);
-    margin: var(--space-13) var(--margin) 0 auto;
     overflow: hidden;
     border-radius: var(--radius);
   }
 
-  .macro img {
+  .spread__frame img {
     display: block;
     width: 100%;
     height: auto;
@@ -363,27 +402,6 @@ const facts = [
   .more__text {
     grid-column: 1 / -1;
     max-width: var(--measure);
-  }
-
-  /* ── Pair ────────────────────────────────── */
-  .pair {
-    padding-block: var(--space-8) var(--space-21);
-    row-gap: var(--space-3);
-    align-items: start;
-  }
-
-  .pair figure {
-    margin: 0;
-    grid-column: 1 / -1;
-  }
-
-  /* At their own shape (a crop would blow them up), no wider than they can carry. */
-  .pair img {
-    display: block;
-    width: 100%;
-    max-width: var(--photo-max);
-    height: auto;
-    border-radius: var(--radius);
   }
 
   /* ── Ledger ──────────────────────────────── */
@@ -411,25 +429,6 @@ const facts = [
     max-width: 32ch;
   }
 
-  /* ── Strip ───────────────────────────────── */
-  .strip {
-    display: flex;
-    gap: var(--gutter);
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding: var(--space-5) var(--margin) var(--space-13);
-    scrollbar-width: none;
-  }
-
-  .strip img {
-    flex: none;
-    height: 61.8svh;
-    width: auto;
-    aspect-ratio: 1 / var(--phi-sqrt);
-    object-fit: cover;
-    scroll-snap-align: start;
-    border-radius: var(--radius);
-  }
 
   /* ── Sticky bar ──────────────────────────── */
   .bar {
@@ -504,13 +503,32 @@ const facts = [
       padding-block-end: calc(var(--name-foot) + round(up, var(--name-size), var(--baseline)) + var(--space-3));
     }
 
-    .pair__a {
-      grid-column: 1 / span 7;
+    /* The exhibition's compositions: a wide one over two thirds; a pair on a 6 / 5 split, the second
+       lower; a small one right of centre; one on the right. */
+    .spread--wide .spread__photo {
+      grid-column: 1 / span 8;
     }
 
-    .pair__b {
-      grid-column: 9 / -1;
+    .spread--pair .spread__photo--0 {
+      grid-column: 1 / span 6;
+      align-self: start;
+    }
+
+    .spread--pair .spread__photo--1 {
+      grid-column: 8 / -1;
       margin-block-start: var(--space-21);
+    }
+
+    .spread--small .spread__photo {
+      grid-column: 6 / span 4;
+    }
+
+    .spread--right .spread__photo {
+      grid-column: 7 / -1;
+    }
+
+    .spread--right .spread__frame {
+      margin-inline-start: auto;
     }
 
     .more__text {
