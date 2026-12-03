@@ -9,8 +9,8 @@ import flower from "../assets/img/instagram/flower.jpg";
 /** Each page's photo, by its link, for the big words that bring a photo with them (the menu, the footer). */
 const photos: Record<string, ImageMetadata> = {
   "/smycken/": pendant,
-  "/lab/workshop/": workbench,
-  "/lab/om/": portrait,
+  "/workshop/": workbench,
+  "/om/": portrait,
   [INSTAGRAM_HREF]: flower,
 };
 

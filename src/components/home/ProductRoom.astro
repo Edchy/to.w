@@ -7,7 +7,7 @@
 // Without WebGL it is a plain list.
 import { getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
-import type { LabProduct } from "../../lab/data";
+import type { LabProduct } from "../../lib/data";
 
 type Props = { products: LabProduct[] };
 const ordered = [...Astro.props.products.filter((p) => p.isNew), ...Astro.props.products.filter((p) => !p.isNew)];
@@ -62,8 +62,8 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
 
 <script>
   import * as THREE from "three";
-  import { gsap, lenis, pointer } from "../../lab/motion";
-  import { canRun, glsl, tokenColor } from "../../lab/gl";
+  import { gsap, lenis, pointer } from "../../lib/motion";
+  import { canRun, glsl, tokenColor } from "../../lib/gl";
 
   type Piece = { slug: string; title: string; price: string; isNew: boolean; src: string; cutout: string | null };
   const MODES = { farg: 0, form: 1, kalejdoskop: 2 } as const;

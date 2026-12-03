@@ -8,7 +8,7 @@ import { greeting } from "../../data/om";
 </h1>
 
 <script>
-  import { gsap, reduced } from "../../lab/motion";
+  import { gsap, reduced } from "../../lib/motion";
 
   if (!reduced) gsap.from("[data-rise]", { yPercent: 110, duration: 1.597, ease: "expo.out", stagger: 0.144, delay: 0.2 });
 </script>

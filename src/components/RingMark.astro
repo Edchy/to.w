@@ -94,9 +94,9 @@ import { formatPrice } from "../config/shop";
   import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
   import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.js";
   import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-  import { gsap, ScrollTrigger, pointer, lenis } from "../lab/motion";
-  import { canRun, tokenColor } from "../lab/gl";
-  import { engrave, texel } from "../lab/engrave";
+  import { gsap, ScrollTrigger, pointer, lenis } from "../lib/motion";
+  import { canRun, tokenColor } from "../lib/gl";
+  import { engrave, texel } from "../lib/engrave";
 
   const canvas = document.querySelector<HTMLCanvasElement>("[data-ring-canvas]")!;
   const hero = document.querySelector<HTMLElement>("[data-hero]")!;

@@ -2,7 +2,7 @@
 export type Pt = [number, number];
 export type Strokes = Pt[][];
 
-/** Where a hand written on /lab/penna/ is kept in this browser until it is made permanent, per word. */
+/** Where a hand written on /penna/ is kept in this browser until it is made permanent, per word. */
 export const handKey = (word: string) => (word === "silversmycken" ? "tow:hand" : `tow:hand:${word}`);
 
 /** Every hand is scaled to this height (in viewBox units), so one stroke width suits them all. */

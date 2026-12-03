@@ -6,10 +6,10 @@
  * page's scroll holds the pen. Without motion it is simply there.
  */
 import hershey from "hersheytext";
-import { smooth, viewBox, normalise, type Pt, type Strokes } from "../lab/pen";
-import { hands } from "../lab/hand";
+import { smooth, viewBox, normalise, type Pt, type Strokes } from "../lib/pen";
+import { hands } from "../lib/hand";
 
-// word: which hand to use (its key in hand.ts and on /lab/penna/).
+// word: which hand to use (its key in hand.ts and on /penna/).
 type Props = { text: string; word: string; class?: string };
 const { text, word, class: className } = Astro.props;
 
@@ -72,11 +72,11 @@ const paths = strokes.map(smooth);
 </svg>
 
 <script>
-  import { reduced } from "../lab/motion";
-  import { smooth, viewBox, handKey, type Strokes } from "../lab/pen";
+  import { reduced } from "../lib/motion";
+  import { smooth, viewBox, handKey, type Strokes } from "../lib/pen";
 
   document.querySelectorAll<SVGSVGElement>("[data-scribble]").forEach((svg) => {
-    // A hand written on /lab/penna/ in this browser takes over until it is made permanent.
+    // A hand written on /penna/ in this browser takes over until it is made permanent.
     let mine: Strokes | null = null;
     try {
       mine = JSON.parse(localStorage.getItem(handKey(svg.dataset.word!)) ?? "null");

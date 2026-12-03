@@ -7,7 +7,7 @@
 import { getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import Base from "../../layouts/Base.astro";
-import { getLabProducts } from "../../lab/data";
+import { getLabProducts } from "../../lib/data";
 import { inPosterOrder, morphName, pieceColours } from "../../lib/colours";
 
 const products = await getLabProducts(700);

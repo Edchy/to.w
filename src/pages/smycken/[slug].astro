@@ -1,12 +1,12 @@
 ---
 // A piece's page (from study 12, Monografi). Opening: the golden split, the photo on the left and the
 // description and buy block on the right, the name crossing the seam (white over the photo, ink over
-// the paper). Then the rest of the photos as an exhibition (after /lab/utstallning/: a composition
+// the paper). Then the rest of the photos as an exhibition (a composition
 // each, opening like a shutter), the whole description and the facts as a ledger with her note in her
 // hand. A bar offers the size picker again once the buy block has scrolled away.
 import Base from "../../layouts/Base.astro";
 import SizePicker from "../../components/SizePicker.astro";
-import { getLabProducts, type LabProduct } from "../../lab/data";
+import { getLabProducts, type LabProduct } from "../../lib/data";
 import { getProducts, isPurchasable } from "../../lib/catalog";
 import { morphName } from "../../lib/colours";
 import { short } from "../../lib/text";
@@ -137,7 +137,7 @@ const facts = [
 </Base>
 
 <script>
-  import { gsap, ScrollTrigger, reduced, lenis } from "../../lab/motion";
+  import { gsap, ScrollTrigger, reduced, lenis } from "../../lib/motion";
   import { add, open } from "../../scripts/cart";
 
   // Buy: into the cart, and the cart opens. Without a size: the rings hop, one after another, and she

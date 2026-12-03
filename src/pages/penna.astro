@@ -1,8 +1,19 @@
 ---
-import Lab from "../../layouts/Lab.astro";
+// A tool, not part of the site: Tove writes a word by hand here (the scribbles: "silversmycken", "'s",
+// "Tove"); saved in this browser it shows on the site at once, and is made permanent in lib/hand.ts.
+import "../styles/global.css";
 ---
 
-<Lab slug="penna">
+<!doctype html>
+<html lang="sv" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Penna | TO·W</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
   <main class="pen">
     <h1 class="visually-hidden">Skriv för hand</h1>
     <svg class="pen__paper" data-paper aria-label="Skrivyta"></svg>
@@ -10,16 +21,17 @@ import Lab from "../../layouts/Lab.astro";
       <button class="t-label" type="button" data-undo>Ångra</button>
       <button class="t-label" type="button" data-clear>Rensa</button>
       <button class="t-label pen__save" type="button" data-save>Spara</button>
-      <a class="t-label" href="/lab/hem/">Se den →</a>
+      <a class="t-label" href="/">Se den →</a>
       <a class="t-label t-muted" data-word="silversmycken" href="?">silversmycken</a>
       <a class="t-label t-muted" data-word="s" href="?ord=s">’s</a>
       <a class="t-label t-muted" data-word="tove" href="?ord=tove">Tove</a>
     </div>
   </main>
-</Lab>
+  </body>
+</html>
 
 <script>
-  import { smooth, normalise, handKey, type Pt, type Strokes } from "../../lab/pen";
+  import { smooth, normalise, handKey, type Pt, type Strokes } from "../lib/pen";
 
   // Which word: ?ord=s for the "'s" after the W, ?ord=tove for the footer's signature; silversmycken otherwise.
   const WORD = new URLSearchParams(location.search).get("ord") ?? "silversmycken";

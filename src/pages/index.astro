@@ -1,11 +1,35 @@
 ---
+// Bygget: the site as it is chosen, built up one part at a time from the studies.
+// The homepage: the hero from 14, Samarbeten (every collab pouring in as its colour), every piece
+// in 03's room (the new ones first, marked), "Vill du skapa något eget?" (a banner), Instagram on the light table, which the footer carries on.
+import "lenis/dist/lenis.css";
 import Base from "../layouts/Base.astro";
+import RingMark from "../components/RingMark.astro";
+import Samarbeten from "../components/home/Samarbeten.astro";
+import ProductRoom from "../components/home/ProductRoom.astro";
+import Eget from "../components/home/Eget.astro";
+import Insta from "../components/home/Insta.astro";
+import { getLabProducts } from "../lib/data";
+
+const products = await getLabProducts(1400);
 ---
 
-<Base>
-  <main class="container">
-    <p class="t-label">TO·W revamp — under construction</p>
-    <p class="t-body"><a href="/lab/">Konceptlabb →</a></p>
-    <p class="t-body"><a href="/system/">Designsystem →</a></p>
-  </main>
+<Base flush footerTable>
+  <RingMark sequence="gather" tone="blue" scribble="silversmycken" smile />
+
+  <div class="rest">
+    <Samarbeten />
+    <ProductRoom products={products} />
+    <Eget />
+    <Insta />
+  </div>
 </Base>
+
+<style>
+  /* Everything after the hero covers the fixed ring canvas. */
+  .rest {
+    position: relative;
+    z-index: var(--z-content);
+    background: var(--color-bg);
+  }
+</style>

@@ -6,7 +6,7 @@ import { CONTACT_EMAIL_HREF } from "../../config/site";
 const workshop = openDates.length ? `${course.title} — ${openDates[0].date}` : `${course.title} — nästa tillfälle`;
 ---
 
-<form class="form" id="anmalan" name="intresseanmalan" method="POST" action="/lab/workshop/" data-netlify="true" netlify-honeypot="bot-field">
+<form class="form" id="anmalan" name="intresseanmalan" method="POST" action="/workshop/" data-netlify="true" netlify-honeypot="bot-field">
   <input type="hidden" name="form-name" value="intresseanmalan" />
   <input type="hidden" name="subject" value="Ny intresseanmälan — workshop" />
   <input type="hidden" name="workshop" value={workshop} />

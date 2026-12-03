@@ -10,8 +10,8 @@ const path = Astro.url.pathname;
 const links = await Promise.all(
   [
     { href: "/smycken/", label: "Smycken" },
-    { href: "/lab/workshop/", label: "Workshop" },
-    { href: "/lab/om/", label: "Lite om mig" },
+    { href: "/workshop/", label: "Workshop" },
+    { href: "/om/", label: "Lite om mig" },
     { href: INSTAGRAM_HREF, label: "Instagram", external: true },
   ].map(async (link) => ({ ...link, photo: link.href === path ? undefined : await pagePhoto(link.href) })),
 );
@@ -19,7 +19,7 @@ const links = await Promise.all(
 
 <header class="header container" data-header>
   <!-- The front page's wordmark in small: the blue serif, its dot a jumping bean on hover. -->
-  <a class="header__mark mark" href="/lab/bygge/" aria-label="TO·W, startsida"
+  <a class="header__mark mark" href="/" aria-label="TO·W, startsida"
     ><span aria-hidden="true">TO<span class="header__dot">·</span>W</span></a
   >
   <div class="header__end">
@@ -34,7 +34,7 @@ const links = await Promise.all(
   <img class="hover-photo" alt="" aria-hidden="true" data-menu-photo />
   <div class="menu__bar container">
     <!-- The same wordmark as the header's, in lime on the menu's ink. -->
-    <a class="header__mark menu__mark mark" href="/lab/bygge/" aria-label="TO·W, startsida"
+    <a class="header__mark menu__mark mark" href="/" aria-label="TO·W, startsida"
       ><span aria-hidden="true">TO<span class="header__dot">·</span>W</span></a
     >
     <button class="t-label mark" type="button" data-menu-close>Stäng</button>
@@ -58,7 +58,7 @@ const links = await Promise.all(
 
 <script>
   import { count, onChange, open as openCart } from "../scripts/cart";
-  import { lenis } from "../lab/motion";
+  import { lenis } from "../lib/motion";
   import { hoverPhoto } from "../lib/hoverPhoto";
 
   const headerCart = document.querySelector<HTMLButtonElement>(".header__cart")!;
