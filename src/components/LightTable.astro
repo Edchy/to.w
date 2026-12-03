@@ -4,7 +4,7 @@
 // at least a screen tall, taller if what lies on it needs it. Whatever is put inside it (the slot) lies on the table among the photos: about a
 // third of the photos pass over it, the rest under. Links in it marked data-on-table stay links
 // wherever a photo covers them: hovering their box marks them (data-hover), a click in it follows them.
-// The photos link to the profile; or give it photos of its own (`photos`: they lie there, linking nowhere). fade: which edges end in plain paper (the
+// The photos link to the profile. fade: which edges end in plain paper (the
 // photos fade out there): leave the edge open where the next table carries the surface on.
 import { getImage } from "astro:assets";
 import trattoria from "../assets/img/instagram/trattoria.jpg";
@@ -25,11 +25,10 @@ import fingers from "../assets/img/instagram/DSC_7933.avif";
 import water from "../assets/img/instagram/DSC_8013.avif";
 import palm from "../assets/img/instagram/DSC_8015.avif";
 import bird from "../assets/img/illustrations/bird.webp";
-import type { ImageMetadata } from "astro";
 import { INSTAGRAM_HREF } from "../config/site";
 
-type Props = { fade?: "both" | "top" | "bottom" | "none"; photos?: ImageMetadata[] };
-const { fade = "both", photos: own } = Astro.props;
+type Props = { fade?: "both" | "top" | "bottom" | "none" };
+const { fade = "both" } = Astro.props;
 
 // The dark ones (night, dusk, black grounds) always lie under what is on the table: over the words
 // they would read as a black hole in them.
@@ -45,9 +44,7 @@ const posts = await Promise.all(
 );
 // Her pink bird among them: a drawing, lying on the table as it is (no corners, linking nowhere).
 const drawing = { src: (await getImage({ src: bird, width: 700, format: "webp" })).src, width: bird.width, height: bird.height, href: undefined, cut: true };
-const photos = own
-  ? await Promise.all(own.map(async (src) => ({ src: (await getImage({ src, width: 700 })).src, width: src.width, height: src.height, href: undefined })))
-  : [...posts.slice(0, 5), drawing, ...posts.slice(5)];
+const photos = [...posts.slice(0, 5), drawing, ...posts.slice(5)];
 ---
 
 <div class="ltable" data-ltable data-fade={fade}>

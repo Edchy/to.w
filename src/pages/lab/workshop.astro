@@ -1,261 +1,110 @@
 ---
-// Workshop: the one course, the silver ring. The ring turns from wax to silver as you scroll; then
-// whether it's running, a few photos from an evening beside the facts and how it works, and the
-// interest form.
+// Workshop, "The evening": the title and whether it runs; then the evening in its own order,
+// photo after photo in a loose magazine grid, with a line between: the table, the food, the
+// work, the ring. Then the course (components/workshop/Course.astro).
 import "lenis/dist/lenis.css";
 import { Image } from "astro:assets";
 import Base from "../../layouts/Base.astro";
-import CastRing from "../../components/CastRing.astro";
-import { courses, spotsLabel } from "../../data/courses";
-import { CONTACT_EMAIL_HREF } from "../../config/site";
-import table from "../../assets/img/workshop/DSC_7707.avif";
-import working from "../../assets/img/workshop/DSC_7726.avif";
-import wax from "../../assets/img/workshop/DSC_7700.avif";
-import room from "../../assets/img/workshop/DSC_7722.avif";
+import Notice from "../../components/workshop/Notice.astro";
+import Course from "../../components/workshop/Course.astro";
+import { course, evening } from "../../data/workshop";
 
-const course = courses[0];
-const open = course.dates.filter((date) => date.open);
-const photos = [
-  { src: table, alt: "Ett långbord dukat för workshop, med arbetsbrädor, verktyg och vax på varje plats." },
-  { src: working, alt: "Deltagare formar sina ringar i vax vid bordet, bland verktyg, ljus och vinglas." },
-  { src: wax, alt: "En blå ring i vax i en liten keramikskål på en träbräda." },
-  { src: room, alt: "Lokalen i kvällsljus: en lampa av rispapper, en inramad bild och en vas med torkade blommor." },
-];
+// Where each photo lies (columns of 12), and the lines between them.
+// The room is left out here; the glass of wine opens and the shelves take its place, before the ring.
+const rest = evening.slice(1);
+const photos = [rest.at(-2)!, ...rest.slice(1, -2), rest[0], rest.at(-1)!];
+const place = ["1 / span 7", "3 / span 8", "1 / span 5", "7 / span 6", "1 / span 9", "1 / span 6", "8 / span 5", "4 / span 6"];
+const lines: Record<number, string> = {
+  1: "Under tiden serveras dryck och tilltugg.",
+  3: "Du formar den i vax.",
+  6: "Jag gjuter den i silver.",
+};
 ---
 
-<Base title="Workshop" flush>
-  <main class="courses">
-    <h1 class="visually-hidden">Workshop</h1>
+<Base title="Workshop">
+  <main class="evening">
+    <header class="evening__head container">
+      <h1 class="evening__title">{course.title}</h1>
+      <p class="t-lead evening__intro">{course.intro}</p>
+      <Notice />
+    </header>
 
-    <article aria-labelledby="kurs-title">
-      <CastRing title={course.title} intro={course.intro} titleId="kurs-title" photo={course.image} photoAlt={course.imageAlt} />
-      <div class="course container">
-        <div class="course__photos">
-          {photos.map((photo) => (
-            <figure class="photo-reveal">
-              <Image class="photo" src={photo.src} alt={photo.alt} widths={[600, 1200]} sizes="(min-width: 768px) 40vw, 100vw" />
-            </figure>
-          ))}
-        </div>
-        <div class="course__info">
-          <p class="course__status">
-            {open.length === 0 ? (
-              <>
-                <span class="t-label">Inte aktiv just nu</span>
-                <span class="t-lead">Det finns inga inplanerade tillfällen. Anmäl intresse, så hör jag av mig när nästa blir av.</span>
-              </>
-            ) : (
-              <>
-                <span class="t-label">Nästa tillfälle</span>
-                {open.map((date) => <span class="t-lead">{date.date}, {date.time}</span>)}
-              </>
-            )}
-          </p>
-          <dl class="course__facts">
-            <div><dt class="t-label t-muted">Pris</dt><dd class="t-body">{course.price}</dd></div>
-            <div><dt class="t-label t-muted">Platser</dt><dd class="t-body">{spotsLabel(course.spots, open.length > 1)}</dd></div>
-            {course.place && <div><dt class="t-label t-muted">Plats</dt><dd class="t-body">{course.place}</dd></div>}
-          </dl>
-          <div class="course__body t-body">
-            {course.body.map((paragraph) => <p>{paragraph}</p>)}
-            <h3 class="t-label">I priset ingår</h3>
-            <ul role="list">{course.includes.map((item) => <li>{item}</li>)}</ul>
-          </div>
-          <a class="course__pick t-label mark" href="#anmalan">Anmäl intresse</a>
-        </div>
-      </div>
-    </article>
-
-    <section class="signup container" id="anmalan" aria-labelledby="signup-title">
-      <h2 class="signup__title" id="signup-title">Anmäl intresse</h2>
-      <p class="t-lead signup__lede">Det här är en intresseanmälan, inte en bokning. Platserna fördelas i tur och ordning, och jag hör av mig med datum och detaljer.</p>
-      <form class="form" name="intresseanmalan" method="POST" action="/lab/workshop/" data-netlify="true" netlify-honeypot="bot-field">
-        <input type="hidden" name="form-name" value="intresseanmalan" />
-        <input type="hidden" name="subject" value="Ny intresseanmälan — workshop" />
-        <input type="hidden" name="workshop" value={open.length ? `${course.title} — ${open[0].date}` : `${course.title} — nästa tillfälle`} />
-        <p class="form__bot" aria-hidden="true">
-          <label>Lämna det här fältet tomt <input type="text" name="bot-field" tabindex="-1" autocomplete="off" /></label>
-        </p>
-        <label><span class="t-label">Namn</span><input type="text" name="namn" autocomplete="name" required /></label>
-        <label><span class="t-label">E-post</span><input type="email" name="email" autocomplete="email" required /></label>
-        <label><span class="t-label">Telefon (valfritt)</span><input type="tel" name="telefon" autocomplete="tel" /></label>
-        <label><span class="t-label">Meddelande eller fråga (valfritt)</span><textarea name="meddelande" rows="3"></textarea></label>
-        <button class="form__send t-label mark mark--box" type="submit">Skicka intresseanmälan</button>
-        <p class="t-label t-muted form__privacy">
-          Dina uppgifter används bara för att svara om workshopen, raderas när den är över och delas aldrig vidare. Vill du att jag tar bort dem tidigare, <a href={CONTACT_EMAIL_HREF}>mejla mig</a>.
-        </p>
-      </form>
+    <section class="evening__photos container" aria-label="Bilder från en kväll">
+      {photos.map((photo, i) => (
+        <>
+          <figure style={`--at: ${place[i]}`}>
+            <Image src={photo.src} alt={photo.alt} widths={[800, 1600]} sizes="(min-width: 768px) 60vw, 100vw" />
+          </figure>
+          {lines[i] && <p class="evening__line">{lines[i]}</p>}
+        </>
+      ))}
     </section>
+
+    <Course />
   </main>
 </Base>
 
 <style>
-  .courses {
+  .evening {
+    padding-block-start: var(--space-13);
+  }
+
+  .evening__head {
+    display: grid;
+    gap: var(--space-5);
+    padding-block-end: var(--space-13);
+  }
+
+  .evening__title {
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    letter-spacing: var(--tracking-display);
+  }
+
+  .evening__title {
+    font-size: var(--type-7);
+    line-height: round(up, calc(var(--type-7) * var(--leading-display)), var(--baseline));
+    max-width: 12ch;
+  }
+
+  .evening__intro {
+    max-width: var(--measure);
+  }
+
+  .evening__photos {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: var(--space-8);
+    align-items: end;
     padding-block-end: var(--space-21);
   }
 
-  .course {
-    display: grid;
-    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-    column-gap: var(--gutter);
-    row-gap: var(--space-5);
-    align-items: start;
-  }
-
-  :where(.course > *) {
+  .evening__photos > * {
     grid-column: 1 / -1;
   }
 
-  .course__photos {
-    display: grid;
-    gap: var(--gutter);
-  }
-
-  .course__photos img {
+  /* Grey and still: no colour on hover here (not .photo). */
+  .evening__photos img {
     display: block;
     width: 100%;
     height: auto;
+    filter: var(--photo-filter-rest);
   }
 
-  .course__info {
-    display: grid;
-    row-gap: var(--space-5);
-    align-content: start;
-  }
-
-  .course__status {
-    display: grid;
-    gap: var(--space-1);
-    max-width: var(--measure);
-  }
-
-  .signup__title {
-    font-size: var(--size-display);
-    line-height: var(--lh-display);
-    letter-spacing: var(--tracking-display);
+  .evening__line {
     font-family: var(--font-display);
     font-weight: var(--weight-display);
-  }
-
-  .course__facts {
-    display: grid;
-    gap: var(--space-2);
-    padding-block-start: var(--space-2);
-    border-block-start: var(--border-hairline) solid var(--color-rule-strong);
-  }
-
-  .course__facts > div {
-    display: grid;
-    grid-template-columns: var(--space-13) 1fr;
-    gap: var(--gutter);
-    align-items: baseline;
-  }
-
-  .course__date {
-    display: block;
-  }
-
-  .course__body {
-    display: grid;
-    gap: var(--space-3);
-    max-width: var(--measure);
-  }
-
-  .course__body ul {
-    display: grid;
-    gap: var(--space-1);
-  }
-
-  .course__body li::before {
-    content: "— ";
-  }
-
-  .course__pick,
-  .form__send {
-    justify-self: start;
-    display: inline-flex;
-    align-items: center;
-    height: var(--space-8);
-    padding-inline: var(--space-3);
-    background: var(--color-fg);
-    color: var(--color-bg);
-    border-radius: var(--radius);
-  }
-
-  .signup {
-    display: grid;
-    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-    column-gap: var(--gutter);
-    row-gap: var(--space-5);
-    margin-block-start: var(--space-21);
-    padding-block-start: var(--space-13);
-    border-block-start: var(--border-hairline) solid var(--color-rule-strong);
-  }
-
-  :where(.signup > *) {
-    grid-column: 1 / -1;
-  }
-
-  .signup__lede {
-    max-width: var(--measure);
-  }
-
-  .form {
-    display: grid;
-    gap: var(--space-3);
-    max-width: var(--measure);
-  }
-
-  .form label {
-    display: grid;
-    gap: var(--space-1);
-  }
-
-  .form input,
-  .form textarea {
-    font: inherit;
-    padding-block: var(--space-1);
-    border: 0;
-    border-block-end: var(--border-hairline) solid var(--color-rule-strong);
-    background: transparent;
-    color: inherit;
-  }
-
-  .form input:focus-visible,
-  .form textarea:focus-visible {
-    outline: none;
-    border-block-end-color: var(--color-fg);
-  }
-
-  .form__bot {
-    position: absolute;
-    left: -100vw;
-  }
-
-  .form__privacy a {
-    text-decoration: underline;
+    font-size: var(--type-4);
+    line-height: round(up, calc(var(--type-4) * var(--leading-heading)), var(--baseline));
+    letter-spacing: var(--tracking-display);
+    padding-block: var(--space-8);
+    text-align: center;
   }
 
   @media (min-width: 768px) {
-    .course__photos {
-      grid-column: 1 / span 5;
-    }
-
-    /* The text stays in view while the photos pass. */
-    .course__info {
-      grid-column: 7 / -1;
-      position: sticky;
-      inset-block-start: var(--space-8);
-    }
-
-    .signup__title {
-      grid-column: 1 / span 5;
-      grid-row: 1 / span 2;
-    }
-
-    .signup__lede,
-    .form {
-      grid-column: 6 / -1;
+    .evening__photos > figure {
+      grid-column: var(--at);
     }
   }
 </style>
