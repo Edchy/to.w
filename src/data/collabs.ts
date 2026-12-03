@@ -4,6 +4,7 @@ import pendant from "../assets/img/collaboration/chronic-but-iconic-pendant.jpg"
 import chain from "../assets/img/collaboration/chronic-but-iconic-chain.jpg";
 import onPaper from "../assets/img/collaboration/DSC_7960.avif";
 import onOrange from "../assets/img/collaboration/DSC_7961.avif";
+import hanging from "../assets/img/collaboration/DSC_7985.avif";
 
 /**
  * A collaboration, shown on the homepage by the Collab section. Add a new one here and it takes the
@@ -53,6 +54,7 @@ export const collabs: Collab[] = [
       { src: chain, alt: "Hänget på sin silverkedja mot en blågrå bakgrund." },
       { src: onPaper, alt: "Berlocken ensam mot ett ljust papper." },
       { src: onOrange, alt: "Berlocken ensam mot en orange bakgrund." },
+      { src: hanging, alt: "Halsbandet hängande mot en mörkblå bakgrund." },
     ],
     knot: { label: "Barndiabetesfondens symbol: en knut." },
   },
