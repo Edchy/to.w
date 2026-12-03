@@ -60,6 +60,7 @@
   --type-7: 5.388rem;      /* 86.2px */
   --type-8: 6.854rem;      /* 109.7px */
   --type-9: 8.719rem;      /* 139.5px */
+  --type-10: 11.090rem;    /* 177.4px: a piece's name on its page */
 
   /* Font families */
   --font-display: "Instrument Serif", ui-serif, Georgia, serif;   /* headings, display, the wordmark */
