@@ -905,10 +905,11 @@ import { formatPrice } from "../config/shop";
     pointer-events: none;
   }
 
-  /* The smiley: placed on the ring by the script, over the ring's canvas like the scribble. */
+  /* The smiley: placed on the ring by the script, behind the ring's canvas (the ring's rim passes over
+     the paint, as if the face were inside it). */
   .hero__smile {
     position: absolute;
-    z-index: calc(var(--z-header) - 1);
+    z-index: calc(var(--z-content) - 1);
     overflow: visible;
     fill: none;
     stroke-linecap: round;
