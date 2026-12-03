@@ -57,12 +57,13 @@ const items: Item[] = [
   })),
 ];
 
-// Each collab's ground and the ink its text takes on it.
+// Each collab's ground, the ink its text takes on it, and the colour its links turn under the pointer
+// (lime, but not on lime).
 const GROUNDS = [
-  { ground: "--bg-cobalt", ink: "--bg-pink" },
-  { ground: "--bg-tomato", ink: "--mono-0" },
-  { ground: "--bg-ochre", ink: "--bg-cobalt" },
-  { ground: "--bg-lime", ink: "--logo-blue" },
+  { ground: "--bg-cobalt", ink: "--bg-pink", hover: "--bg-lime" },
+  { ground: "--bg-tomato", ink: "--mono-0", hover: "--bg-lime" },
+  { ground: "--bg-ochre", ink: "--bg-cobalt", hover: "--bg-lime" },
+  { ground: "--bg-lime", ink: "--logo-blue", hover: "--bg-tomato" },
 ];
 
 // Where the photos sit, by how many a collab has, in % of the photo area: the arch always stands on
@@ -100,7 +101,7 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
         return (
           <article
             class="sam__card"
-            style={`--ground: var(${g.ground}); --ink: var(${g.ink})`}
+            style={`--ground: var(${g.ground}); --ink: var(${g.ink}); --mark-hover: var(${g.hover})`}
             aria-label={`${i + 1} av ${items.length}: ${item.title}`}
             inert={i > 0}
             data-card

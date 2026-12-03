@@ -89,19 +89,21 @@ a {
   animation-timing-function: var(--ease-out);
 }
 
-/* The pair. On a lime ground a button keeps a blue edge (--mark-border), or it would vanish. */
+/* The pair. On a lime ground a button keeps a blue edge (--mark-border), or it would vanish. A ground
+   the hover colour would vanish on sets its own (--mark-hover: e.g. a lime card). */
 .mark:hover,
 .mark[data-hover] {
-  color: var(--logo-blue) !important;
+  color: var(--mark-hover, var(--logo-blue)) !important;
 }
 
 .mark--lime:hover,
 .mark--lime[data-hover] {
-  color: var(--bg-lime) !important;
+  color: var(--mark-hover, var(--bg-lime)) !important;
 }
 
 .mark--box:hover,
 .mark--box[data-hover] {
+  color: var(--logo-blue) !important;
   border-color: var(--mark-border, var(--bg-lime)) !important;
   background-color: var(--bg-lime) !important;
 }
