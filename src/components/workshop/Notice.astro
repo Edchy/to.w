@@ -7,7 +7,7 @@ import { openDates } from "../../data/workshop";
   {openDates.length === 0 ? (
     <>
       <span class="notice__label t-label">Inga inplanerade datum</span>
-      <span class="t-lead">Vill du vara med nästa gång? Anmäl intresse, så får du veta först.</span>
+      <span class="t-lead">Vill du vara med nästa gång? <a class="mark" href="#anmalan" data-on-table>Anmäl intresse</a>, så får du veta först.</span>
     </>
   ) : (
     <>
@@ -22,6 +22,11 @@ import { openDates } from "../../data/workshop";
     display: grid;
     gap: var(--space-2);
     max-width: var(--measure);
+  }
+
+  .notice a {
+    text-decoration: underline;
+    text-underline-offset: var(--space-1);
   }
 
   .notice__label {

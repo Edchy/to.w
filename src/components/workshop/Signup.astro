@@ -25,10 +25,12 @@ const workshop = openDates.length ? `${course.title} — ${openDates[0].date}` :
 </form>
 
 <style>
+  /* Jumped to (#anmalan): it stops with room above, so its heading and ground show too. */
   .form {
     display: grid;
     gap: var(--space-3);
     max-width: var(--measure);
+    scroll-margin-block-start: var(--space-13);
   }
 
   .form label {
