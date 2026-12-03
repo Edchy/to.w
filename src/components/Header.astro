@@ -303,9 +303,9 @@ const links = await Promise.all(
     align-self: center;
   }
 
-  /* Each link the whole row: hovered and clicked anywhere along it, not only on the word. */
+  /* Each link as wide as its word: hovered and clicked on the word itself. */
   .menu__link {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: var(--space-1);
     font-size: var(--size-display);

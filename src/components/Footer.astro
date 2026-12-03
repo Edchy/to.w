@@ -270,7 +270,8 @@ const prints = [
   }
 
   /* Big in the logo blue, in the display serif; marked under the pointer (its box, under a photo too).
-     Each link the whole row: hovered and clicked anywhere along it, not only on the word. */
+     On the front page (on the light table) each link is the whole row, hovered anywhere along it;
+     elsewhere (calm) only the word. */
   .footer__bordwords a {
     position: relative;
     display: block;
@@ -284,6 +285,10 @@ const prints = [
 
 
   /* As in the menu: hovering one word quiets the others; the hovered one lies over its photo. */
+  .is-calm .footer__bordwords a {
+    display: inline-block;
+  }
+
   .footer__bordwords:has(a:hover) a:not(:hover) {
     color: var(--color-fg-muted);
   }
