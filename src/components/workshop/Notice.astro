@@ -1,12 +1,12 @@
 ---
-// Whether the course is running: "Inte aktiv just nu" while no dates are planned, else the dates.
+// Whether the course is running: "Inga inplanerade datum" while no dates are planned, else the dates.
 import { openDates } from "../../data/workshop";
 ---
 
 <p class="notice">
   {openDates.length === 0 ? (
     <>
-      <span class="notice__label t-label">Inte aktiv just nu</span>
+      <span class="notice__label t-label">Inga inplanerade datum</span>
       <span class="t-lead">Det finns inga inplanerade tillfällen. Anmäl intresse, så hör jag av mig när nästa blir av.</span>
     </>
   ) : (
@@ -27,7 +27,8 @@ import { openDates } from "../../data/workshop";
   .notice__label {
     justify-self: start;
     padding: var(--space-1) var(--space-2);
-    border: var(--border-hairline) solid currentColor;
+    background: var(--logo-blue);
+    color: var(--mono-0);
     border-radius: var(--radius);
   }
 </style>
