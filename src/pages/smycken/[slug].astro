@@ -231,15 +231,15 @@ const facts = [
 </script>
 
 <style>
-  /* The whole page in the logo blue: text, rules, the size circles and the button (they all read the
-     site's colours, redefined here). The header and footer keep their own. */
+  /* The whole page in one colour, black (ink): text, rules, the size circles and the button (they all
+     read the site's colours, redefined here). The header and footer keep their own. */
   .mono,
   .bar {
-    --color-fg: var(--logo-blue);
-    --color-fg-secondary: var(--logo-blue);
-    --color-fg-muted: var(--logo-blue);
-    --color-rule: var(--logo-blue);
-    --color-rule-strong: var(--logo-blue);
+    --color-fg: var(--mono-6);
+    --color-fg-secondary: var(--mono-6);
+    --color-fg-muted: var(--mono-6);
+    --color-rule: var(--mono-6);
+    --color-rule-strong: var(--mono-6);
     color: var(--color-fg);
   }
 
@@ -306,7 +306,7 @@ const facts = [
   }
 
   .open__layer--ink {
-    color: var(--logo-blue);
+    color: var(--mono-6);
     clip-path: var(--ink, inset(var(--seam-y) 0 0 0));
   }
 
