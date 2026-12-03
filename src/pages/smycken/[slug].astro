@@ -193,6 +193,18 @@ const facts = [
 </script>
 
 <style>
+  /* The whole page in the logo blue: text, rules, the size circles and the button (they all read the
+     site's colours, redefined here). The header and footer keep their own. */
+  .mono,
+  .bar {
+    --color-fg: var(--logo-blue);
+    --color-fg-secondary: var(--logo-blue);
+    --color-fg-muted: var(--logo-blue);
+    --color-rule: var(--logo-blue);
+    --color-rule-strong: var(--logo-blue);
+    color: var(--color-fg);
+  }
+
   /* ── Opening ─────────────────────────────── */
   /* The photo runs off the top and left edges, a screen tall (Monografi), its side never wider than
      it can carry (--photo-max). The page starts under the see-through header. */
