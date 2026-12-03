@@ -381,7 +381,8 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
     new ResizeObserver(resize).observe(canvas);
     resize();
 
-    // The piece nearest you, named bottom left (with "Ny" if it is new), swapped with a small lift.
+    // The piece the link opens (its words are for screen readers: the name and price are on the card),
+    // swapped at once: a fade would hide the link from under the pointer.
     const link = section.querySelector<HTMLAnchorElement>("[data-proom-link]")!;
     const ny = section.querySelector<HTMLElement>("[data-proom-ny]")!;
     const name = section.querySelector("[data-proom-name]")!;
@@ -389,17 +390,38 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
     let current = 0;
     const show = (i: number) => {
       current = i;
-      gsap
-        .timeline()
-        .to(link, { autoAlpha: 0, y: -8, duration: 0.144, ease: "power2.in" })
-        .add(() => {
-          ny.hidden = !pieces[i].isNew;
-          name.textContent = pieces[i].title;
-          price.textContent = pieces[i].price;
-          link.href = `/smycken/${pieces[i].slug}/`;
-        })
-        .fromTo(link, { y: 8 }, { autoAlpha: 1, y: 0, duration: 0.377, ease: "expo.out" });
+      ny.hidden = !pieces[i].isNew;
+      name.textContent = pieces[i].title;
+      price.textContent = pieces[i].price;
+      link.href = `/smycken/${pieces[i].slug}/`;
     };
+
+    // The card under the pointer is the one a click opens, and it lights up in its colours however far
+    // off it is. Found by a ray from the camera through the pointer, each frame (the cards move as you
+    // walk), among the cards that are there (not lost in the paper). Nothing under the pointer: a plain
+    // cursor, and a click does nothing. Without a pointer (keyboard, screen readers) the link goes to
+    // the nearest piece, as before.
+    const ray = new THREE.Raycaster();
+    const at = new THREE.Vector2();
+    let aim: { x: number; y: number } | null = null;
+    let hovered: number | null = null;
+    const glow = planes.map(() => 0);
+    const hit = (x: number, y: number) => {
+      const r = canvas.getBoundingClientRect();
+      at.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(at, camera);
+      const meshes = planes.filter(({ uniforms }) => uniforms.uFog.value > 0.3).map(({ mesh }) => mesh);
+      const first = ray.intersectObjects(meshes, false)[0];
+      return first ? planes.findIndex(({ mesh }) => mesh === first.object) : null;
+    };
+    link.addEventListener("pointermove", (e) => (aim = { x: e.clientX, y: e.clientY }));
+    link.addEventListener("pointerleave", () => (aim = null));
+    link.addEventListener("click", (e) => {
+      if (e.detail === 0) return; // a keyboard press: the nearest piece
+      const i = hit(e.clientX, e.clientY);
+      if (i === null) e.preventDefault();
+      else link.href = `/smycken/${pieces[i].slug}/`;
+    });
 
     // Only drawn while on screen; the walk is read from where the track is, each frame.
     let visible = false;
@@ -414,20 +436,25 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
       look.set(pointer.x * 0.6, pointer.y * 0.3, z - 6);
       camera.lookAt(look);
 
+      hovered = aim ? hit(aim.x, aim.y) : null;
+      link.style.cursor = aim && hovered === null ? "default" : "";
       let nearest = current;
       let best = Infinity;
       planes.forEach(({ mesh, uniforms }, i) => {
         const dist = z - mesh.position.z; // > 0 while the piece is ahead
         // three's smoothstep needs min < max (unlike GLSL), so fade-outs are written as 1 − smoothstep.
         uniforms.uFog.value = (1 - THREE.MathUtils.smoothstep(dist, 3, 16)) * THREE.MathUtils.smoothstep(dist, -0.2, 1.2);
-        uniforms.uNear.value = 1 - THREE.MathUtils.smoothstep(dist, 2.6, 5.5);
+        // Lit by being near, or by the pointer (eased in and out).
+        glow[i] += ((i === hovered ? 1 : 0) - glow[i]) * 0.15;
+        uniforms.uNear.value = Math.max(1 - THREE.MathUtils.smoothstep(dist, 2.6, 5.5), glow[i]);
         uniforms.uTime.value = time;
         if (dist > 1 && dist < best) {
           best = dist;
           nearest = i;
         }
       });
-      if (nearest !== current) show(nearest);
+      const target = hovered ?? nearest;
+      if (target !== current) show(target);
       renderer.render(scene, camera);
     });
   });
