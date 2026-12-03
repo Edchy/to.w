@@ -1,0 +1,71 @@
+---
+// The workshop film, full width: random one-second pieces (the file has a keyframe each second, so the
+// jumps are instant), tinted in the logo blue, opening from a window in the middle as it scrolls in.
+---
+
+<figure class="film" data-film data-theme="dark">
+  <video
+    src="/video/om-verkstad-960.mp4"
+    poster="/video/om-verkstad-poster.jpg"
+    width="960"
+    height="540"
+    autoplay
+    muted
+    playsinline
+    preload="metadata"
+    aria-label="Tove Wätte arbetar med silver i verkstaden."></video>
+</figure>
+
+<script>
+  import { gsap, reduced } from "../../lab/motion";
+
+  const film = document.querySelector<HTMLVideoElement>("[data-film] video");
+  if (film && reduced) {
+    film.removeAttribute("autoplay");
+    film.pause();
+  } else if (film) {
+    // Each second, another whole second (never the same or the next one).
+    let at = 0;
+    const jump = () => {
+      const seconds = Math.floor(film.duration);
+      if (!seconds) return;
+      let next = at;
+      while (Math.abs(next - at) <= 1) next = Math.floor(Math.random() * seconds);
+      at = next;
+      film.currentTime = next;
+    };
+    setInterval(() => !film.paused && jump(), 1000);
+    film.addEventListener("ended", () => (jump(), film.play()));
+
+    gsap.fromTo(
+      "[data-film]",
+      { clipPath: "inset(0% 23.6% 0% 23.6%)" },
+      { clipPath: "inset(0% 0% 0% 0%)", ease: "none", scrollTrigger: { trigger: "[data-film]", start: "top 80%", end: "top 10%", scrub: true } },
+    );
+  }
+</script>
+
+<style>
+  /* The logo blue laid over the grey picture as its colour. */
+  .film {
+    position: relative;
+  }
+
+  .film::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--logo-blue);
+    mix-blend-mode: color;
+    pointer-events: none;
+  }
+
+  .film video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    filter: var(--photo-filter-rest);
+  }
+</style>

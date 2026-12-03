@@ -1,0 +1,101 @@
+---
+// Om, study B, "Portrait stays": the greeting; the portrait holds still on the left while her story
+// scrolls past on the right, a paragraph at a time; the film full width; the welcome, big.
+import "lenis/dist/lenis.css";
+import { Image } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+import Greeting from "../../components/om/Greeting.astro";
+import Film from "../../components/om/Film.astro";
+import { CONTACT_EMAIL_HREF } from "../../config/site";
+import { intro, casting, recycled, closing } from "../../data/om";
+import portrait from "../../assets/img/om/portrait.avif";
+---
+
+<Base title="Om">
+  <main class="split">
+    <Greeting />
+
+    <section class="split__story container">
+      <figure class="split__portrait photo-reveal">
+        <Image class="photo" src={portrait} alt="Tove Wätte håller händerna framför ansiktet och bär flera silverringar." widths={[800, 1600]} sizes="(min-width: 768px) 50vw, 100vw" />
+      </figure>
+      <div class="split__text">
+        <p class="t-lead">{intro}</p>
+        <p class="t-lead">{casting}</p>
+        <p class="t-lead">{recycled}</p>
+      </div>
+    </section>
+
+    <Film />
+
+    <section class="container">
+      <p class="split__close">{closing.before}<a class="mark" href={CONTACT_EMAIL_HREF}>{closing.link}</a>{closing.after}</p>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .split {
+    padding-block: var(--space-13) var(--space-21);
+  }
+
+  .split__story {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: var(--space-8);
+    padding-block: var(--space-13);
+  }
+
+  :where(.split__story > *) {
+    grid-column: 1 / -1;
+  }
+
+  .split__portrait img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / var(--phi-sqrt);
+    object-fit: cover;
+  }
+
+  .split__text {
+    display: grid;
+    row-gap: var(--space-8);
+  }
+
+  .split__close {
+    padding-block-start: var(--space-13);
+    max-width: 24ch;
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    font-size: var(--type-6);
+    line-height: round(up, calc(var(--type-6) * var(--leading-heading)), var(--baseline));
+    letter-spacing: var(--tracking-display);
+  }
+
+  @media (min-width: 768px) {
+    /* The portrait holds still under the header, the height of the window; the text scrolls past. */
+    .split__portrait {
+      grid-column: 1 / span 6;
+      position: sticky;
+      inset-block-start: calc(var(--header-height) + var(--space-3));
+      align-self: start;
+    }
+
+    .split__portrait img {
+      aspect-ratio: auto;
+      height: calc(100svh - var(--header-height) - var(--space-5));
+    }
+
+    .split__text {
+      grid-column: 8 / -1;
+      row-gap: 0;
+    }
+
+    /* A paragraph at a time: each its own stretch of the scroll. */
+    .split__text p {
+      min-height: 60svh;
+    }
+  }
+</style>
