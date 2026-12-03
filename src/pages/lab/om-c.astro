@@ -1,7 +1,5 @@
 ---
-// Om, study C, "Text and photos": the greeting; then each paragraph beside a photo,
-// alternating sides like a magazine spread: her hands, the torch at the bench, the portrait, a palm
-// full of rings (her own photos, from the light table).
+// Om, study C, "Text and photo": the greeting; then the portrait beside her story, a paragraph at a time.
 import "lenis/dist/lenis.css";
 import { Image } from "astro:assets";
 import Base from "../../layouts/Base.astro";
@@ -9,15 +7,6 @@ import Greeting from "../../components/om/Greeting.astro";
 import { CONTACT_EMAIL_HREF } from "../../config/site";
 import { intro, casting, recycled, closing } from "../../data/om";
 import portrait from "../../assets/img/om/portrait.avif";
-import hands from "../../assets/img/instagram/hands.jpg";
-import bench from "../../assets/img/instagram/workbench.jpg";
-import palm from "../../assets/img/instagram/DSC_8015.avif";
-
-const spreads = [
-  { photo: hands, alt: "Två händer med silverringar, knäppta.", text: intro },
-  { photo: bench, alt: "En lödlåga värmer silver på ett arbetsbord, bredvid två ringar.", text: casting },
-  { photo: portrait, alt: "Tove Wätte håller händerna framför ansiktet och bär flera silverringar.", text: recycled },
-];
 ---
 
 <Base title="Om">
@@ -25,21 +14,16 @@ const spreads = [
     <Greeting />
 
     <section class="container spreads__list">
-      {
-        spreads.map((s, i) => (
-          <div class="spread" data-side={i % 2 ? "right" : "left"}>
-            <figure class="spread__photo photo-reveal">
-              <Image class="photo" src={s.photo} alt={s.alt} widths={[600, 1200]} sizes="(min-width: 768px) 40vw, 100vw" />
-            </figure>
-            <p class="t-lead spread__text">{s.text}</p>
-          </div>
-        ))
-      }
-      <div class="spread" data-side="right">
+      <div class="spread">
         <figure class="spread__photo photo-reveal">
-          <Image class="photo" src={palm} alt="En öppen handflata full av silverringar." widths={[600, 1200]} sizes="(min-width: 768px) 40vw, 100vw" />
+          <Image class="photo" src={portrait} alt="Tove Wätte håller händerna framför ansiktet och bär flera silverringar." widths={[600, 1200]} sizes="(min-width: 768px) 40vw, 100vw" />
         </figure>
-        <p class="t-lead spread__text">{closing.before}<a class="mark" href={CONTACT_EMAIL_HREF}>{closing.link}</a>{closing.after}</p>
+        <div class="spread__text">
+          <p class="t-lead">{intro}</p>
+          <p class="t-lead">{casting}</p>
+          <p class="t-lead">{recycled}</p>
+          <p class="t-lead">{closing.before}<a class="mark" href={CONTACT_EMAIL_HREF}>{closing.link}</a>{closing.after}</p>
+        </div>
       </div>
     </section>
   </main>
@@ -51,8 +35,6 @@ const spreads = [
   }
 
   .spreads__list {
-    display: grid;
-    row-gap: var(--space-21);
     padding-block-start: var(--space-21);
   }
 
@@ -60,8 +42,8 @@ const spreads = [
     display: grid;
     grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
     column-gap: var(--gutter);
-    row-gap: var(--space-5);
-    align-items: center;
+    row-gap: var(--space-8);
+    align-items: start;
   }
 
   :where(.spread > *) {
@@ -76,28 +58,23 @@ const spreads = [
     object-fit: cover;
   }
 
+  .spread__text {
+    display: grid;
+    row-gap: var(--space-5);
+  }
+
   .spread__text a {
     text-decoration: underline;
     text-underline-offset: var(--space-1);
   }
 
   @media (min-width: 768px) {
-    .spread[data-side="left"] .spread__photo {
+    .spread__photo {
       grid-column: 1 / span 5;
     }
 
-    .spread[data-side="left"] .spread__text {
+    .spread__text {
       grid-column: 7 / span 5;
-    }
-
-    .spread[data-side="right"] .spread__photo {
-      grid-column: 8 / span 5;
-      grid-row: 1;
-    }
-
-    .spread[data-side="right"] .spread__text {
-      grid-column: 2 / span 5;
-      grid-row: 1;
     }
   }
 </style>
