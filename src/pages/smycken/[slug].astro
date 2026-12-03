@@ -470,6 +470,7 @@ const facts = [
       grid-template-columns: var(--photo-w) 1fr;
       /* A screen tall, taller when a long description needs it (the name stays clear below). */
       min-height: 100svh;
+      container-type: inline-size; /* the panel measures the opening's width (cqw) */
     }
 
     .open__image {
@@ -497,8 +498,10 @@ const facts = [
     }
 
     /* The buy block stacks directly above the name's line (the name reaches into this column). */
-    /* Beside the photo, the panel starts under the header. */
+    /* Beside the photo, the panel starts under the header. The photo runs to the screen's edge, but the
+       panel's right edge is the header's (.container: --container-max, centred, less --margin). */
     .open__panel {
+      padding-inline-end: max(var(--margin), calc((100cqw - var(--container-max)) / 2 + var(--margin)));
       padding-block-start: calc(var(--header-height) + var(--space-3));
       padding-block-end: calc(var(--name-foot) + round(up, var(--name-size), var(--baseline)) + var(--space-3));
     }
