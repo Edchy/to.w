@@ -19,8 +19,11 @@ const links = [
 ];
 ---
 
-<header class="header container" data-header data-ground="dimma">
-  <a class="header__mark t-label mark" href="/lab/hem/" aria-label="TO·W, startsida">TO·W</a>
+<header class="header container" data-header>
+  <!-- The front page's wordmark in small: the blue serif, its dot a jumping bean on hover. -->
+  <a class="header__mark mark" href="/lab/bygge/" aria-label="TO·W, startsida"
+    ><span aria-hidden="true">TO<span class="header__dot">·</span>W</span></a
+  >
   <div class="header__end">
     <button class="t-label t-num header__cart mark" type="button" data-cart-open aria-haspopup="dialog" aria-label="Varukorg" hidden>
       <svg class="header__bag" viewBox="0 0 12 13.5" aria-hidden="true">
@@ -137,9 +140,6 @@ const links = [
 
   // Away on the way down, back on the way up (and always at the top, and while it has focus).
   const header = document.querySelector<HTMLElement>("[data-header]")!;
-  // STUDY: how the header stays readable while see-through at the top (?hdr=dimma|frost|kuddar).
-  const ground = new URLSearchParams(location.search).get("hdr");
-  if (ground) header.dataset.ground = ground;
   let lastY = scrollY;
   addEventListener(
     "scroll",
@@ -192,43 +192,56 @@ const links = [
       background-color var(--duration-377) var(--ease-out);
   }
 
-  /* STUDY: the header is always see-through, on whatever lies under it (a photo, the page's text).
-     Three grounds keep its words readable, in the theme's colour (paper, or ink over a dark section). */
-
-  /* Dimma: a paper-coloured mist from the top edge, fading out below the header. */
-  .header[data-ground="dimma"]::before,
-  .header[data-ground="frost"]::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset-block: 0 calc(var(--header-height) * -1);
-    inset-inline: calc(50% - 50vw);
-    pointer-events: none;
-  }
-
-  .header[data-ground="dimma"]::before {
-    background: linear-gradient(
-      to bottom,
-      color-mix(in oklab, var(--color-bg) 85%, transparent),
-      color-mix(in oklab, var(--color-bg) 50%, transparent) 50%,
-      transparent
-    );
-  }
-
-  /* Frost: what lies under the header blurred, most at the top, fading out with no edge. */
-  .header[data-ground="frost"]::before {
-    background: color-mix(in oklab, var(--color-bg) 30%, transparent);
-    backdrop-filter: blur(var(--space-2));
-    mask-image: linear-gradient(to bottom, black 50%, transparent);
-  }
-
-  /* Kuddar: a small frosted pad behind each word only. */
-  .header[data-ground="kuddar"] :is(.header__mark, .header__end > a, .header__end > button) {
+  /* The header is always see-through, on whatever lies under it (a photo, the page's text): each
+     word sits on a small frosted pad of its own, in the theme's colour, so it stays readable. */
+  .header :is(.header__mark, .header__end > a, .header__end > button) {
     margin-inline: calc(var(--space-1) * -1);
     padding-inline: var(--space-1);
     border-radius: var(--radius);
     background: color-mix(in oklab, var(--color-bg) 60%, transparent);
     backdrop-filter: blur(var(--space-1));
+  }
+
+  /* The wordmark: the hero's (Instrument Serif, logo blue, opened up a little), small. Its hit area
+     reaches past the letters and the pad, the header's full height. */
+  .header__mark {
+    position: relative;
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    font-size: var(--type-2);
+    line-height: 1;
+    letter-spacing: var(--tracking-wordmark);
+    color: var(--logo-blue);
+  }
+
+  .header__mark::after {
+    content: "";
+    position: absolute;
+    inset-block: calc((var(--header-height) - 100%) / -2);
+    inset-inline: calc(var(--space-2) * -1);
+  }
+
+  .header__dot {
+    display: inline-block;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .header__mark:hover .header__dot {
+      animation: hop var(--duration-610) var(--ease-out);
+    }
+  }
+
+  /* Up, and down again with a small bounce. */
+  @keyframes hop {
+    40% {
+      translate: 0 -40%;
+    }
+    70% {
+      translate: 0 6%;
+    }
+    100% {
+      translate: 0 0;
+    }
   }
 
   .header:global(.is-away) {
