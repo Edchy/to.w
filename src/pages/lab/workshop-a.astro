@@ -10,11 +10,13 @@ import Course from "../../components/workshop/Course.astro";
 import { course, evening } from "../../data/workshop";
 
 // Where each photo lies (columns of 12), and the lines between them.
-const place = ["1 / span 7", "9 / span 4", "3 / span 8", "1 / span 5", "7 / span 6", "1 / span 9", "1 / span 6", "8 / span 5", "4 / span 6"];
+// The room is left out here: the evening starts at the shelves.
+const photos = evening.slice(1);
+const place = ["1 / span 7", "3 / span 8", "1 / span 5", "7 / span 6", "1 / span 9", "1 / span 6", "8 / span 5", "4 / span 6"];
 const lines: Record<number, string> = {
-  2: "Under tiden serveras dryck och tilltugg.",
-  4: "Du formar den i vax.",
-  7: "Jag gjuter den i silver.",
+  1: "Under tiden serveras dryck och tilltugg.",
+  3: "Du formar den i vax.",
+  6: "Jag gjuter den i silver.",
 };
 ---
 
@@ -27,7 +29,7 @@ const lines: Record<number, string> = {
     </header>
 
     <section class="evening__photos container" aria-label="Bilder från en kväll">
-      {evening.map((photo, i) => (
+      {photos.map((photo, i) => (
         <>
           <figure class="photo-reveal" style={`--at: ${place[i]}`}>
             <Image class="photo" src={photo.src} alt={photo.alt} widths={[800, 1600]} sizes="(min-width: 768px) 60vw, 100vw" />
