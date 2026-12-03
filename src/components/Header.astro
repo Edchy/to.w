@@ -36,10 +36,13 @@ const links = [
   </div>
 </header>
 
-<dialog class="menu" id="meny" aria-label="Meny" data-menu data-theme="dark">
+<dialog class="menu" id="meny" aria-label="Meny" data-menu data-theme="dark" tabindex="-1">
   <img class="menu__photo" alt="" aria-hidden="true" data-menu-photo />
   <div class="menu__bar container">
-    <a class="t-label mark" href="/lab/hem/" aria-label="TO·W, startsida">TO·W</a>
+    <!-- The same wordmark as the header's, in lime on the menu's ink. -->
+    <a class="header__mark menu__mark mark" href="/lab/bygge/" aria-label="TO·W, startsida"
+      ><span aria-hidden="true">TO<span class="header__dot">·</span>W</span></a
+    >
     <button class="t-label mark" type="button" data-menu-close>Stäng</button>
   </div>
   <nav class="menu__nav container" aria-label="Huvudmeny">
@@ -92,6 +95,9 @@ const links = [
   document.querySelector("[data-menu-open]")!.addEventListener("click", () => {
     lenis?.stop();
     menu.showModal();
+    // Focus the menu itself, not its first link (which would show its focus ring on a click); the
+    // keyboard tabs on from there.
+    menu.focus();
   });
   menu.addEventListener("close", () => lenis?.start());
   document.querySelector("[data-menu-close]")!.addEventListener("click", close);
@@ -213,8 +219,10 @@ const links = [
     color: var(--logo-blue);
   }
 
-  /* Over something dark (the header's theme follows what lies under it), blue would sink: lime. */
-  .header[data-theme="dark"] .header__mark {
+  /* Over something dark (the header's theme follows what lies under it), blue would sink: lime. The
+     menu is always dark. */
+  .header[data-theme="dark"] .header__mark,
+  .menu__mark {
     color: var(--bg-lime);
   }
 
@@ -291,6 +299,11 @@ const links = [
   }
 
   /* ── The menu: the whole screen in ink, the pages as huge words. ── */
+  /* Focused itself when it opens (see the script): no ring round the whole screen. */
+  .menu:focus {
+    outline: none;
+  }
+
   .menu {
     position: fixed;
     inset: 0;
@@ -344,9 +357,10 @@ const links = [
     align-self: center;
   }
 
+  /* Each link the whole row: hovered and clicked anywhere along it, not only on the word. */
   .menu__link {
-    display: inline-flex;
-    align-items: flex-start;
+    display: flex;
+    align-items: center;
     gap: var(--space-1);
     font-size: var(--size-display);
     line-height: var(--lh-display);
@@ -356,6 +370,7 @@ const links = [
     transition: color var(--duration-144) var(--ease-out);
   }
 
+  /* Beside the word, centred on it (at the line's top it reached up into the row above). */
   .menu__out {
     font-size: var(--size-h2);
     line-height: var(--lh-h2);
