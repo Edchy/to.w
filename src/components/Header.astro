@@ -193,13 +193,12 @@ const links = [
   }
 
   /* The header is always see-through, on whatever lies under it (a photo, the page's text): each
-     word sits on a small frosted pad of its own, in the theme's colour, so it stays readable. */
+     word sits on a small pad of plain blur, no tint, so text passing under it smears out of the way. */
   .header :is(.header__mark, .header__end > a, .header__end > button) {
     margin-inline: calc(var(--space-1) * -1);
     padding-inline: var(--space-1);
     border-radius: var(--radius);
-    background: color-mix(in oklab, var(--color-bg) 60%, transparent);
-    backdrop-filter: blur(var(--space-1));
+    backdrop-filter: blur(var(--space-2));
   }
 
   /* The wordmark: the hero's (Instrument Serif, logo blue, opened up a little), small. Its hit area
@@ -212,6 +211,11 @@ const links = [
     line-height: 1;
     letter-spacing: var(--tracking-wordmark);
     color: var(--logo-blue);
+  }
+
+  /* Over something dark (the header's theme follows what lies under it), blue would sink: lime. */
+  .header[data-theme="dark"] .header__mark {
+    color: var(--bg-lime);
   }
 
   .header__mark::after {
