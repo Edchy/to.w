@@ -54,3 +54,6 @@ Full-resolution FFmpeg `geq` expressions with repeated per-pixel mask calculatio
 
 ## Shared state across component instances: a hidden one still runs
 LightTable sizes one tile for every table on the page. The footer's table was hidden (another footer variant), measured 0 wide, and as the last in the loop it set the tile to two columns: the Instagram photos piled up on the left. Take the tile from the widest/tallest instance, never from whichever ran last. Also: after adding new image files, the dev server kept serving the old hoisted component script; restart it if a change doesn't show (check the served module, not just the file).
+
+## Astro: `:global()` inside `:not()` breaks the selector
+In a scoped `<style>`, `.a:not(:global(.b))` is left as-is: an invalid selector the browser drops (the rule never applies, with no error). Wrap the whole selector instead: `:global(.a:not(.b))`.

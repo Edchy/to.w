@@ -35,7 +35,7 @@ const facts = [
 ].filter(([, v]) => v);
 ---
 
-<Base title={p.title}>
+<Base title={p.title} flush>
   <main class="mono">
     <!-- Opening: the golden split. The name crosses the seam; it morphs from the title of the poster
          clicked on Smycken (and back). -->
@@ -194,13 +194,12 @@ const facts = [
 
 <style>
   /* ── Opening ─────────────────────────────── */
-  /* The photo runs off the left edge, from the header to the foot of the screen (Monografi), its side
-     never wider than it can carry (--photo-max). Below the header, not under it: the header's words
-     would vanish on a dark photo. */
+  /* The photo runs off the top and left edges, a screen tall (Monografi), its side never wider than
+     it can carry (--photo-max). The page starts under the see-through header. */
   .open {
     position: relative;
     display: grid;
-    min-height: calc(100svh - var(--header-height));
+    min-height: 100svh;
   }
 
   .open__image {
@@ -253,7 +252,7 @@ const facts = [
     display: grid;
     grid-template-rows: auto 1fr;
     gap: var(--space-3);
-    padding: var(--space-3) var(--margin) var(--space-13);
+    padding: var(--space-8) var(--margin) var(--space-13);
   }
 
   .buy,
@@ -410,7 +409,7 @@ const facts = [
     .open {
       --photo-w: min(var(--split-major), var(--photo-max));
       grid-template-columns: var(--photo-w) 1fr;
-      height: calc(100svh - var(--header-height));
+      height: 100svh;
     }
 
     .open__image {
@@ -436,7 +435,9 @@ const facts = [
     }
 
     /* The buy block stacks directly above the name's line (the name reaches into this column). */
+    /* Beside the photo, the panel starts under the header. */
     .open__panel {
+      padding-block-start: calc(var(--header-height) + var(--space-3));
       padding-block-end: calc(var(--space-13) + round(up, var(--type-9), var(--baseline)) + var(--space-3));
     }
 

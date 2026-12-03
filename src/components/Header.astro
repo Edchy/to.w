@@ -19,7 +19,7 @@ const links = [
 ];
 ---
 
-<header class="header container" data-header>
+<header class="header container" data-header data-ground="dimma">
   <a class="header__mark t-label mark" href="/lab/hem/" aria-label="TO·W, startsida">TO·W</a>
   <div class="header__end">
     <button class="t-label t-num header__cart mark" type="button" data-cart-open aria-haspopup="dialog" aria-label="Varukorg" hidden>
@@ -137,6 +137,9 @@ const links = [
 
   // Away on the way down, back on the way up (and always at the top, and while it has focus).
   const header = document.querySelector<HTMLElement>("[data-header]")!;
+  // STUDY: how the header stays readable while see-through at the top (?hdr=dimma|frost|kuddar).
+  const ground = new URLSearchParams(location.search).get("hdr");
+  if (ground) header.dataset.ground = ground;
   let lastY = scrollY;
   addEventListener(
     "scroll",
@@ -197,6 +200,45 @@ const links = [
     background: var(--color-bg);
     box-shadow: 0 0 0 100vmax var(--color-bg);
     clip-path: inset(0 -100vmax);
+  }
+
+  /* STUDY: at the top the header is see-through, on whatever the page starts with (a photo, say).
+     Three grounds that keep its words readable there; past the top it is solid (above). */
+
+  /* Dimma: a paper-coloured mist from the top edge, fading out below the header. */
+  :global(.header[data-ground="dimma"]:not(.is-solid))::before,
+  :global(.header[data-ground="frost"]:not(.is-solid))::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: 0 calc(var(--header-height) * -1);
+    inset-inline: calc(50% - 50vw);
+    pointer-events: none;
+  }
+
+  :global(.header[data-ground="dimma"]:not(.is-solid))::before {
+    background: linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--color-bg) 85%, transparent),
+      color-mix(in oklab, var(--color-bg) 50%, transparent) 50%,
+      transparent
+    );
+  }
+
+  /* Frost: what lies under the header blurred, most at the top, fading out with no edge. */
+  :global(.header[data-ground="frost"]:not(.is-solid))::before {
+    background: color-mix(in oklab, var(--color-bg) 30%, transparent);
+    backdrop-filter: blur(var(--space-2));
+    mask-image: linear-gradient(to bottom, black 50%, transparent);
+  }
+
+  /* Kuddar: a small frosted pad behind each word only. */
+  :global(.header[data-ground="kuddar"]:not(.is-solid) :is(.header__mark, .header__end > a, .header__end > button)) {
+    margin-inline: calc(var(--space-1) * -1);
+    padding-inline: var(--space-1);
+    border-radius: var(--radius);
+    background: color-mix(in oklab, var(--color-bg) 60%, transparent);
+    backdrop-filter: blur(var(--space-1));
   }
 
   .header:global(.is-away) {
