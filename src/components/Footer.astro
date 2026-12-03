@@ -12,7 +12,8 @@ const { table = false } = Astro.props;
 const Wrap = table ? LightTable : "div";
 const wrapProps = table ? { fade: "bottom" as const } : {};
 
-// The page you're on doesn't bring its photo.
+// The page you're on doesn't bring its photo; nor does any word on the light table (the front page),
+// where the photos already lie: it would be too loud.
 const here = Astro.url.pathname;
 const links = await Promise.all(
   [
@@ -20,7 +21,7 @@ const links = await Promise.all(
     { href: "/workshop/", label: "Workshop" },
     { href: "/om/", label: "Lite om mig" },
     { href: INSTAGRAM_HREF, label: "Instagram ↗" },
-  ].map(async (link) => ({ ...link, photo: link.href === here ? undefined : await pagePhoto(link.href) })),
+  ].map(async (link) => ({ ...link, photo: table || link.href === here ? undefined : await pagePhoto(link.href) })),
 );
 ---
 
