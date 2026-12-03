@@ -22,12 +22,8 @@ const links = await Promise.all(
     ><span aria-hidden="true">TO<span class="header__dot">·</span>W</span></a
   >
   <div class="header__end">
-    <button class="t-label t-num header__cart mark" type="button" data-cart-open aria-haspopup="dialog" aria-label="Varukorg" hidden>
-      <svg class="header__bag" viewBox="0 0 12 13.5" aria-hidden="true">
-        <path d="M1 5h10l-.7 8.5H1.7z" />
-        <path d="M3.75 5V3.5a2.25 2.25 0 0 1 4.5 0V5" />
-      </svg>
-      <span data-cart-count>0</span>
+    <button class="t-label t-num header__cart mark" type="button" data-cart-open aria-haspopup="dialog" hidden>
+      Varukorg (<span data-cart-count>0</span>)
     </button>
     <button class="t-label mark" type="button" data-menu-open aria-haspopup="dialog" aria-controls="meny">Meny</button>
   </div>
@@ -176,7 +172,7 @@ const links = await Promise.all(
     backdrop-filter: blur(var(--space-2));
   }
 
-  /* The wordmark: the hero's (Instrument Serif, logo blue, opened up a little), small. Its hit area
+  /* The wordmark: the hero's (Instrument Serif, opened up a little), small, in the ink. Its hit area
      reaches past the letters and the pad, the header's full height. */
   .header__mark {
     position: relative;
@@ -185,10 +181,10 @@ const links = await Promise.all(
     font-size: var(--type-2);
     line-height: 1;
     letter-spacing: var(--tracking-wordmark);
-    color: var(--logo-blue);
+    color: var(--color-fg);
   }
 
-  /* Over something dark (the header's theme follows what lies under it), blue would sink: lime. The
+  /* Over something dark (the header's theme follows what lies under it), the ink would sink: lime. The
      menu is always dark. */
   .header[data-theme="dark"] .header__mark,
   .menu__mark {
@@ -234,28 +230,9 @@ const links = await Promise.all(
     gap: var(--space-3);
   }
 
-  /* The cart: a small bag set like a capital, its body standing on the baseline as tall as the caps
-     (the handle rises above, as an accent would), the count beside it. */
-  .header__cart {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-1);
-  }
-
+  /* The cart: the word and the count in brackets ("Varukorg (2)"). */
   .header__cart[hidden] {
     display: none;
-  }
-
-  .header__bag {
-    /* the body is 8.5 of the drawing's 13.5 units, so 13.5/8.5 of a cap height makes it cap-tall */
-    height: calc(0.7em * 13.5 / 8.5);
-    height: calc(1cap * 13.5 / 8.5);
-    aspect-ratio: 12 / 13.5;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: var(--border-hairline);
-    stroke-linejoin: round;
-    overflow: visible;
   }
 
   .header a,
