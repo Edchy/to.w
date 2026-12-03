@@ -1,54 +1,70 @@
 ---
-// Workshop: each course as a spread (photo, title, facts, how it works), then the interest form.
-// "Välj den här workshopen" picks that course in the form and brings it into view.
+// Workshop: the one course, the silver ring. The ring turns from wax to silver as you scroll; then
+// whether it's running, a few photos from an evening beside the facts and how it works, and the
+// interest form.
 import "lenis/dist/lenis.css";
 import { Image } from "astro:assets";
 import Base from "../../layouts/Base.astro";
 import CastRing from "../../components/CastRing.astro";
-import { courses, openOccasions, spotsLabel, type Course } from "../../data/courses";
+import { courses, spotsLabel } from "../../data/courses";
 import { CONTACT_EMAIL_HREF } from "../../config/site";
+import table from "../../assets/img/workshop/DSC_7707.avif";
+import working from "../../assets/img/workshop/DSC_7726.avif";
+import wax from "../../assets/img/workshop/DSC_7700.avif";
+import room from "../../assets/img/workshop/DSC_7722.avif";
 
-// One form option per course, worded as on the live page for Netlify.
-const pickValue = (course: Course) => {
-  const open = openOccasions.find((occasion) => occasion.course === course);
-  return open ? `${course.title} — ${open.date.date}` : `${course.title} — nästa tillfälle`;
-};
+const course = courses[0];
+const open = course.dates.filter((date) => date.open);
+const photos = [
+  { src: table, alt: "Ett långbord dukat för workshop, med arbetsbrädor, verktyg och vax på varje plats." },
+  { src: working, alt: "Deltagare formar sina ringar i vax vid bordet, bland verktyg, ljus och vinglas." },
+  { src: wax, alt: "En blå ring i vax i en liten keramikskål på en träbräda." },
+  { src: room, alt: "Lokalen i kvällsljus: en lampa av rispapper, en inramad bild och en vas med torkade blommor." },
+];
 ---
 
 <Base title="Workshop" flush>
   <main class="courses">
     <h1 class="visually-hidden">Workshop</h1>
 
-    {courses.map((course) => (
-      <article id={`kurs-${course.slug}`} aria-labelledby={`kurs-${course.slug}-title`}>
-        <CastRing title={course.title} intro={course.intro} titleId={`kurs-${course.slug}-title`} photo={course.image} photoAlt={course.imageAlt} />
-        <div class="course container">
-        <figure class="course__photo photo-reveal" data-settle-wrap>
-          <Image class="photo" data-settle src={course.image} alt={course.imageAlt} widths={[800, 1400]} sizes="(min-width: 768px) 38vw, 100vw" />
-        </figure>
-        <dl class="course__facts">
-          <div>
-            <dt class="t-label t-muted">Datum</dt>
-            <dd class="t-body">
-              {course.dates.length === 0 && "Inga inplanerade just nu"}
-              {course.dates.map((date) => (
-                <span class="course__date">{date.date}, {date.time}{!date.open && " · fullbokad"}</span>
-              ))}
-            </dd>
+    <article aria-labelledby="kurs-title">
+      <CastRing title={course.title} intro={course.intro} titleId="kurs-title" photo={course.image} photoAlt={course.imageAlt} />
+      <div class="course container">
+        <div class="course__photos">
+          {photos.map((photo) => (
+            <figure class="photo-reveal">
+              <Image class="photo" src={photo.src} alt={photo.alt} widths={[600, 1200]} sizes="(min-width: 768px) 40vw, 100vw" />
+            </figure>
+          ))}
+        </div>
+        <div class="course__info">
+          <p class="course__status">
+            {open.length === 0 ? (
+              <>
+                <span class="t-label">Inte aktiv just nu</span>
+                <span class="t-lead">Det finns inga inplanerade tillfällen. Anmäl intresse, så hör jag av mig när nästa blir av.</span>
+              </>
+            ) : (
+              <>
+                <span class="t-label">Nästa tillfälle</span>
+                {open.map((date) => <span class="t-lead">{date.date}, {date.time}</span>)}
+              </>
+            )}
+          </p>
+          <dl class="course__facts">
+            <div><dt class="t-label t-muted">Pris</dt><dd class="t-body">{course.price}</dd></div>
+            <div><dt class="t-label t-muted">Platser</dt><dd class="t-body">{spotsLabel(course.spots, open.length > 1)}</dd></div>
+            {course.place && <div><dt class="t-label t-muted">Plats</dt><dd class="t-body">{course.place}</dd></div>}
+          </dl>
+          <div class="course__body t-body">
+            {course.body.map((paragraph) => <p>{paragraph}</p>)}
+            <h3 class="t-label">I priset ingår</h3>
+            <ul role="list">{course.includes.map((item) => <li>{item}</li>)}</ul>
           </div>
-          <div><dt class="t-label t-muted">Pris</dt><dd class="t-body">{course.price}</dd></div>
-          <div><dt class="t-label t-muted">Platser</dt><dd class="t-body">{spotsLabel(course.spots, course.dates.length > 1)}</dd></div>
-          {course.place && <div><dt class="t-label t-muted">Plats</dt><dd class="t-body">{course.place}</dd></div>}
-        </dl>
-        <div class="course__body t-body">
-          {course.body.map((paragraph) => <p>{paragraph}</p>)}
-          <h3 class="t-label">I priset ingår</h3>
-          <ul role="list">{course.includes.map((item) => <li>{item}</li>)}</ul>
+          <a class="course__pick t-label mark" href="#anmalan">Anmäl intresse</a>
         </div>
-        <a class="course__pick t-label mark" href="#anmalan" data-pick={pickValue(course)}>Välj den här workshopen</a>
-        </div>
-      </article>
-    ))}
+      </div>
+    </article>
 
     <section class="signup container" id="anmalan" aria-labelledby="signup-title">
       <h2 class="signup__title" id="signup-title">Anmäl intresse</h2>
@@ -56,15 +72,10 @@ const pickValue = (course: Course) => {
       <form class="form" name="intresseanmalan" method="POST" action="/lab/workshop/" data-netlify="true" netlify-honeypot="bot-field">
         <input type="hidden" name="form-name" value="intresseanmalan" />
         <input type="hidden" name="subject" value="Ny intresseanmälan — workshop" />
+        <input type="hidden" name="workshop" value={open.length ? `${course.title} — ${open[0].date}` : `${course.title} — nästa tillfälle`} />
         <p class="form__bot" aria-hidden="true">
           <label>Lämna det här fältet tomt <input type="text" name="bot-field" tabindex="-1" autocomplete="off" /></label>
         </p>
-        <label>
-          <span class="t-label">Workshop</span>
-          <select name="workshop" required data-course-select>
-            {courses.map((course) => <option value={pickValue(course)}>{course.title}</option>)}
-          </select>
-        </label>
         <label><span class="t-label">Namn</span><input type="text" name="namn" autocomplete="name" required /></label>
         <label><span class="t-label">E-post</span><input type="email" name="email" autocomplete="email" required /></label>
         <label><span class="t-label">Telefon (valfritt)</span><input type="tel" name="telefon" autocomplete="tel" /></label>
@@ -77,35 +88,6 @@ const pickValue = (course: Course) => {
     </section>
   </main>
 </Base>
-
-<script>
-  import { gsap, lenis, reduced } from "../../lab/motion";
-
-  if (!reduced) {
-    gsap.fromTo(
-      "[data-settle]",
-      { scale: 1.2 },
-      { scale: 1, ease: "none", scrollTrigger: { trigger: "[data-settle-wrap]", start: "top bottom", end: "bottom center", scrub: true } },
-    );
-  }
-
-  // "Välj den här workshopen": pick that course in the form, glide to it, and start typing.
-  const select = document.querySelector<HTMLSelectElement>("[data-course-select]");
-  document.querySelectorAll<HTMLAnchorElement>("[data-pick]").forEach((link) => {
-    link.addEventListener("click", (event) => {
-      if (!select) return;
-      event.preventDefault();
-      select.value = link.dataset.pick ?? select.value;
-      const name = select.closest("form")?.querySelector<HTMLInputElement>('input[name="namn"]');
-      const target = document.getElementById("anmalan")!;
-      if (lenis && !reduced) lenis.scrollTo(target, { duration: 1.597, onComplete: () => name?.focus({ preventScroll: true }) });
-      else {
-        target.scrollIntoView();
-        name?.focus({ preventScroll: true });
-      }
-    });
-  });
-</script>
 
 <style>
   .courses {
@@ -124,15 +106,27 @@ const pickValue = (course: Course) => {
     grid-column: 1 / -1;
   }
 
-  .course__photo {
-    overflow: hidden;
+  .course__photos {
+    display: grid;
+    gap: var(--gutter);
   }
 
-  .course__photo img {
+  .course__photos img {
+    display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: var(--phi) / 1;
-    object-fit: cover;
+  }
+
+  .course__info {
+    display: grid;
+    row-gap: var(--space-5);
+    align-content: start;
+  }
+
+  .course__status {
+    display: grid;
+    gap: var(--space-1);
+    max-width: var(--measure);
   }
 
   .signup__title {
@@ -218,7 +212,6 @@ const pickValue = (course: Course) => {
   }
 
   .form input,
-  .form select,
   .form textarea {
     font: inherit;
     padding-block: var(--space-1);
@@ -229,7 +222,6 @@ const pickValue = (course: Course) => {
   }
 
   .form input:focus-visible,
-  .form select:focus-visible,
   .form textarea:focus-visible {
     outline: none;
     border-block-end-color: var(--color-fg);
@@ -245,17 +237,15 @@ const pickValue = (course: Course) => {
   }
 
   @media (min-width: 768px) {
-    .course__photo {
+    .course__photos {
       grid-column: 1 / span 5;
-      grid-row: 1 / span 3;
-      position: sticky;
-      inset-block-start: var(--space-8);
     }
 
-    .course__facts,
-    .course__body,
-    .course__pick {
+    /* The text stays in view while the photos pass. */
+    .course__info {
       grid-column: 7 / -1;
+      position: sticky;
+      inset-block-start: var(--space-8);
     }
 
     .signup__title {
