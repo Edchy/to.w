@@ -1,8 +1,8 @@
 ---
 // A piece's page (from study 12, Monografi). Opening: the golden split, the photo on the left and the
-// buy block on the right, the name crossing the seam (white over the photo, ink over the paper). Then
-// a close-up across the full width, the description darkening word by word as it is read, a pair of
-// photos, the facts as a ledger with her note in her hand, and the rest of the photos in a strip. A bar offers the size picker again once the buy block has scrolled away.
+// description and buy block on the right, the name crossing the seam (white over the photo, ink over
+// the paper). Then a close-up, a pair of photos, the facts as a ledger with her note in her hand, and
+// the rest of the photos in a strip. A bar offers the size picker again once the buy block has scrolled away.
 import Base from "../../layouts/Base.astro";
 import SizePicker from "../../components/SizePicker.astro";
 import { getLabProducts, type LabProduct } from "../../lab/data";
@@ -31,7 +31,6 @@ const facts = [
   ["Material", p.material],
   ["Teknik", p.technique],
   ["Form", p.design],
-  ["År", p.year],
 ].filter(([, v]) => v);
 ---
 
@@ -52,6 +51,9 @@ const facts = [
         <nav class="back" aria-label="Tillbaka">
           <a class="t-label mark" href="/smycken/">← Smycken</a>
         </nav>
+        <!-- What the piece is, where the decision is made: above the sizes, the price and the button. -->
+        <div class="open__buy">
+        {p.description && <p class="t-lead open__text">{p.description}</p>}
         {buyable ? (
           <form class="buy" data-buy data-id={p.slug}>
             <SizePicker sizes={p.sizes} />
@@ -65,6 +67,7 @@ const facts = [
             <p class="t-h3 t-num">{p.price}</p>
           </div>
         )}
+        </div>
       </div>
     </section>
 
@@ -72,12 +75,6 @@ const facts = [
     <figure class="macro" data-macro>
       <img src={macro.src} width={macro.width} height={macro.height} alt="" loading="lazy" class="photo" data-macro-img />
     </figure>
-
-    {p.description && (
-      <section class="story container grid">
-        <p class="t-h2 story__text" data-words>{p.description}</p>
-      </section>
-    )}
 
     {pair.length > 0 && (
       <section class="pair container grid">
@@ -174,17 +171,6 @@ const facts = [
   if (!reduced) {
     // Opening: the name rises, the photo settles.
 
-    // The description darkens word by word as it is read.
-    const text = document.querySelector<HTMLElement>("[data-words]");
-    if (text) {
-      text.innerHTML = text.textContent!.split(" ").map((w) => `<span class="word">${w}</span>`).join(" ");
-      gsap.fromTo(
-        text.querySelectorAll(".word"),
-        { opacity: 0.15 },
-        { opacity: 1, stagger: 0.1, ease: "none", scrollTrigger: { trigger: text, start: "top 80%", end: "bottom 45%", scrub: true } },
-      );
-    }
-
     gsap.utils.toArray<HTMLElement>(".pair figure").forEach((fig, i) => {
       gsap.fromTo(fig, { yPercent: i ? 14 : 0 }, { yPercent: i ? -14 : 0, ease: "none", scrollTrigger: { trigger: fig, scrub: true } });
     });
@@ -268,9 +254,15 @@ const facts = [
     padding: var(--space-8) var(--margin) var(--space-13);
   }
 
-  .buy,
-  .open__panel > .buy__row {
+  /* The description, the sizes, the price and the button, together at the panel's foot. */
+  .open__buy {
     align-self: end;
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .open__text {
+    max-width: var(--measure);
   }
 
   .buy {
@@ -308,20 +300,6 @@ const facts = [
     display: block;
     width: 100%;
     height: auto;
-  }
-
-  /* ── Story ───────────────────────────────── */
-  .story {
-    padding-block: var(--space-21);
-    row-gap: var(--space-3);
-  }
-
-  .story__text {
-    grid-column: 1 / -1;
-  }
-
-  .story__text :global(.word) {
-    display: inline;
   }
 
   /* ── Pair ────────────────────────────────── */
@@ -422,7 +400,8 @@ const facts = [
     .open {
       --photo-w: min(var(--split-major), var(--photo-max));
       grid-template-columns: var(--photo-w) 1fr;
-      height: 100svh;
+      /* A screen tall, taller when a long description needs it (the name stays clear below). */
+      min-height: 100svh;
     }
 
     .open__image {
@@ -452,10 +431,6 @@ const facts = [
     .open__panel {
       padding-block-start: calc(var(--header-height) + var(--space-3));
       padding-block-end: calc(var(--space-13) + round(up, var(--type-10), var(--baseline)) + var(--space-3));
-    }
-
-    .story__text {
-      grid-column: 3 / span 9;
     }
 
     .pair__a {

@@ -2,6 +2,7 @@
 /**
  * Ring sizes as circles drawn in proportion to their inner diameter.
  * Assumes Swedish sizing: the size number is the inner diameter in millimetres.
+ * A piece made in one size shows it already chosen.
  */
 type Props = { sizes: string[]; name?: string };
 const { sizes, name = "size" } = Astro.props;
@@ -14,7 +15,7 @@ const numeric = sizes.filter((s) => !Number.isNaN(Number(s)));
     <div class="sizes__row">
       {numeric.map((size) => (
         <label class="size" style={`--d: ${size}`}>
-          <input type="radio" name={name} value={size} required />
+          <input type="radio" name={name} value={size} required checked={numeric.length === 1} />
           <span class="size__ring" aria-hidden="true" />
           <span class="t-label t-num size__n">{size}</span>
         </label>
