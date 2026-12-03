@@ -7,6 +7,8 @@ import gazaPoster from "../assets/img/history/gaza-poster.jpg";
 import gazaNecklace from "../assets/img/history/gaza-necklace.jpeg";
 import typEttHand from "../assets/img/history/typ-ett-hand.avif";
 import typEttStripes from "../assets/img/history/typ-ett-stripes.avif";
+import typEttPaper from "../assets/img/history/DSC_7793.avif";
+import typEttKnot from "../assets/img/history/DSC_7840.avif";
 
 /**
  * Earlier collaborations, shown on the homepage under "Tidigare samarbeten" (newest first). The texts
@@ -32,6 +34,8 @@ export const history: PastCollab[] = [
     media: [
       { src: typEttHand, alt: "Knutringen på en hand." },
       { src: typEttStripes, alt: "En hand med knutringen mot en randig bakgrund." },
+      { src: typEttPaper, alt: "Knutringen liggande på ett ljust papper." },
+      { src: typEttKnot, alt: "Knutringen på nära håll, knuten framåt, mot en gråblå bakgrund." },
     ],
   },
   {

@@ -1,8 +1,8 @@
-import { defineCollection, type SchemaContext } from "astro:content";
+import { defineCollection } from "astro:content";
 import { z } from "astro/zod";
 import { glob } from "astro/loaders";
 
-const productSchema = ({ image }: SchemaContext) =>
+const productSchema = () =>
   z.object({
     title: z.string(),
     /** What the piece is ("ring", "hänge"), used in the page title for search results. */
@@ -14,7 +14,7 @@ const productSchema = ({ image }: SchemaContext) =>
     material: z.string().optional(),
     technique: z.string().optional(),
     design: z.string().optional(),
-    images: z.array(image()),
+    // The photos are the image files in the piece's folder (see lib/catalog.ts), not listed here.
     date: z.string(),
     body: z.string().optional(),
     /** Shown in the "Nytt" section. */
