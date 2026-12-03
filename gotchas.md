@@ -57,3 +57,6 @@ LightTable sizes one tile for every table on the page. The footer's table was hi
 
 ## Astro: `:global()` inside `:not()` breaks the selector
 In a scoped `<style>`, `.a:not(:global(.b))` is left as-is: an invalid selector the browser drops (the rule never applies, with no error). Wrap the whole selector instead: `:global(.a:not(.b))`.
+
+## Swapped an image, the page still shows the old one (dev)
+In `astro dev`, a processed image (`getImage`) keeps the same `/_image?…` address when its source file changes, so the browser shows its cached copy. A built site names files by content, so it's dev-only. After replacing an image: hard reload (Cmd+Shift+R) or disable the cache in DevTools before judging it.
