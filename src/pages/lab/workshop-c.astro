@@ -47,22 +47,21 @@ const steps = [
         </div>
       ))}
       <div class="table__step">
-        <h2 class="t-label">I priset ingår</h2>
+        <h2 class="table__h3">I priset ingår.</h2>
         <ul role="list" class="t-body table__includes">{course.includes.map((item) => <li>{item}</li>)}</ul>
       </div>
     </section>
 
-    <section class="table__signup container">
-      <h2 class="table__h2">Anmäl intresse</h2>
-      <Signup />
+    <section class="table__signup" data-theme="dark">
+      <div class="table__signin container">
+        <h2 class="table__h2">Anmäl intresse</h2>
+        <Signup />
+      </div>
     </section>
   </main>
 </Base>
 
 <style>
-  .table {
-    padding-block-end: var(--space-21);
-  }
 
   /* Blue: black type vanished over the darkest photos. */
   .table__head {
@@ -140,10 +139,20 @@ const steps = [
     content: "— ";
   }
 
+  /* The form on a ground of its own: the logo blue, as the title above. Its muted type and rules lighter
+     than the dark theme's, to read on blue; the button white with blue type. */
   .table__signup {
+    --color-bg: var(--logo-blue);
+    --color-fg-muted: var(--mono-2);
+    --color-rule-strong: var(--mono-2);
+    background: var(--color-bg);
+    color: var(--color-fg);
+    padding-block: var(--space-13) var(--space-21);
+  }
+
+  .table__signin {
     display: grid;
     gap: var(--space-5);
-    padding-block-start: var(--space-13);
   }
 
   .table__h2 {
@@ -159,7 +168,7 @@ const steps = [
     }
 
     .table__steps,
-    .table__signup {
+    .table__signin {
       grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
       column-gap: var(--gutter);
     }
@@ -173,7 +182,7 @@ const steps = [
       max-width: 8ch;
     }
 
-    .table__signup > :global(.form) {
+    .table__signin > :global(.form) {
       grid-column: 7 / -1;
     }
   }
