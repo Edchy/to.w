@@ -19,6 +19,8 @@ type Item = {
   /** The title in words, a word wrapped in *…* set in italics. */
   words: { text: string; italic: boolean }[];
   now?: boolean;
+  /** Who it was made with: named under the title, big, each a link to them. */
+  people: { name: string; href: string }[];
   parts: Part[];
   buy?: { price: string; note?: string; href: string };
   more?: { label: string; href: string };
@@ -39,6 +41,7 @@ const items: Item[] = [
     title: current.title.map((w) => w.replaceAll("*", "")).join(" "),
     words: current.title.map((w) => ({ text: w.replaceAll("*", ""), italic: w.startsWith("*") })),
     now: true,
+    people: [current.partner],
     parts: split(current.story, [current.partner]),
     buy: {
       price: current.price,
@@ -51,6 +54,7 @@ const items: Item[] = [
     slug: c.slug,
     title: c.title,
     words: c.title.split(" ").map((text) => ({ text, italic: false })),
+    people: c.people,
     parts: split(c.text, c.people),
     more: c.more,
     media: c.media,
@@ -107,19 +111,29 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
             data-card
           >
             <div class="sam__text">
-              <h3 class="t-title sam__title">
-                {item.words.map((w, k) => (
-                  <>
-                    {k > 0 && " "}
-                    {w.italic ? <em>{w.text}</em> : w.text}
-                  </>
-                ))}
-                {item.now && <span class="t-label sam__quiet sam__now">Nu</span>}
-              </h3>
+              <hgroup class="sam__head">
+                <h3 class="t-title sam__title">
+                  {item.words.map((w, k) => (
+                    <>
+                      {k > 0 && " "}
+                      {w.italic ? <em>{w.text}</em> : w.text}
+                    </>
+                  ))}
+                  {item.now && <span class="t-label sam__quiet sam__now">Nu</span>}
+                </h3>
+                <!-- Who it was made with, big under the title: the one place they are linked. -->
+                <p class="sam__with">
+                  <span class="sam__quiet">med</span>{" "}
+                  {item.people.map((who, k) => (
+                    <>
+                      {k > 0 && (k === item.people.length - 1 ? " och " : ", ")}
+                      <a class="sam__who mark mark--lime" href={who.href} target="_blank" rel="noopener noreferrer">{who.name}<span class="sam__out" aria-hidden="true">↗</span></a>
+                    </>
+                  ))}
+                </p>
+              </hgroup>
               <p class="t-body">
-                {item.parts.map((p) =>
-                  typeof p === "string" ? p : <a class="sam__link mark mark--lime" href={p.href} target="_blank" rel="noopener noreferrer">{p.name}</a>,
-                )}
+                {item.parts.map((p) => (typeof p === "string" ? p : p.name))}
               </p>
               {item.buy && (
                 <div class="sam__buy">
@@ -384,10 +398,41 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
     margin-inline-start: var(--space-1);
   }
 
-  .sam__link {
+  /* The title and who it was made with, together. */
+  .sam__head {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  /* Who it was made with: the display serif, between the title and the text in size (sized by the
+     card, like the title). */
+  .sam__with {
+    --sam-with: clamp(var(--type-2), 4.5cqw, var(--type-5));
+    position: relative;
+    z-index: calc(var(--z-content) + 1); /* over the photos, like the title */
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    font-size: var(--sam-with);
+    line-height: round(up, calc(var(--sam-with) * var(--leading-display)), var(--baseline));
+    letter-spacing: var(--tracking-display);
+    /* Like the title: runs on across the photos rather than breaking in the text column. */
+    width: max-content;
+    max-width: calc(100cqw - var(--space-3) * 2);
+  }
+
+  .sam__who {
+    white-space: nowrap; /* a name and its arrow stay together */
     text-decoration: underline;
-    text-underline-offset: 0.2em;
+    text-underline-offset: 0.12em;
     text-decoration-thickness: var(--border-hairline);
+  }
+
+  /* Small, at the name's top, out of its underline (an inline-block takes no underline). */
+  .sam__out {
+    display: inline-block;
+    margin-inline-start: 0.15em;
+    font-size: 0.5em;
+    vertical-align: top;
   }
 
   .sam__buy {
