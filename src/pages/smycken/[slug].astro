@@ -434,7 +434,8 @@ const facts = [
   .bar {
     position: fixed;
     inset-block-end: var(--space-3);
-    inset-inline-end: var(--margin);
+    /* The header's right edge (.container: --container-max, centred, less --margin); % of the window. */
+    inset-inline-end: max(var(--margin), calc((100% - var(--container-max)) / 2 + var(--margin)));
     z-index: var(--z-header);
     display: flex;
     align-items: center;
