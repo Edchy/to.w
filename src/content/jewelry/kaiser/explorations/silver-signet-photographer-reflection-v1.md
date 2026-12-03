@@ -1,7 +1,0 @@
-# Photographer reflection experiment
-
-Built-in image_gen edit, referenced silver-signet-rectangular-daylight-v1.png. Separate experiment; existing product assets unchanged.
-
-## Prompt
-
-Edit the referenced ring photograph into a photographic reflection experiment. Preserve the exact wide horizontal rectangular silver signet shape, proportions, three-quarter angle and composition. Make the blank face highly mirror-polished real silver, not satin. In that polished face show a small natural reflection of one person taking the photograph: a dark softly rendered human silhouette with hands holding a camera at eye level, standing in a bright quiet daylight studio beside a large window. The reflected photographer occupies only about one fifth of the width of the rectangular ring face, slightly off-center, a subtle discoverable easter egg. The reflection belongs optically to the silver surface, perspective-compressed and gently warped with the metal, mixed into luminous silver grey window reflections, not a crisp printed photograph, engraving, decal, screen or picture inside a frame. Retain the continuous metallic surface and the broad silver highlights around the tiny figure. Shoulders and band also highly polished silver with soft realistic environmental reflections. Elegant real macro jewelry photography. No scratches, patina, gemstones, text or extra objects. Genuinely transparent background outside the ring and in the finger opening, no cast shadow or paper. One ring only. Maximum available resolution.
