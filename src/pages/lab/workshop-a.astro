@@ -10,9 +10,9 @@ import Course from "../../components/workshop/Course.astro";
 import { course, evening } from "../../data/workshop";
 
 // Where each photo lies (columns of 12), and the lines between them.
-// The room is left out here; the wax ring opens and the shelves close (swapped with each other).
+// The room is left out here; the glass of wine opens and the shelves take its place, before the ring.
 const rest = evening.slice(1);
-const photos = [rest.at(-1)!, ...rest.slice(1, -1), rest[0]];
+const photos = [rest.at(-2)!, ...rest.slice(1, -2), rest[0], rest.at(-1)!];
 const place = ["1 / span 7", "3 / span 8", "1 / span 5", "7 / span 6", "1 / span 9", "1 / span 6", "8 / span 5", "4 / span 6"];
 const lines: Record<number, string> = {
   1: "Under tiden serveras dryck och tilltugg.",
