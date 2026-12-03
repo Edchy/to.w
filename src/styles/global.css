@@ -357,7 +357,7 @@ html[data-debug-grid] .debug-grid {
 }
 
 /* A small centred label over a front-page section (Samarbeten, Smycken, Workshop). Instagram has none:
-   its @tovewatte says it. Hidden from screen readers: the section's own heading is what they get. */
+   its @tovewatte says it. Smycken and Workshop are links to their pages. */
 .section-eyebrow {
   margin-block-end: var(--space-5);
   text-align: center;
