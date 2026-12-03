@@ -1,0 +1,54 @@
+---
+// The course's facts and how it works: price, places, the evening, what's included.
+import { course, openDates } from "../../data/workshop";
+import { spotsLabel } from "../../data/courses";
+---
+
+<div class="details">
+  <dl class="details__facts">
+    <div><dt class="t-label t-muted">Pris</dt><dd class="t-body">{course.price}</dd></div>
+    <div><dt class="t-label t-muted">Platser</dt><dd class="t-body">{spotsLabel(course.spots, openDates.length > 1)}</dd></div>
+    {course.place && <div><dt class="t-label t-muted">Plats</dt><dd class="t-body">{course.place}</dd></div>}
+  </dl>
+  <div class="details__body t-body">
+    {course.body.map((paragraph) => <p>{paragraph}</p>)}
+    <h2 class="t-label">I priset ingår</h2>
+    <ul role="list">{course.includes.map((item) => <li>{item}</li>)}</ul>
+  </div>
+</div>
+
+<style>
+  .details {
+    display: grid;
+    gap: var(--space-5);
+    max-width: var(--measure);
+  }
+
+  .details__facts {
+    display: grid;
+    gap: var(--space-2);
+    padding-block-start: var(--space-2);
+    border-block-start: var(--border-hairline) solid var(--color-rule-strong);
+  }
+
+  .details__facts > div {
+    display: grid;
+    grid-template-columns: var(--space-13) 1fr;
+    gap: var(--gutter);
+    align-items: baseline;
+  }
+
+  .details__body {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .details__body ul {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .details__body li::before {
+    content: "— ";
+  }
+</style>

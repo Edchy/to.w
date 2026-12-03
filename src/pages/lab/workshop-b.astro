@@ -1,0 +1,99 @@
+---
+// Workshop, study B, "Invitation": two columns. Everything you read stays put on the left, the form
+// included, so there is nothing to go looking for; the evening's photos pass by on the right.
+import "lenis/dist/lenis.css";
+import { Image } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+import Notice from "../../components/workshop/Notice.astro";
+import Details from "../../components/workshop/Details.astro";
+import Signup from "../../components/workshop/Signup.astro";
+import { course, evening } from "../../data/workshop";
+---
+
+<Base title="Workshop">
+  <main class="invite container">
+    <div class="invite__text">
+      <h1 class="invite__title">{course.title}</h1>
+      <Notice />
+      <p class="t-lead">{course.intro}</p>
+      <Details />
+      <Signup />
+    </div>
+
+    <div class="invite__photos" aria-label="Bilder från en kväll" role="group">
+      {evening.map((photo) => (
+        <figure class="photo-reveal">
+          <Image class="photo" src={photo.src} alt={photo.alt} widths={[800, 1600]} sizes="(min-width: 768px) 50vw, 100vw" />
+        </figure>
+      ))}
+    </div>
+  </main>
+</Base>
+
+<script>
+  // The text is taller than the window: it scrolls with the page until its end is in view, then holds
+  // there while the photos carry on.
+  const text = document.querySelector<HTMLElement>(".invite__text");
+  if (text) {
+    const set = () => {
+      const over = innerHeight - text.offsetHeight;
+      if (over < 0) text.style.setProperty("--stick", `${over}px`);
+      else text.style.removeProperty("--stick");
+    };
+    new ResizeObserver(set).observe(text);
+    addEventListener("resize", set);
+  }
+</script>
+
+<style>
+  .invite {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: var(--space-13);
+    padding-block: var(--space-13) var(--space-21);
+  }
+
+  :where(.invite > *) {
+    grid-column: 1 / -1;
+  }
+
+  .invite__text {
+    display: grid;
+    gap: var(--space-5);
+    align-content: start;
+  }
+
+  .invite__title {
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    letter-spacing: var(--tracking-display);
+    font-size: var(--type-6);
+    line-height: round(up, calc(var(--type-6) * var(--leading-display)), var(--baseline));
+  }
+
+  .invite__photos {
+    display: grid;
+    gap: var(--gutter);
+  }
+
+  .invite__photos img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (min-width: 768px) {
+    .invite__text {
+      grid-column: 1 / span 5;
+      /* Held in view once its end is in view (it's taller than the window): see the script. */
+      position: sticky;
+      inset-block-start: var(--stick, var(--space-8));
+      align-self: start;
+    }
+
+    .invite__photos {
+      grid-column: 7 / -1;
+    }
+  }
+</style>

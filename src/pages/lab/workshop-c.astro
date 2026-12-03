@@ -1,0 +1,71 @@
+---
+// Workshop, study C, "Light table": the title and whether it runs lie on the light table among the
+// evening's photos, drifting; drag it and throw it. Below, one calm column: how it works, the facts,
+// the form.
+import "lenis/dist/lenis.css";
+import Base from "../../layouts/Base.astro";
+import LightTable from "../../components/LightTable.astro";
+import Notice from "../../components/workshop/Notice.astro";
+import Details from "../../components/workshop/Details.astro";
+import Signup from "../../components/workshop/Signup.astro";
+import { course, evening } from "../../data/workshop";
+---
+
+<Base title="Workshop" flush>
+  <main class="table">
+    <LightTable fade="bottom" photos={evening.map((photo) => photo.src)}>
+      <header class="table__head container">
+        <h1 class="table__title">{course.title}</h1>
+        <Notice />
+      </header>
+    </LightTable>
+
+    <section class="table__column container">
+      <p class="t-lead">{course.intro}</p>
+      <Details />
+      <h2 class="table__h2">Anmäl intresse</h2>
+      <Signup />
+    </section>
+  </main>
+</Base>
+
+<style>
+  .table {
+    padding-block-end: var(--space-21);
+  }
+
+  .table__head {
+    display: grid;
+    gap: var(--space-5);
+    align-content: center;
+    min-height: 100svh;
+    padding-block: var(--header-height) var(--space-13);
+  }
+
+  .table__title,
+  .table__h2 {
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    letter-spacing: var(--tracking-display);
+  }
+
+  .table__title {
+    font-size: var(--type-8);
+    line-height: round(up, calc(var(--type-8) * var(--leading-display)), var(--baseline));
+    max-width: 12ch;
+  }
+
+  .table__h2 {
+    font-size: var(--type-5);
+    line-height: round(up, calc(var(--type-5) * var(--leading-heading)), var(--baseline));
+    padding-block-start: var(--space-8);
+  }
+
+  .table__column {
+    display: grid;
+    gap: var(--space-5);
+    justify-items: start;
+    max-width: calc(var(--measure) + 2 * var(--margin));
+    padding-block-start: var(--space-13);
+  }
+</style>

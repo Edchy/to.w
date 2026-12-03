@@ -1,0 +1,142 @@
+---
+// Workshop, study A, "The evening": the title and whether it runs; then the evening in its own order,
+// photo after photo in a loose magazine grid, with a line between: the room, the table, the food, the
+// work, the ring. The facts and the form at the end.
+import "lenis/dist/lenis.css";
+import { Image } from "astro:assets";
+import Base from "../../layouts/Base.astro";
+import Notice from "../../components/workshop/Notice.astro";
+import Details from "../../components/workshop/Details.astro";
+import Signup from "../../components/workshop/Signup.astro";
+import { course, evening } from "../../data/workshop";
+
+// Where each photo lies (columns of 12), and the lines between them.
+const place = ["1 / span 7", "9 / span 4", "3 / span 8", "1 / span 5", "7 / span 6", "1 / span 9", "1 / span 6", "8 / span 5", "4 / span 6"];
+const lines: Record<number, string> = {
+  2: "Under tiden serveras dryck och tilltugg.",
+  4: "Du formar den i vax.",
+  7: "Jag gjuter den i silver.",
+};
+---
+
+<Base title="Workshop">
+  <main class="evening">
+    <header class="evening__head container">
+      <h1 class="evening__title">{course.title}</h1>
+      <p class="t-lead evening__intro">{course.intro}</p>
+      <Notice />
+    </header>
+
+    <section class="evening__photos container" aria-label="Bilder från en kväll">
+      {evening.map((photo, i) => (
+        <>
+          <figure class="photo-reveal" style={`--at: ${place[i]}`}>
+            <Image class="photo" src={photo.src} alt={photo.alt} widths={[800, 1600]} sizes="(min-width: 768px) 60vw, 100vw" />
+          </figure>
+          {lines[i] && <p class="evening__line">{lines[i]}</p>}
+        </>
+      ))}
+    </section>
+
+    <section class="evening__end container">
+      <Details />
+      <div class="evening__signup">
+        <h2 class="evening__h2">Anmäl intresse</h2>
+        <Signup />
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .evening {
+    padding-block: var(--space-13) var(--space-21);
+  }
+
+  .evening__head {
+    display: grid;
+    gap: var(--space-5);
+    padding-block-end: var(--space-13);
+  }
+
+  .evening__title,
+  .evening__h2 {
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    letter-spacing: var(--tracking-display);
+  }
+
+  .evening__title {
+    font-size: var(--type-7);
+    line-height: round(up, calc(var(--type-7) * var(--leading-display)), var(--baseline));
+    max-width: 12ch;
+  }
+
+  .evening__h2 {
+    font-size: var(--type-5);
+    line-height: round(up, calc(var(--type-5) * var(--leading-heading)), var(--baseline));
+  }
+
+  .evening__intro {
+    max-width: var(--measure);
+  }
+
+  .evening__photos {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: var(--space-8);
+    align-items: end;
+  }
+
+  .evening__photos > * {
+    grid-column: 1 / -1;
+  }
+
+  .evening__photos img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .evening__line {
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    font-size: var(--type-4);
+    line-height: round(up, calc(var(--type-4) * var(--leading-heading)), var(--baseline));
+    letter-spacing: var(--tracking-display);
+    padding-block: var(--space-8);
+    text-align: center;
+  }
+
+  .evening__end {
+    display: grid;
+    gap: var(--space-13);
+    padding-block-start: var(--space-21);
+  }
+
+  .evening__signup {
+    display: grid;
+    gap: var(--space-5);
+    align-content: start;
+  }
+
+  @media (min-width: 768px) {
+    .evening__photos > figure {
+      grid-column: var(--at);
+    }
+
+    .evening__end {
+      grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+      column-gap: var(--gutter);
+    }
+
+    .evening__end > :first-child {
+      grid-column: 1 / span 5;
+    }
+
+    .evening__signup {
+      grid-column: 7 / -1;
+    }
+  }
+</style>
