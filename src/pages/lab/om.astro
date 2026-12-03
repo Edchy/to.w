@@ -1,6 +1,7 @@
 ---
 // Om: Tove's greeting as the headline, rising line by line; the workshop film opens from a window to
-// the full width as you scroll; then her story in columns with the portrait.
+// the full width as you scroll, playing in random one-second pieces, tinted blue; then her story in
+// columns with the portrait.
 import "lenis/dist/lenis.css";
 import { Image } from "astro:assets";
 import Base from "../../layouts/Base.astro";
@@ -59,6 +60,23 @@ const lines = ["Hej! Mitt namn", "är Tove Wätte."];
       { clipPath: "inset(0% 23.6% 0% 23.6%)" },
       { clipPath: "inset(0% 0% 0% 0%)", ease: "none", scrollTrigger: { trigger: "[data-film]", start: "top 80%", end: "top 10%", scrub: true } },
     );
+    // The film in random one-second pieces: each second it jumps to another whole second (never the
+    // same or the next one). The file has a keyframe every second, so the jumps are instant.
+    const film = document.querySelector<HTMLVideoElement>("[data-film] video");
+    if (film) {
+      film.loop = false;
+      let at = 0;
+      const jump = () => {
+        const seconds = Math.floor(film.duration);
+        if (!seconds) return;
+        let next = at;
+        while (Math.abs(next - at) <= 1) next = Math.floor(Math.random() * seconds);
+        at = next;
+        film.currentTime = next;
+      };
+      setInterval(() => !film.paused && jump(), 1000);
+      film.addEventListener("ended", () => (jump(), film.play()));
+    }
     gsap.fromTo("[data-drift]", { yPercent: 10 }, { yPercent: -10, ease: "none", scrollTrigger: { trigger: "[data-drift]", start: "top bottom", end: "bottom top", scrub: true } });
   }
 </script>
@@ -84,6 +102,20 @@ const lines = ["Hej! Mitt namn", "är Tove Wätte."];
 
   .about__line > span {
     display: inline-block;
+  }
+
+  /* The film tinted blue: the logo blue laid over the grey picture. */
+  .about__film {
+    position: relative;
+  }
+
+  .about__film::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--logo-blue);
+    mix-blend-mode: color;
+    pointer-events: none;
   }
 
   .about__film video {
