@@ -552,9 +552,17 @@ import { formatPrice } from "../config/shop";
         return { x, y, d: ink.size * k, free: 1 - g, edge: 0 };
       };
 
+      // Scrolled past (and not in the hand), the ring is above the screen and the page covers its layer:
+      // after one last frame it stops drawing until the hero comes back (a phone's GPU rests).
+      let away = false;
       gsap.ticker.add((time) => {
+        const heroBox = hero.getBoundingClientRect();
+        if (heroBox.bottom < 0 && !up && hold.lift === 0) {
+          if (away) return;
+          away = true;
+        } else away = false;
         const o = oSlot.getBoundingClientRect();
-        const heroTop = hero.getBoundingClientRect().top;
+        const heroTop = heroBox.top;
         // Intro: in the hand at the top, set down over the first part; the sequence runs on the rest.
         const raw = Math.min(state.p / (1 - WRITE), 1);
         const down = intro ? gsap.utils.clamp(0, 1, raw / INTRO) : 1;
