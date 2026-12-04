@@ -80,6 +80,14 @@ const pieces = await Promise.all(
     gap: var(--space-13) var(--space-8);
   }
 
+  /* Phone: two a row, filling the width, closer together (one a row left most of the screen empty). */
+  @media (max-width: 767px) {
+    .posters__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-5) var(--gutter);
+    }
+  }
+
   /* One poster: sizes in its own width (cqw), like the front page's cards (1% of the width = 1cqw). */
   .poster {
     position: relative;
