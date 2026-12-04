@@ -1,8 +1,8 @@
 import type { ImageMetadata } from "astro";
-import necklace from "../assets/img/collaboration/chronic-but-iconic-necklace.jpg";
-import chain from "../assets/img/collaboration/chronic-but-iconic-chain.jpg";
-import onOrange from "../assets/img/collaboration/DSC_7961.avif";
-import hanging from "../assets/img/collaboration/DSC_7985.avif";
+import necklace from "../content/jewelry/chronic-but-iconic/huvudbild.jpg";
+import chain from "../content/jewelry/chronic-but-iconic/chronic-but-iconic-chain.jpg";
+import onOrange from "../content/jewelry/chronic-but-iconic/DSC_7961.avif";
+import hanging from "../content/jewelry/chronic-but-iconic/DSC_7985.avif";
 
 /**
  * A collaboration, shown on the homepage by the Collab section. Add a new one here and it takes the
@@ -17,12 +17,13 @@ export type Collab = {
   partner: { name: string; href: string };
   /** The story; {partner} is where the partner's name goes, as a link. */
   story: string;
-  /** The price, shown large beside the button, with a short note after it (e.g. shipping). */
-  price: string;
+  /**
+   * The piece it sells: its folder in src/content/jewelry, where its price, size and details live (one
+   * source for this card, its own page and the checkout). The card's button puts it in the cart.
+   */
+  piece: string;
+  /** A short note after the price (e.g. shipping). */
   priceNote?: string;
-  /** What it's made of, size, delivery: read at the end of the story. */
-  details: string;
-  order: { subject: string; body: string };
   photos: { src: ImageMetadata; alt: string }[];
   /**
    * A knot drawn freehand in the brand blue: the partner link's underline runs on out of the text,
@@ -39,13 +40,8 @@ export const collabs: Collab[] = [
     partner: { name: "Domino Stålvant", href: "https://www.instagram.com/dominostalvant/" },
     story:
       "Ett halsband för Barndiabetesfonden, gjort tillsammans med {partner}. Berlocken bär orden chronic but iconic: det går att leva med en kronisk sjukdom och ändå vara stark, stolt och helt unik. 240 kr av varje halsband går direkt till fonden.",
-    price: "850 kr",
+    piece: "chronic-but-iconic",
     priceNote: "inkl. frakt",
-    details: "Berlock i återvunnet sterling silver, ca 15 × 15 mm, kedja 45 cm. Leverans ca 2–3 veckor.",
-    order: {
-      subject: "Beställning: Chronic but Iconic",
-      body: ["Jag vill beställa halsbandet Chronic but Iconic (850 kr inkl. frakt).", "", "Antal: 1", "Namn:", "Leveransadress:"].join("\r\n"),
-    },
     photos: [
       { src: necklace, alt: "Chronic but Iconic-halsbandet: en rund berlock i silver på en tunn kedja." },
       { src: chain, alt: "Hänget på sin silverkedja mot en blågrå bakgrund." },

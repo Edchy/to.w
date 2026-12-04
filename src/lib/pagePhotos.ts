@@ -1,7 +1,7 @@
 import { getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import { INSTAGRAM_HREF } from "../config/site";
-import pendant from "../assets/img/collaboration/DSC_7961.avif";
+import pendant from "../content/jewelry/chronic-but-iconic/DSC_7961.avif";
 import workbench from "../assets/img/instagram/workbench.jpg";
 import portrait from "../assets/img/om/portrait.avif";
 import flower from "../assets/img/instagram/flower.jpg";

@@ -8,8 +8,9 @@
 // section arrives the ring assembles: the front card rises and unfolds as its colour comes up from
 // grey, then the side cards swing out from behind it to their places.
 import { Image } from "astro:assets";
-import { CONTACT_EMAIL_HREF } from "../../config/site";
 import { collabs } from "../../data/collabs";
+import { getProducts } from "../../lib/catalog";
+import { formatPrice } from "../../config/shop";
 import { history, type Media } from "../../data/history";
 
 type Part = string | { name: string; href: string };
@@ -22,7 +23,8 @@ type Item = {
   /** Who it was made with: named under the title, big, each a link to them. */
   people: { name: string; href: string }[];
   parts: Part[];
-  buy?: { price: string; note?: string; href: string };
+  /** The piece the card sells: its price (from the catalog) and the cart button. */
+  buy?: { price: string; note?: string; piece: string };
   more?: { label: string; href: string };
   media: Media[];
 };
@@ -35,6 +37,8 @@ const split = (text: string, people: { name: string; href: string }[]): Part[] =
     .map((p) => people.find((who) => `{${who.name}}` === p || (p === "{partner}" && people.length === 1)) ?? p);
 
 const current = collabs[0];
+const piece = (await getProducts()).find((p) => p.slug === current.piece);
+if (!piece?.price) throw new Error(`Samarbeten: the piece "${current.piece}" is missing or has no price (src/content/jewelry).`);
 const items: Item[] = [
   {
     slug: current.slug,
@@ -43,11 +47,7 @@ const items: Item[] = [
     now: true,
     people: [current.partner],
     parts: split(current.story, [current.partner]),
-    buy: {
-      price: current.price,
-      note: current.priceNote,
-      href: `${CONTACT_EMAIL_HREF}?subject=${encodeURIComponent(current.order.subject)}&body=${encodeURIComponent(current.order.body)}`,
-    },
+    buy: { price: formatPrice(piece.price), note: current.priceNote, piece: piece.slug },
     media: current.photos,
   },
   ...history.map((c) => ({
@@ -141,7 +141,7 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
               {item.buy && (
                 <div class="sam__buy">
                   <p><span class="t-h3 t-num">{item.buy.price}</span>{item.buy.note && <span class="sam__quiet"> {item.buy.note}</span>}</p>
-                  <a class="sam__btn t-body mark mark--box" href={item.buy.href}>Beställ via e-post ↗</a>
+                  <button class="sam__btn t-body mark mark--box" type="button" data-add-piece={item.buy.piece}>Lägg i varukorgen</button>
                 </div>
               )}
               {item.more && <a class="t-label sam__more mark tap" href={item.more.href} target="_blank" rel="noopener noreferrer">{item.more.label}</a>}
@@ -179,6 +179,16 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
 </section>
 
 <script>
+  import { add, open } from "../../scripts/cart";
+
+  // The card's piece into the cart (one size), and the cart opens to show it.
+  document.querySelectorAll<HTMLButtonElement>("[data-add-piece]").forEach((button) =>
+    button.addEventListener("click", () => {
+      add(button.dataset.addPiece!, "one size");
+      open();
+    }),
+  );
+
   const section = document.querySelector<HTMLElement>("[data-sam]");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
