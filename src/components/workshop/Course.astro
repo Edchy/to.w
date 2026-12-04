@@ -61,9 +61,10 @@ const steps = [
     gap: var(--space-2);
   }
 
+  /* Large; on a phone a step smaller, so "1 800 kr per deltagare" keeps to two lines. */
   .facts__big {
-    font-size: var(--type-6);
-    line-height: round(up, calc(var(--type-6) * var(--leading-heading)), var(--baseline));
+    font-size: var(--type-4);
+    line-height: round(up, calc(var(--type-4) * var(--leading-heading)), var(--baseline));
   }
 
   .steps {
@@ -114,6 +115,11 @@ const steps = [
   }
 
   @media (min-width: 768px) {
+    .facts__big {
+      font-size: var(--type-6);
+      line-height: round(up, calc(var(--type-6) * var(--leading-heading)), var(--baseline));
+    }
+
     .facts dl {
       grid-auto-flow: column;
       grid-auto-columns: minmax(0, 1fr);

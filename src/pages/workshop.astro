@@ -14,11 +14,19 @@ import { course, evening } from "../data/workshop";
 const rest = evening.slice(1);
 const photos = [rest.at(-2)!, ...rest.slice(1, -2), rest[0], rest.at(-1)!];
 const place = ["1 / span 7", "3 / span 8", "1 / span 5", "7 / span 6", "1 / span 9", "1 / span 6", "8 / span 5", "4 / span 6"];
+// On a phone, two a row: a photo left on its own at the end of a run (before a line, or the last) takes
+// the whole row instead of half of it.
+const alone = new Set<number>();
 const lines: Record<number, string> = {
   1: "Under tiden serveras dryck och tilltugg.",
   3: "Du formar den i vax.",
   6: "Jag gjuter den i silver.",
 };
+for (let start = 0, i = 0; i < photos.length; i++) {
+  if (!lines[i] && i < photos.length - 1) continue;
+  if ((i - start + 1) % 2) alone.add(i);
+  start = i + 1;
+}
 ---
 
 <Base title="Workshop">
@@ -32,8 +40,8 @@ const lines: Record<number, string> = {
     <section class="evening__photos container" aria-label="Bilder från en kväll">
       {photos.map((photo, i) => (
         <>
-          <figure style={`--at: ${place[i]}`}>
-            <Image src={photo.src} alt={photo.alt} widths={[800, 1600]} sizes="(min-width: 768px) 60vw, 100vw" />
+          <figure class:list={{ "is-alone": alone.has(i) }} style={`--at: ${place[i]}`}>
+            <Image src={photo.src} alt={photo.alt} widths={[800, 1600]} sizes={alone.has(i) ? "(min-width: 768px) 60vw, 100vw" : "(min-width: 768px) 60vw, 50vw"} />
           </figure>
           {lines[i] && <p class="evening__line">{lines[i]}</p>}
         </>
@@ -82,6 +90,24 @@ const lines: Record<number, string> = {
 
   .evening__photos > * {
     grid-column: 1 / -1;
+  }
+
+  /* Phone: two a row, close together; the lines between smaller, with less room. */
+  @media (max-width: 767px) {
+    .evening__photos {
+      row-gap: var(--gutter);
+      padding-block-end: var(--space-13);
+    }
+
+    .evening__photos > figure:not(.is-alone) {
+      grid-column: span 6;
+    }
+
+    .evening__line {
+      font-size: var(--type-3);
+      line-height: round(up, calc(var(--type-3) * var(--leading-heading)), var(--baseline));
+      padding-block: var(--space-5);
+    }
   }
 
   /* In their own colours, and still: no change on hover here (not .photo). */
