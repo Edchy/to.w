@@ -6,9 +6,27 @@ import Footer from "../components/Footer.astro";
 
 // flush: the page starts under the header (a full-screen hero); otherwise it starts below it.
 // footerTable: the footer on the light table (the front page only); elsewhere it is calm.
-type Props = { title?: string; theme?: "light" | "dark"; flush?: boolean; footerTable?: boolean };
-const { title, theme = "light", flush = false, footerTable = false } = Astro.props;
+// description: for search results (about 160 characters at most); the front page's by default.
+// noindex: never in search results (the checkout's pages, 404). Until launch no page is: a build
+// shows itself to search engines only with INDEX_SITE=on (set it in Netlify when the site goes live).
+type Props = {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+  theme?: "light" | "dark";
+  flush?: boolean;
+  footerTable?: boolean;
+};
+const {
+  title,
+  description = "Handgjorda smycken i återvunnet sterling silver av Tove Wätte i Järna. Ringar och hängen efter beställning, och workshops där du formar din egen ring.",
+  noindex = false,
+  theme = "light",
+  flush = false,
+  footerTable = false,
+} = Astro.props;
 const pageTitle = title ? `${title} | TO·W` : "TO·W | Silversmycken";
+const indexed = import.meta.env.INDEX_SITE === "on" && !noindex;
 ---
 
 <!doctype html>
@@ -16,8 +34,9 @@ const pageTitle = title ? `${title} | TO·W` : "TO·W | Silversmycken";
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="robots" content="noindex, nofollow" />
+    {!indexed && <meta name="robots" content="noindex, nofollow" />}
     <title>{pageTitle}</title>
+    <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>

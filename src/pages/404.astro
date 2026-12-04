@@ -1,0 +1,29 @@
+---
+// Shown for any address that doesn't exist (Netlify serves the built 404.html). Kept out of search
+// results. Built like the checkout's own pages (kassa/tack, kassa/avbruten).
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="Sidan finns inte" description="Sidan finns inte." noindex>
+  <main class="container missing flow">
+    <h1 class="t-title">Sidan finns inte.</h1>
+    <p class="t-lead">Länken kan vara gammal, eller adressen felstavad.</p>
+    <p class="t-body missing__links">
+      <a class="mark" href="/">Till startsidan →</a>
+      <a class="mark" href="/smycken/">Alla smycken →</a>
+    </p>
+  </main>
+</Base>
+
+<style>
+  .missing {
+    padding-block: var(--space-21);
+    max-width: var(--measure);
+  }
+
+  .missing__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-5);
+  }
+</style>
