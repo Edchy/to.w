@@ -1,0 +1,229 @@
+---
+// One piece as a poster (Smycken, and the front page on a phone): the ring cut out of its photo on a
+// ground of its own colour, with a shape behind it; the name huge across the top, tucked behind the
+// shape; the price on a round sticker on the bottom right, "Ny" on a new one. At rest it is quiet, the
+// ring on plain paper with its name in blue; under the cursor (or focused) it takes its colours, the
+// ring lifts and tilts and the sticker turns.
+import { morphName } from "../lib/colours";
+
+type Props = {
+  slug: string;
+  title: string;
+  price: string;
+  isNew: boolean;
+  /** The cutout; without one, the photo (src) covers the poster. */
+  cutout: string | null;
+  src: string;
+  /** From pieceColours: the poster's colours and shape. */
+  style: string;
+  shape: string;
+};
+const { slug, title, price, isNew, cutout, src, style, shape } = Astro.props;
+---
+
+<a class="poster" href={`/smycken/${slug}/`} style={style} data-shape={shape}>
+  <span class="poster__name" data-fit style={`view-transition-name: ${morphName(slug)}`}>{title}</span>
+  <span class="poster__form" aria-hidden="true"></span>
+  {cutout ? (
+    <img class="poster__ring" src={cutout} alt="" loading="lazy" draggable="false" />
+  ) : (
+    <img class="poster__photo" src={src} alt="" loading="lazy" />
+  )}
+  <span class="poster__sticker t-label t-num">
+    {isNew && <span>Ny</span>}
+    <span>{price}</span>
+  </span>
+</a>
+
+<script>
+  // The name at most two thirds of the poster wide, and no taller than a fifth of its width: measured
+  // once the serif has loaded (the CSS guesses until then).
+  const fit = () => {
+    for (const el of document.querySelectorAll<HTMLElement>("[data-fit]")) {
+      const box = el.parentElement!.clientWidth;
+      el.style.fontSize = "100px";
+      // At most 56% of the poster's width, and no taller than 16% of it.
+      const size = Math.min(0.16 * box, (0.56 * box * 100) / el.scrollWidth);
+      el.style.fontSize = `${size}px`;
+    }
+  };
+  document.fonts.ready.then(fit);
+  addEventListener("resize", fit);
+</script>
+
+<style>
+  /* One poster: sizes in its own width (cqw), like the front page's cards (1% of the width = 1cqw). */
+  .poster {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    container-type: inline-size;
+    aspect-ratio: 1 / 1.3;
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--logo-blue);
+    transition:
+      background-color var(--duration-377) var(--ease-out),
+      color var(--duration-377) var(--ease-out);
+  }
+
+  .poster__name {
+    position: absolute;
+    inset-block-start: 4cqw;
+    inset-inline-start: 6cqw;
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    font-size: 18cqw;
+    line-height: 1;
+    letter-spacing: var(--tracking-display);
+    white-space: nowrap;
+  }
+
+  /* The shape behind the ring, over the foot of the name. */
+  .poster__form {
+    position: absolute;
+    background: var(--form);
+    opacity: 0;
+    scale: 0.6;
+    transition:
+      opacity var(--duration-377) var(--ease-out),
+      scale var(--duration-610) var(--ease-out);
+  }
+
+  .poster[data-shape="circle"] .poster__form {
+    inset-block-start: 19cqw;
+    inset-inline-start: 10cqw;
+    width: 80cqw;
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+
+  /* An arch: a column with a round top, running off the foot. */
+  .poster[data-shape="arch"] .poster__form {
+    inset-block: 29cqw 0;
+    inset-inline: 16cqw;
+    border-radius: 34cqw 34cqw 0 0;
+  }
+
+  /* A blob: a circle whose edge wanders, slowly. */
+  .poster[data-shape="blob"] .poster__form {
+    inset-block-start: 29cqw;
+    inset-inline-start: 14cqw;
+    width: 72cqw;
+    aspect-ratio: 1;
+    border-radius: 52% 48% 55% 45% / 47% 55% 45% 53%;
+    animation: blob 13s var(--ease-in-out) infinite alternate;
+  }
+
+  @keyframes blob {
+    to {
+      border-radius: 45% 55% 47% 53% / 55% 46% 54% 45%;
+      rotate: 34deg;
+    }
+  }
+
+  .poster__ring,
+  .poster__photo {
+    position: absolute;
+  }
+
+  .poster__ring {
+    inset-block-start: 26cqw;
+    inset-inline-start: 14cqw;
+    width: 72cqw;
+    aspect-ratio: 1;
+    object-fit: contain;
+    transition:
+      translate var(--duration-610) var(--ease-out),
+      rotate var(--duration-610) var(--ease-out),
+      scale var(--duration-610) var(--ease-out);
+  }
+
+  /* Without a cutout, the photo covers the poster. */
+  .poster__photo {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* The sticker: a disc in the text colour, its words in the ground's, tilted. */
+  .poster__sticker {
+    position: absolute;
+    inset-block-end: 4cqw;
+    inset-inline-start: 68cqw;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    width: 24cqw;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    color: var(--color-fg-muted);
+    font-size: 3.6cqw;
+    line-height: 1.3;
+    text-transform: uppercase;
+    transition:
+      background-color var(--duration-377) var(--ease-out),
+      color var(--duration-377) var(--ease-out),
+      rotate var(--duration-987) var(--ease-out);
+  }
+
+  /* Under the cursor (or focused): this one poster in its colours. */
+  @media (hover: hover) {
+    .poster:hover {
+      background: var(--ground);
+      color: var(--ink);
+    }
+
+    .poster:hover .poster__form {
+      opacity: 1;
+      scale: 1;
+    }
+
+    .poster:hover .poster__ring {
+      translate: 0 -3cqw;
+      rotate: -8deg;
+      scale: 1.06;
+    }
+
+    .poster:hover .poster__sticker {
+      background: var(--ink);
+      color: var(--ground);
+      rotate: -12deg;
+    }
+  }
+
+  .poster:focus-visible {
+    background: var(--ground);
+    color: var(--ink);
+  }
+
+  .poster:focus-visible .poster__form {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .poster:focus-visible .poster__ring {
+    translate: 0 -3cqw;
+    rotate: -8deg;
+    scale: 1.06;
+  }
+
+  .poster:focus-visible .poster__sticker {
+    background: var(--ink);
+    color: var(--ground);
+    rotate: -12deg;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .poster[data-shape="blob"] .poster__form {
+      animation: none;
+    }
+
+    .poster__ring,
+    .poster__form,
+    .poster__sticker {
+      transition: none;
+    }
+  }
+</style>

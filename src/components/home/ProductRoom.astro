@@ -4,10 +4,13 @@
 // the ring cut out of its photo, on a ground of its own: a colour, a shape, or a kaleidoscope folded
 // from the ring itself (?bakgrund=farg | form | kalejdoskop; form by default). Far off they are grey
 // in the paper; they take their colour as you come near. The piece nearest you is named bottom left.
-// Without WebGL it is a plain list.
+// On a phone, and without WebGL, it is a row of the pieces' posters to swipe through instead (lighter:
+// no second 3D scene, and a few screens shorter).
 import { getImage } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import type { LabProduct } from "../../lib/data";
+import Poster from "../Poster.astro";
+import { pieceColours } from "../../lib/colours";
 
 type Props = { products: LabProduct[] };
 const ordered = [...Astro.props.products.filter((p) => p.isNew), ...Astro.props.products.filter((p) => !p.isNew)];
@@ -29,17 +32,16 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
 <section class="proom section" aria-labelledby="proom-title" data-proom>
   <h2 class="visually-hidden proom__title" id="proom-title">Smycken</h2>
 
-  <ol role="list" class="proom__list container" data-proom-list>
-    {ordered.map((p) => (
-      <li>
-        <a href={`/smycken/${p.slug}/`} class="proom__item">
-          <img src={p.src} alt="" width={p.width} height={p.height} loading="lazy" class="photo" />
-          <span class="t-title">{p.title}</span>
-          <span class="t-label t-num">{p.isNew && <span class="proom__ny">Ny</span>} {p.price}</span>
-        </a>
-      </li>
-    ))}
-  </ol>
+  <div class="proom__list" data-proom-list>
+    <p class="section-eyebrow t-label"><a class="mark" href="/smycken/">Smycken</a></p>
+    <ol role="list" class="proom__row">
+      {pieces.map((p, i) => (
+        <li>
+          <Poster {...p} {...pieceColours(i)} />
+        </li>
+      ))}
+    </ol>
+  </div>
 
   <div class="proom__track" style={`height: ${walk}`} data-proom-track hidden>
     <div class="proom__stage">
@@ -95,7 +97,7 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
 
   document.querySelectorAll<HTMLElement>("[data-proom]").forEach((section) => {
     const pieces: Piece[] = JSON.parse(section.querySelector("[data-proom-data]")!.textContent!);
-    if (!canRun || pieces.length === 0) return;
+    if (!canRun || pieces.length === 0 || matchMedia("(max-width: 767px)").matches) return;
 
     const list = section.querySelector<HTMLElement>("[data-proom-list]")!;
     const track = section.querySelector<HTMLElement>("[data-proom-track]")!;
@@ -463,24 +465,28 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
 </script>
 
 <style>
-  /* Without WebGL: the pieces as a list (the script hides it when the room runs). */
+  /* On a phone, or without WebGL: the posters in a row, swiped (snapping), the next one peeking in
+     (the script hides it when the room runs). */
   .proom__list:not([hidden]) {
     display: grid;
-    gap: var(--space-3);
+    gap: var(--space-5);
   }
 
-  .proom__item {
+  .proom__row {
     display: grid;
-    grid-template-columns: var(--space-21) 1fr auto;
-    align-items: center;
+    grid-auto-flow: column;
+    grid-auto-columns: min(72%, calc(var(--space-21) + var(--space-8)));
     gap: var(--gutter);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--margin);
+    padding-inline: var(--margin);
+    scrollbar-width: none;
   }
 
-  .proom__item img {
-    width: var(--space-21);
-    height: auto;
-    aspect-ratio: 1;
-    object-fit: cover;
+  .proom__row li {
+    scroll-snap-align: start;
   }
 
   /* "Ny": the one small mark on a new piece, in the logo blue. */

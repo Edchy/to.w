@@ -209,8 +209,10 @@ import { formatPrice } from "../config/shop";
     }
   };
   // Pinned scroll, in % of the screen: the sequence (longer with the intro), then a short stretch to write.
-  const PIN = intro ? 180 : 120;
-  const PEN = scribbleEl && sequence !== "reduce" ? (smileEl ? 72 : 44) : 0;
+  // On a phone about half as long: a thumb covers a screen in a flick, and the pause read as empty.
+  const PACE = matchMedia("(max-width: 767px)").matches ? 0.5 : 1;
+  const PIN = (intro ? 180 : 120) * PACE;
+  const PEN = (scribbleEl && sequence !== "reduce" ? (smileEl ? 72 : 44) : 0) * PACE;
   const WRITE = PEN / (PIN + PEN);
 
   // No ring (no WebGL, or reduced motion): the O is an ordinary letter and the mark stands still.
