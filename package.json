@@ -10,7 +10,8 @@
     "check": "astro check",
     "serve:dist": "node scripts/serve-dist.mjs",
     "test:smoke": "node scripts/smoke.mjs",
-    "test:lighthouse": "node scripts/lighthouse.mjs"
+    "test:lighthouse": "node scripts/lighthouse.mjs",
+    "test:cart": "node scripts/cart-test.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
