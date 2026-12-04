@@ -14,19 +14,14 @@ import { course, evening } from "../data/workshop";
 const rest = evening.slice(1);
 const photos = [rest.at(-2)!, ...rest.slice(1, -2), rest[0], rest.at(-1)!];
 const place = ["1 / span 7", "3 / span 8", "1 / span 5", "7 / span 6", "1 / span 9", "1 / span 6", "8 / span 5", "4 / span 6"];
-// On a phone, two a row: a photo left on its own at the end of a run (before a line, or the last) takes
-// the whole row instead of half of it.
-const alone = new Set<number>();
+// On a phone these take the whole row (the glass and the table opening, the shelves, the wax ring at
+// the end); the rest go two a row.
+const alone = new Set([0, 1, 6, 7]);
 const lines: Record<number, string> = {
   1: "Under tiden serveras dryck och tilltugg.",
   3: "Du formar den i vax.",
   6: "Jag gjuter den i silver.",
 };
-for (let start = 0, i = 0; i < photos.length; i++) {
-  if (!lines[i] && i < photos.length - 1) continue;
-  if ((i - start + 1) % 2) alone.add(i);
-  start = i + 1;
-}
 ---
 
 <Base title="Workshop">

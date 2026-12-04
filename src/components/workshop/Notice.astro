@@ -24,7 +24,9 @@ import { openDates } from "../../data/workshop";
     max-width: var(--measure);
   }
 
+  /* The link stays whole: it moves to the next line rather than breaking in two. */
   .notice a {
+    white-space: nowrap;
     text-decoration: underline;
     text-underline-offset: var(--space-1);
   }
