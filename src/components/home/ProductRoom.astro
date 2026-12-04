@@ -55,8 +55,8 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
         <span class="t-title visually-hidden" data-proom-name>{pieces[0]?.title}</span>
         <span class="t-label t-num visually-hidden" data-proom-price>{pieces[0]?.price}</span>
       </a>
-      <button class="proom__skip t-label mark" type="button" aria-label="Hoppa över rummet" aria-keyshortcuts="E" data-proom-skip>
-        <kbd class="proom__key" aria-hidden="true">E</kbd><span class="proom__arrow" aria-hidden="true" data-proom-arrow>↓</span>
+      <button class="proom__skip t-label mark" type="button" aria-keyshortcuts="E" data-proom-skip>
+        <kbd class="proom__key">E</kbd><span class="visually-hidden">: hoppa över rummet</span><span class="proom__arrow" aria-hidden="true" data-proom-arrow>↓</span>
       </button>
     </div>
   </div>
@@ -512,8 +512,12 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
     pointer-events: none; /* the room's link stays clickable round it… */
   }
 
-  /* …and the word itself is a link, over the room's. */
+  /* …and the word itself is a link, over the room's: at least 24 tall to hit (padded, the padding
+     taken back so the word stays put). */
   .proom__eyebrow a {
+    display: inline-block;
+    padding-block: calc((var(--space-3) - var(--lh-label)) / 2);
+    margin-block: calc((var(--space-3) - var(--lh-label)) / -2);
     pointer-events: auto;
   }
 

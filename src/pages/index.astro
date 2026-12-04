@@ -15,14 +15,16 @@ const products = await getLabProducts(1400);
 ---
 
 <Base flush footerTable>
-  <RingMark sequence="gather" tone="blue" scribble="silversmycken" smile />
+  <main>
+    <RingMark sequence="gather" tone="blue" scribble="silversmycken" smile />
 
-  <div class="rest">
-    <Samarbeten />
-    <ProductRoom products={products} />
-    <Eget />
-    <Insta />
-  </div>
+    <div class="rest">
+      <Samarbeten />
+      <ProductRoom products={products} />
+      <Eget />
+      <Insta />
+    </div>
+  </main>
 </Base>
 
 <style>

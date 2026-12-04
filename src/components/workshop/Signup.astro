@@ -19,7 +19,7 @@ const workshop = openDates.length ? `${course.title} — ${openDates[0].date}` :
   <label><span class="t-label">Telefon (valfritt)</span><input type="tel" name="telefon" autocomplete="tel" /></label>
   <label><span class="t-label">Meddelande eller fråga (valfritt)</span><textarea name="meddelande" rows="3"></textarea></label>
   <button class="form__send t-label mark mark--box" type="submit">Skicka intresseanmälan</button>
-  <p class="t-label t-muted form__privacy">
+  <p class="t-body t-muted form__privacy">
     Dina uppgifter används bara för att svara om workshopen, raderas när den är över och delas aldrig vidare. Vill du att jag tar bort dem tidigare, <a href={CONTACT_EMAIL_HREF}>mejla mig</a>.
   </p>
 </form>

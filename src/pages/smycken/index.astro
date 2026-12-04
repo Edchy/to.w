@@ -26,6 +26,8 @@ const pieces = await Promise.all(
 
 <Base title="Smycken" description="Handgjorda smycken i återvunnet silver av Tove Wätte, gjorda efter beställning.">
   <main class="container posters">
+    <!-- For screen readers; on screen the posters speak for themselves (no page titles). -->
+    <h1 class="visually-hidden">Smycken</h1>
     <ul role="list" class="posters__grid">
       {pieces.map((p) => (
         <li>

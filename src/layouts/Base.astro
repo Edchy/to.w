@@ -40,8 +40,10 @@ const indexed = import.meta.env.INDEX_SITE === "on" && !noindex;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>
+    <!-- For the keyboard: past the header, straight to the page. Seen only when focused. -->
+    <a class="skip t-label mark mark--box" href="#innehall">Hoppa till innehållet</a>
     <Header />
-    <div class:list={["page", { "page--flush": flush }]}>
+    <div class:list={["page", { "page--flush": flush }]} id="innehall" tabindex="-1">
       <slot />
     </div>
     <Footer table={footerTable} />
@@ -84,6 +86,31 @@ const indexed = import.meta.env.INDEX_SITE === "on" && !noindex;
 
       .page--flush {
         padding-block-start: 0;
+      }
+
+      /* Landed on by the skip link: no ring round the whole page. */
+      .page:focus {
+        outline: none;
+      }
+
+      /* Out of sight until the keyboard reaches it; then a button top left, over the header. */
+      .skip {
+        position: fixed;
+        z-index: calc(var(--z-header) + 1);
+        inset-block-start: var(--space-1);
+        inset-inline-start: var(--margin);
+        display: inline-flex;
+        align-items: center;
+        height: var(--space-5);
+        padding-inline: var(--space-3);
+        border-radius: var(--radius);
+        background: var(--color-fg);
+        color: var(--color-bg);
+        translate: 0 calc(-100% - var(--space-2));
+      }
+
+      .skip:focus-visible {
+        translate: 0 0;
       }
     </style>
   </body>

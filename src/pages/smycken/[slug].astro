@@ -191,6 +191,12 @@ const facts = [
     });
   });
   viewer?.querySelector("[data-viewer-close]")!.addEventListener("click", () => viewer.close());
+  // From the keyboard: the arrow keys move one photo.
+  viewer?.addEventListener("keydown", (e) => {
+    if (!strip || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
+    e.preventDefault();
+    strip.scrollBy({ left: (e.key === "ArrowRight" ? 1 : -1) * strip.clientWidth, behavior: "smooth" });
+  });
   viewer?.addEventListener("close", () => lenis?.start());
 
   // The bar appears once the buy form has scrolled away.
