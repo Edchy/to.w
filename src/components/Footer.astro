@@ -71,6 +71,11 @@ const links = await Promise.all(
     color: var(--color-fg);
   }
 
+  /* On pink the usual muted grey is too faint (2.6:1): the darker one (5.9:1). */
+  .footer:not([data-calm]) {
+    --color-fg-muted: var(--mono-5);
+  }
+
   .footer[data-calm] {
     --footer-ground: var(--color-bg);
   }
@@ -149,7 +154,7 @@ const links = await Promise.all(
     text-underline-offset: 0.2em;
   }
 
-  /* A button like the site's others (Eget's ways), filled: the ground's colour on blue. */
+  /* A button like the site's others (Eget's ways), filled: white on blue (6.8:1; pink was 3.3). */
   .footer__contact {
     display: inline-flex;
     align-items: center;
@@ -158,7 +163,7 @@ const links = await Promise.all(
     border: var(--border-hairline) solid var(--logo-blue);
     border-radius: var(--radius);
     background: var(--logo-blue);
-    color: var(--footer-ground);
+    color: var(--mono-0);
   }
 
   .footer a:hover {

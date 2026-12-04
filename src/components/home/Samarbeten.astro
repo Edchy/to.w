@@ -63,10 +63,12 @@ const items: Item[] = [
 
 // Each collab's ground, the ink its text takes on it, and the colour its links turn under the pointer
 // (lime, but not on lime).
+// Each ink reads at least 4.5:1 on its ground (small text and the button too): lime on cobalt 5.9,
+// black on tomato 5.0 and on ochre 8.6, blue on lime 5.1.
 const GROUNDS = [
-  { ground: "--bg-cobalt", ink: "--bg-pink", hover: "--bg-lime" },
-  { ground: "--bg-tomato", ink: "--mono-0", hover: "--bg-lime" },
-  { ground: "--bg-ochre", ink: "--bg-cobalt", hover: "--bg-lime" },
+  { ground: "--bg-cobalt", ink: "--bg-lime", hover: "--mono-0" },
+  { ground: "--bg-tomato", ink: "--mono-6", hover: "--bg-lime" },
+  { ground: "--bg-ochre", ink: "--mono-6", hover: "--bg-lime" },
   { ground: "--bg-lime", ink: "--logo-blue", hover: "--bg-tomato" },
 ];
 
@@ -389,10 +391,6 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
 
   .sam__title em {
     font-style: italic;
-  }
-
-  .sam__quiet {
-    opacity: 0.72;
   }
 
   .sam__now {
