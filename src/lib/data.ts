@@ -13,8 +13,8 @@ export type LabProduct = {
   height: number;
   /** Every image of the piece (same size), for galleries. */
   gallery: string[];
-  /** Every image with its size. */
-  photos: { src: string; width: number; height: number }[];
+  /** Every image with its size; srcset offers it at half the width too, for small screens. */
+  photos: { src: string; srcset: string; width: number; height: number }[];
   description: string;
   body: string;
   material: string;
@@ -35,7 +35,7 @@ export async function getLabProducts(width = 1200): Promise<LabProduct[]> {
     products
       .filter((p) => p.images.length > 0)
       .map(async (p) => {
-        const [first, ...rest] = await Promise.all(p.images.map((src) => getImage({ src, width, format: "webp" })));
+        const [first, ...rest] = await Promise.all(p.images.map((src) => getImage({ src, width, widths: [Math.round(width / 2), width], format: "webp" })));
         return {
           slug: p.slug,
           title: p.title,
@@ -45,7 +45,12 @@ export async function getLabProducts(width = 1200): Promise<LabProduct[]> {
           width: Number(first.attributes.width),
           height: Number(first.attributes.height),
           gallery: [first.src, ...rest.map((r) => r.src)],
-          photos: [first, ...rest].map((r) => ({ src: r.src, width: Number(r.attributes.width), height: Number(r.attributes.height) })),
+          photos: [first, ...rest].map((r) => ({
+            src: r.src,
+            srcset: r.srcSet.attribute,
+            width: Number(r.attributes.width),
+            height: Number(r.attributes.height),
+          })),
           description: clean(p.description),
           body: clean(p.body),
           material: clean(p.material),

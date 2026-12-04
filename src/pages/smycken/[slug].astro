@@ -3,7 +3,8 @@
 // description and buy block on the right, the name crossing the seam (white over the photo, ink over
 // the paper). Then the rest of the photos as an exhibition (a composition
 // each, opening like a shutter), the whole description and the facts as a ledger with her note in her
-// hand. A bar offers the size picker again once the buy block has scrolled away.
+// hand. A bar offers the size picker again once the buy block has scrolled away. On a phone the
+// exhibition is a grid, two photos a row; a tap on one opens them all full screen, to swipe through.
 import Base from "../../layouts/Base.astro";
 import SizePicker from "../../components/SizePicker.astro";
 import { getLabProducts, type LabProduct } from "../../lib/data";
@@ -33,8 +34,8 @@ const PLAN = [
   ["small", 1],
   ["right", 1],
 ] as const;
-const spreads: { kind: string; photos: typeof rest }[] = [];
-for (let left = [...rest], k = 0; left.length; k++) {
+const spreads: { kind: string; photos: (typeof rest[number] & { at: number })[] }[] = [];
+for (let left = rest.map((photo, at) => ({ ...photo, at })), k = 0; left.length; k++) {
   const [kind, n] = PLAN[k % PLAN.length];
   spreads.push(n > left.length ? { kind: "wide", photos: left.splice(0, 1) } : { kind, photos: left.splice(0, n) });
 }
@@ -57,7 +58,7 @@ const facts = [
          clicked on Smycken (and back). -->
     <section class="open">
       <figure class="open__image photo-reveal">
-        <img class="photo" src={hero.src} width={hero.width} height={hero.height} alt={`${p.title}${p.kind ? `, ${p.kind}` : ""} i återvunnet silver`} data-hero-img />
+        <img class="photo" src={hero.src} srcset={hero.srcset} sizes="(min-width: 768px) 50vw, 100vw" width={hero.width} height={hero.height} alt={`${p.title}${p.kind ? `, ${p.kind}` : ""} i återvunnet silver`} fetchpriority="high" data-hero-img />
       </figure>
       <!-- The name crosses the seam: white over the photo, ink over the paper. Two clipped layers, never a colour blend. -->
       <div class="open__name" data-name style={`view-transition-name: ${morphName(p.slug)}`}>
@@ -96,14 +97,25 @@ const facts = [
           <div class={`spread spread--${spread.kind} container grid`}>
             {spread.photos.map((photo, i) => (
               <figure class={`spread__photo spread__photo--${i}`} data-depth={i ? "0.08" : "-0.05"}>
-                <span class="spread__frame" data-shutter>
-                  <img class="photo" src={photo.src} width={photo.width} height={photo.height} alt="" loading="lazy" />
-                </span>
+                <a class="spread__frame" href={photo.src} data-shutter data-view={photo.at} aria-label={`Bild ${photo.at + 1} av ${rest.length}, större`}>
+                  <img class="photo" src={photo.src} srcset={photo.srcset} sizes="(min-width: 768px) 800px, 50vw" width={photo.width} height={photo.height} alt="" loading="lazy" />
+                </a>
               </figure>
             ))}
           </div>
         ))}
       </section>
+    )}
+
+    {rest.length > 0 && (
+      <dialog class="viewer" data-viewer aria-label="Bilder">
+        <button class="viewer__close t-label mark mark--box" type="button" data-viewer-close>Stäng</button>
+        <ul class="viewer__strip" role="list" data-viewer-strip>
+          {rest.map((photo) => (
+            <li><img src={photo.src} srcset={photo.srcset} sizes="100vw" width={photo.width} height={photo.height} alt="" loading="lazy" /></li>
+          ))}
+        </ul>
+      </dialog>
     )}
 
     {more && (
@@ -164,6 +176,22 @@ const facts = [
     if (ask) ask.hidden = true;
     sizes?.classList.remove("is-asking");
   });
+
+  // A photo, tapped: all of them full screen, at that one; swipe between them. (Without script the link
+  // opens the photo itself.)
+  const viewer = document.querySelector<HTMLDialogElement>("[data-viewer]");
+  const strip = viewer?.querySelector<HTMLElement>("[data-viewer-strip]");
+  document.querySelectorAll<HTMLAnchorElement>("[data-view]").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      if (!viewer || !strip) return;
+      e.preventDefault();
+      viewer.showModal();
+      lenis?.stop();
+      strip.scrollTo({ left: strip.clientWidth * Number(link.dataset.view), behavior: "instant" });
+    });
+  });
+  viewer?.querySelector("[data-viewer-close]")!.addEventListener("click", () => viewer.close());
+  viewer?.addEventListener("close", () => lenis?.start());
 
   // The bar appears once the buy form has scrolled away.
   const bar = document.querySelector<HTMLElement>("[data-bar]");
@@ -392,6 +420,77 @@ const facts = [
     display: block;
     width: 100%;
     height: auto;
+  }
+
+  /* Phone: the photos two a row, each at its own shape, packed in two columns (no gaps under the shorter). */
+  @media (max-width: 767px) {
+    .show {
+      columns: 2;
+      column-gap: var(--gutter);
+      padding: var(--space-8) var(--margin) 0;
+    }
+
+    .spread {
+      display: contents;
+    }
+
+    .spread__photo {
+      break-inside: avoid;
+      margin-block-end: var(--gutter);
+    }
+  }
+
+  /* ── The viewer: the photos full screen, one at a time, swiped (snapping) ── */
+  .viewer {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--color-bg);
+    color: var(--color-fg);
+  }
+
+  .viewer::backdrop {
+    background: var(--color-bg);
+  }
+
+  .viewer__close {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: var(--space-2);
+    inset-inline-end: var(--margin);
+    height: var(--space-8);
+    padding-inline: var(--space-3);
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
+
+  .viewer__strip {
+    display: flex;
+    height: 100%;
+    overflow-x: auto;
+    overscroll-behavior: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .viewer__strip li {
+    flex: 0 0 100%;
+    display: grid;
+    place-items: center;
+    padding: var(--margin);
+    scroll-snap-align: center;
+  }
+
+  .viewer__strip img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
   }
 
   /* ── The whole description, when the opening showed only its start ── */
