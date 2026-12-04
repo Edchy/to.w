@@ -95,23 +95,24 @@ const steps = [
 
   /* The form on a ground of its own: the logo blue. Its muted type and rules lighter
      than the dark theme's, to read on blue; the button white with blue type. */
+  /* On a phone it fits one screen: the heading on one line, less room round it. */
   .signup {
     --color-bg: var(--logo-blue);
     --color-fg-muted: var(--mono-2);
     --color-rule-strong: var(--mono-2);
     background: var(--color-bg);
     color: var(--color-fg);
-    padding-block: var(--space-13) var(--space-21);
+    padding-block: var(--space-8);
   }
 
   .signup__in {
     display: grid;
-    gap: var(--space-5);
+    gap: var(--space-3);
   }
 
   .signup__h {
-    font-size: var(--type-7);
-    line-height: round(up, calc(var(--type-7) * var(--leading-display)), var(--baseline));
+    font-size: var(--type-5);
+    line-height: round(up, calc(var(--type-5) * var(--leading-display)), var(--baseline));
   }
 
   @media (min-width: 768px) {
@@ -127,9 +128,13 @@ const steps = [
     }
 
     .steps,
+    .signup {
+      padding-block: var(--space-13) var(--space-21);
+    }
+
     .signup__in {
       grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-      column-gap: var(--gutter);
+      gap: var(--space-5) var(--gutter);
     }
 
     .steps__step {
@@ -137,6 +142,8 @@ const steps = [
     }
 
     .signup__h {
+      font-size: var(--type-7);
+      line-height: round(up, calc(var(--type-7) * var(--leading-display)), var(--baseline));
       grid-column: 1 / span 5;
       max-width: 8ch;
     }
