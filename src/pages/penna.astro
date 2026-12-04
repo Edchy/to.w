@@ -1,6 +1,6 @@
 ---
-// A tool, not part of the site: Tove writes a word by hand here (the scribbles: "silversmycken", "'s",
-// "Tove"); saved in this browser it shows on the site at once, and is made permanent in lib/hand.ts.
+// A tool, not part of the site: Tove writes a word by hand here (the scribbles: "silversmycken",
+// "i återvunnet silver", "Tove"); saved in this browser it shows on the site at once, and is made permanent in lib/hand.ts.
 import "../styles/global.css";
 ---
 
@@ -23,7 +23,7 @@ import "../styles/global.css";
       <button class="t-label pen__save" type="button" data-save>Spara</button>
       <a class="t-label" href="/">Se den →</a>
       <a class="t-label t-muted" data-word="silversmycken" href="?">silversmycken</a>
-      <a class="t-label t-muted" data-word="s" href="?ord=s">’s</a>
+      <a class="t-label t-muted" data-word="atervunnet" href="?ord=atervunnet">i återvunnet silver</a>
       <a class="t-label t-muted" data-word="tove" href="?ord=tove">Tove</a>
     </div>
   </main>
@@ -33,7 +33,8 @@ import "../styles/global.css";
 <script>
   import { smooth, normalise, handKey, type Pt, type Strokes } from "../lib/pen";
 
-  // Which word: ?ord=s for the "'s" after the W, ?ord=tove for the footer's signature; silversmycken otherwise.
+  // Which word: ?ord=atervunnet for the line under silversmycken, ?ord=tove for the footer's signature;
+  // silversmycken otherwise.
   const WORD = new URLSearchParams(location.search).get("ord") ?? "silversmycken";
   const HAND_KEY = handKey(WORD);
 

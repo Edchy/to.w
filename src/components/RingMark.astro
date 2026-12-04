@@ -14,11 +14,19 @@
 // tone: "silver" (polished), "ink" (dark as the dot; it turns silver when you pick it up), or "settle"
 // (silver above, darkening to ink as it comes down into its place in the word).
 // "blue": ring and letters in the logo blue (blue in the hand too).
-// scribble: a word written by hand under the mark once the ring has taken its place (push and gather).
+// scribble: a word written by hand under the mark once the ring has taken its place (push and gather);
+// scribbleMore: a second line written under it, after it.
 // smile: after the scribble, a smiley drawn in the ring: the inside painted blue first and the face on
 // top in paper (?smil=streck instead: just the face, in blue).
-type Props = { sequence: "push" | "gather" | "reduce"; tone?: "silver" | "ink" | "settle" | "blue"; intro?: boolean; scribble?: string; smile?: boolean };
-const { sequence, tone = "silver", intro = false, scribble, smile = false } = Astro.props;
+type Props = {
+  sequence: "push" | "gather" | "reduce";
+  tone?: "silver" | "ink" | "settle" | "blue";
+  intro?: boolean;
+  scribble?: string;
+  scribbleMore?: string;
+  smile?: boolean;
+};
+const { sequence, tone = "silver", intro = false, scribble, scribbleMore, smile = false } = Astro.props;
 // Held long enough, the ring is "precious", and the scene points to the plain ring you can own.
 const precious = (await getProducts()).find((p) => p.slug === "tunnis");
 
@@ -76,11 +84,10 @@ import { formatPrice } from "../config/shop";
       aria-hidden="true"
       class="hero__dot"
       data-dot>·</span
-    ><span aria-hidden="true" class="hero__w" data-w
-      >W{scribble && <Scribble text="'s" word="s" class="hero__s" />}</span
-    >
+    ><span aria-hidden="true" class="hero__w" data-w>W</span>
   </h1>
   {scribble && <Scribble text={scribble} word="silversmycken" class="hero__scribble" />}
+  {scribble && scribbleMore && <Scribble text={scribbleMore} word="atervunnet" class="hero__more" />}
   {smile && (
     <svg class="hero__smile" viewBox="-1 -1 2 2" aria-hidden="true" data-smile>
       <path class="hero__paint" d={paint} />
@@ -181,10 +188,10 @@ import { formatPrice } from "../config/shop";
   // With the intro, the first part of the pinned scroll belongs to setting the ring down.
   const INTRO = 0.35;
   // With a scribble (push and gather), the last part of the pinned scroll writes it.
-  // The word under the mark, then the "'s" after the W.
+  // The word under the mark, then the line under it.
   const scribbleEl = hero.querySelector<SVGSVGElement>(".hero__scribble");
-  const sEl = hero.querySelector<SVGSVGElement>(".hero__s");
-  // The smiley in the ring, after the "'s": painted first, unless ?smil=streck.
+  const moreEl = hero.querySelector<SVGSVGElement>(".hero__more");
+  // The smiley in the ring, after the words: painted first, unless ?smil=streck.
   const smileEl = hero.querySelector<SVGSVGElement>("[data-smile]");
   const filled = new URLSearchParams(location.search).get("smil") !== "streck";
   if (smileEl) smileEl.dataset.variant = filled ? "fylld" : "streck";
@@ -212,7 +219,7 @@ import { formatPrice } from "../config/shop";
   // On a phone about half as long: a thumb covers a screen in a flick, and the pause read as empty.
   const PACE = matchMedia("(max-width: 767px)").matches ? 0.5 : 1;
   const PIN = (intro ? 180 : 120) * PACE;
-  const PEN = (scribbleEl && sequence !== "reduce" ? (smileEl ? 72 : 44) : 0) * PACE;
+  const PEN = (scribbleEl && sequence !== "reduce" ? (smileEl ? 88 : 60) : 0) * PACE;
   const WRITE = PEN / (PIN + PEN);
 
   // No ring (no WebGL, or reduced motion): the O is an ordinary letter and the mark stands still.
@@ -650,14 +657,15 @@ import { formatPrice } from "../config/shop";
           const w = gsap.utils.clamp(0, 1, (state.p - (1 - WRITE)) / WRITE);
           if (w !== written) {
             written = w;
-            // The word, then a beat, then the "'s" (and, with a smiley, another beat and the smiley).
-            const [wordEnd, sStart, sEnd] = smileEl ? [0.46, 0.5, 0.6] : [0.75, 0.8, 1];
+            // The word, a beat, the line under it (and, with a smiley, another beat and the smiley).
+            const [wordEnd, moreStart, moreEnd] = smileEl ? [0.3, 0.35, 0.64] : [0.42, 0.48, 1];
             scribbleEl.dispatchEvent(new CustomEvent("scribble:progress", { detail: Math.min(1, w / wordEnd) }));
-            sEl?.dispatchEvent(new CustomEvent("scribble:progress", { detail: gsap.utils.clamp(0, 1, (w - sStart) / (sEnd - sStart)) }));
-            if (smileEl) drawSmile(gsap.utils.clamp(0, 1, (w - 0.66) / 0.34));
+            moreEl?.dispatchEvent(new CustomEvent("scribble:progress", { detail: gsap.utils.clamp(0, 1, (w - moreStart) / (moreEnd - moreStart)) }));
+            if (smileEl) drawSmile(gsap.utils.clamp(0, 1, (w - 0.7) / 0.3));
           }
           // It sits over the ring's layer: out of the way while the ring is in the hand.
           scribbleEl.style.opacity = String(1 - l);
+          if (moreEl) moreEl.style.opacity = String(1 - l);
           // The smiley rides on the ring (its outer edge is the box's edge).
           if (smileEl) {
             const h = hero.getBoundingClientRect();
@@ -868,51 +876,45 @@ import { formatPrice } from "../config/shop";
     color: var(--logo-blue);
   }
 
-  /* The "'s": hung on the W, in em of the mark, so it sits in the same spot at any size. */
-  .hero__w {
-    position: relative;
-  }
-
-  .hero :global(.hero__s) {
-    position: absolute;
-    inset-inline-start: 100%;
-    inset-block-start: 0.06em;
-    /* Its width is fixed (and its height follows the hand), so any hand ends inside the screen. */
-    width: 0.22em;
-    height: auto;
-    margin-inline-start: 0.02em;
-    color: var(--color-fg);
-    rotate: -4deg;
-  }
-
   /* With a scribble the mark stands a little higher, to leave a line for it underneath. */
   /* With the scribble, the mark and the scribble are one composition, sized as one in a single unit
      (--hero-u): 1% of the screen's width, or less on a short screen, so that the whole of it (the
-     mark, 0.9 of its size tall, its foot 19 units up for the scribble under it) fits under the header.
-     So the two always keep their proportions. (One-off numbers: the composition's own.) */
+     mark, 0.9 of its size tall, its foot 31 units up for the two lines under it) fits under the
+     header. So they always keep their proportions. (One-off numbers: the composition's own.) */
   .hero[data-scribbled] {
-    --hero-u: min(1vw, (100svh - var(--header-height) - var(--space-3)) / (36 * 0.9 + 19));
+    --hero-u: min(1vw, (100svh - var(--header-height) - var(--space-3)) / (36 * 0.9 + 31));
   }
 
   .hero[data-scribbled] .hero__word {
-    --hero-word-end: calc(19 * var(--hero-u));
+    --hero-word-end: calc(31 * var(--hero-u));
     font-size: calc(36 * var(--hero-u));
   }
 
-  /* Big, across the foot of the mark and over the ring, like pen scrawled on the screen. */
-  .hero :global(.hero__scribble) {
+  /* Big, across the foot of the mark and over the ring, like pen scrawled on the screen; the second
+     line under it, a little wider, as if written on. */
+  .hero :global(:is(.hero__scribble, .hero__more)) {
     position: absolute;
     /* Above the ring's canvas, below the header. */
     z-index: calc(var(--z-header) - 1);
     inset-inline-start: 50%;
-    /* 12 units under its last line (about --space-21 at full size, the page's rhythm one step up). */
-    inset-block-end: calc(12 * var(--hero-u));
+    color: var(--color-fg);
+    pointer-events: none;
+  }
+
+  .hero :global(.hero__scribble) {
+    inset-block-end: calc(24 * var(--hero-u));
     /* In the composition's unit, so it shrinks with the mark. */
     width: calc(50 * var(--hero-u));
     translate: -44% 0;
     rotate: -5deg;
-    color: var(--color-fg);
-    pointer-events: none;
+  }
+
+  .hero :global(.hero__more) {
+    /* Its foot 10 units up from the screen's (the word's 24: the two lines overlap a little). */
+    inset-block-end: calc(10 * var(--hero-u));
+    width: calc(66 * var(--hero-u));
+    translate: -50% 0;
+    rotate: -3deg;
   }
 
   /* The smiley: placed on the ring by the script, behind the ring's canvas (the ring's rim passes over

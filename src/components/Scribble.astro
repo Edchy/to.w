@@ -26,7 +26,14 @@ function plotter(): Strokes {
   const strokes: Strokes = [];
   let x = 0;
   for (const ch of text) {
-    const glyph = font.getChar(ch);
+    // A space: the font has none, so a gap of about an o's width.
+    if (ch === " ") {
+      x += 14 + jitter(1);
+      continue;
+    }
+    // The font has no å, ä, ö: the plain letter, with its ring or dots added by pen (below).
+    const [base, accent] = ch.normalize("NFD");
+    const glyph = font.getChar(base);
     if (!glyph) continue;
     const advance = glyph.width * ADVANCE;
     // This letter's own slop: a lean, a hop off the line, a size.
@@ -35,16 +42,25 @@ function plotter(): Strokes {
     const size = 1 + jitter(0.06);
     const cx = x + advance / 2;
     const cy = 15;
-    for (const part of glyph.d.split("M").filter(Boolean)) {
-      let pts = part
+    // In the glyph's own units: the x-height's top is at y 8, an a's middle at x 9.
+    const marks: Pt[][] =
+      accent === "\u030A"
+        ? [Array.from({ length: 13 }, (_, k) => [9 + 1.8 * Math.sin((k / 12) * 2 * Math.PI), 3.6 - 1.8 * Math.cos((k / 12) * 2 * Math.PI)] as Pt)]
+        : accent === "\u0308"
+          ? [[[6.4, 4], [7.6, 2.6]], [[10.6, 4], [11.8, 2.6]]]
+          : [];
+    const parts = glyph.d.split("M").filter(Boolean).map((part: string) =>
+      part
         .replace("L", " ")
         .trim()
         .split(/\s+/)
-        .map((p: string) => p.split(",").map(Number) as Pt);
+        .map((p: string) => p.split(",").map(Number) as Pt),
+    );
+    for (let pts of [...parts, ...marks]) {
       // The i's dot is a tiny circle in the font: a pen makes a short tick instead.
       const xs = pts.map((p) => p[0]);
       const ys = pts.map((p) => p[1]);
-      if (Math.max(...xs) - Math.min(...xs) < 3 && Math.max(...ys) - Math.min(...ys) < 3) {
+      if (!marks.includes(pts) && Math.max(...xs) - Math.min(...xs) < 3 && Math.max(...ys) - Math.min(...ys) < 3) {
         pts = [[3.4, 1.6], [4.8, 0.2]];
       }
       strokes.push(
