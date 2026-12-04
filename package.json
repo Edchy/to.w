@@ -7,7 +7,10 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "serve:dist": "node scripts/serve-dist.mjs",
+    "test:smoke": "node scripts/smoke.mjs",
+    "test:lighthouse": "node scripts/lighthouse.mjs"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
@@ -26,6 +29,8 @@
   "devDependencies": {
     "@imgly/background-removal-node": "^1.4.5",
     "@types/three": "^0.187.0",
-    "hersheytext": "^2.0.0"
+    "hersheytext": "^2.0.0",
+    "lighthouse": "^13.7.0",
+    "playwright": "^1.65.2"
   }
 }
