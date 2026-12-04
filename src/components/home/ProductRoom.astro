@@ -18,13 +18,15 @@ const ordered = [...Astro.props.products.filter((p) => p.isNew), ...Astro.props.
 // The cutouts, by piece: each lives with the piece's photos, src/content/jewelry/<piece>/<name>-cutout.png.
 const files = import.meta.glob<{ default: ImageMetadata }>("../../content/jewelry/*/*-cutout.png", { eager: true });
 const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-const cutoutFor = async (slug: string) => {
+// 1000 wide for the room's cards; 600 for the posters (on a phone, at most about 280 wide, twice that sharp).
+const cutoutFor = async (slug: string, width: number) => {
   const file = Object.entries(files).find(([path]) => plain(path.split("/").at(-2)!) === plain(slug));
-  return file ? (await getImage({ src: file[1].default, width: 1000, format: "webp" })).src : null;
+  return file ? (await getImage({ src: file[1].default, width, format: "webp" })).src : null;
 };
 const pieces = await Promise.all(
-  ordered.map(async (p) => ({ slug: p.slug, title: p.title, price: p.price, isNew: p.isNew, src: p.src, cutout: await cutoutFor(p.slug) })),
+  ordered.map(async (p) => ({ slug: p.slug, title: p.title, price: p.price, isNew: p.isNew, src: p.src, cutout: await cutoutFor(p.slug, 1000) })),
 );
+const posters = await Promise.all(pieces.map(async (p) => ({ ...p, cutout: await cutoutFor(p.slug, 600) })));
 // The walk: half a screen of scroll per piece.
 const walk = `${Math.max(2, pieces.length) * 50}svh`;
 ---
@@ -35,7 +37,7 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
   <div class="proom__list" data-proom-list>
     <p class="section-eyebrow t-label"><a class="mark" href="/smycken/">Smycken</a></p>
     <ol role="list" class="proom__row">
-      {pieces.map((p, i) => (
+      {posters.map((p, i) => (
         <li>
           <Poster {...p} {...pieceColours(i)} />
         </li>

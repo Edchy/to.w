@@ -16,7 +16,7 @@ const files = import.meta.glob<{ default: ImageMetadata }>("../../content/jewelr
 const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const cutoutFor = async (slug: string) => {
   const file = Object.entries(files).find(([path]) => plain(path.split("/").at(-2)!) === plain(slug));
-  return file ? (await getImage({ src: file[1].default, width: 800, format: "webp" })).src : null;
+  return file ? (await getImage({ src: file[1].default, width: 600, format: "webp" })).src : null;
 };
 
 const pieces = await Promise.all(
