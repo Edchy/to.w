@@ -169,6 +169,7 @@
   --radius-key: calc(var(--baseline) / 2);   /* 4px: a keyboard key's corner */
 
   --header-height: var(--space-8);
+  --tap-min: calc(var(--baseline) * 6);   /* 48: the least a finger needs to hit, each way */
 
   /* Ring-size circles: on-screen px per mm of inner diameter (proportional, not true size). */
   --ring-scale: 0.1875rem; /* 3px */

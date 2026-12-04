@@ -142,7 +142,7 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
                   <a class="sam__btn t-body mark mark--box" href={item.buy.href}>Beställ via e-post ↗</a>
                 </div>
               )}
-              {item.more && <a class="t-label sam__more mark" href={item.more.href} target="_blank" rel="noopener noreferrer">{item.more.label}</a>}
+              {item.more && <a class="t-label sam__more mark tap" href={item.more.href} target="_blank" rel="noopener noreferrer">{item.more.label}</a>}
             </div>
 
             <div class="sam__photos">
@@ -154,7 +154,7 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
                   <figure class={cls} style={place} data-depth={s.depth} data-video>
                     <Image class="sam__img" src={m.poster} alt="" widths={[400, 800]} sizes="(min-width: 1280px) 30vw, 50vw" draggable="false" />
                     <video class="sam__video" data-src={m.video} playsinline controls preload="none" aria-label={m.alt} hidden></video>
-                    <button class="sam__play" type="button" aria-label={`Spela: ${m.alt}`}></button>
+                    <button class="sam__play tap" type="button" aria-label={`Spela: ${m.alt}`}></button>
                   </figure>
                 ) : (
                   <figure class={cls} style={place} data-depth={s.depth}>
@@ -170,9 +170,9 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
   </div>
 
   <div class="sam__steps container">
-    <button class="sam__arrow t-lead mark" type="button" data-step="-1" aria-label="Föregående samarbete">←</button>
+    <button class="sam__arrow t-lead mark tap" type="button" data-step="-1" aria-label="Föregående samarbete">←</button>
     <p class="t-label t-num" aria-live="polite"><span data-count>1</span> / {items.length}</p>
-    <button class="sam__arrow t-lead mark" type="button" data-step="1" aria-label="Nästa samarbete">→</button>
+    <button class="sam__arrow t-lead mark tap" type="button" data-step="1" aria-label="Nästa samarbete">→</button>
   </div>
 </section>
 

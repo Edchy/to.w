@@ -20,7 +20,7 @@ const catalog = Object.fromEntries(
   <div class="cart__inner">
     <header class="cart__head">
       <h2 class="t-label" id="cart-title">Varukorg</h2>
-      <button class="t-label mark" type="button" data-cart-close>Stäng</button>
+      <button class="t-label mark tap" type="button" data-cart-close>Stäng</button>
     </header>
 
     <p class="t-body t-muted" data-cart-empty>Varukorgen är tom.</p>
@@ -45,13 +45,13 @@ const catalog = Object.fromEntries(
         <p class="t-body" data-title></p>
         <p class="t-label t-muted" data-size></p>
         <div class="line__qty">
-          <button class="t-label mark" type="button" data-dec aria-label="Minska antal">−</button>
+          <button class="t-label mark tap" type="button" data-dec aria-label="Minska antal">−</button>
           <span class="t-label t-num" data-qty></span>
-          <button class="t-label mark" type="button" data-inc aria-label="Öka antal">+</button>
+          <button class="t-label mark tap" type="button" data-inc aria-label="Öka antal">+</button>
         </div>
       </div>
       <p class="t-label t-num line__price" data-price></p>
-      <button class="t-label t-muted line__remove mark" type="button" data-remove>Ta bort</button>
+      <button class="t-label t-muted line__remove mark tap" type="button" data-remove>Ta bort</button>
     </li>
   </template>
 </dialog>

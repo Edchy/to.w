@@ -358,6 +358,21 @@ html[data-debug-grid] .debug-grid {
 
 /* A small centred label over a front-page section (Samarbeten, Smycken, Workshop). Instagram has none:
    its @tovewatte says it. Smycken and Workshop are links to their pages. */
+/* Touch: a small link or button (.tap) gets an invisible area of at least --tap-min each way round it;
+   nothing moves. (Its own position, if it has one, stays.) */
+@media (pointer: coarse) {
+  :where(.tap) {
+    position: relative;
+  }
+
+  .tap::after {
+    content: "";
+    position: absolute;
+    inset-block: min(0px, (100% - var(--tap-min)) / 2);
+    inset-inline: min(0px, (100% - var(--tap-min)) / 2);
+  }
+}
+
 .section-eyebrow {
   margin-block-end: var(--space-5);
   text-align: center;

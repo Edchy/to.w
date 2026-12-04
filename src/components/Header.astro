@@ -23,10 +23,10 @@ const links = await Promise.all(
     ><span aria-hidden="true">TO<span class="header__dot">·</span>W</span></a
   >
   <div class="header__end">
-    <button class="t-label t-num header__cart mark" type="button" data-cart-open aria-haspopup="dialog" hidden>
+    <button class="t-label t-num header__cart mark tap" type="button" data-cart-open aria-haspopup="dialog" hidden>
       Varukorg (<span data-cart-count>0</span>)
     </button>
-    <button class="t-label mark" type="button" data-menu-open aria-haspopup="dialog" aria-controls="meny">Meny</button>
+    <button class="t-label mark tap" type="button" data-menu-open aria-haspopup="dialog" aria-controls="meny">Meny</button>
   </div>
 </header>
 
@@ -37,7 +37,7 @@ const links = await Promise.all(
     <a class="header__mark menu__mark mark" href="/" aria-label="TO·W, startsida"
       ><span aria-hidden="true">TO<span class="header__dot">·</span>W</span></a
     >
-    <button class="t-label mark" type="button" data-menu-close>Stäng</button>
+    <button class="t-label mark tap" type="button" data-menu-close>Stäng</button>
   </div>
   <nav class="menu__nav container" aria-label="Huvudmeny">
     <ul role="list">
@@ -51,8 +51,8 @@ const links = await Promise.all(
     </ul>
   </nav>
   <div class="menu__foot container t-label">
-    <a class="mark" href={CONTACT_EMAIL_HREF}>{CONTACT_EMAIL}</a>
-    <button class="t-num mark" type="button" data-cart-open>Varukorg <span data-cart-count>0</span></button>
+    <a class="mark tap" href={CONTACT_EMAIL_HREF}>{CONTACT_EMAIL}</a>
+    <button class="t-num mark tap" type="button" data-cart-open>Varukorg <span data-cart-count>0</span></button>
   </div>
 </dialog>
 

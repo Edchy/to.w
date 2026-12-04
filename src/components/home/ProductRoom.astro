@@ -35,7 +35,7 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
   <h2 class="visually-hidden proom__title" id="proom-title">Smycken</h2>
 
   <div class="proom__list" data-proom-list>
-    <p class="section-eyebrow t-label"><a class="mark" href="/smycken/">Smycken</a></p>
+    <p class="section-eyebrow t-label"><a class="mark tap" href="/smycken/">Smycken</a></p>
     <ol role="list" class="proom__row">
       {posters.map((p, i) => (
         <li>
@@ -49,7 +49,7 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
     <div class="proom__stage">
       <canvas class="proom__canvas" data-proom-canvas aria-hidden="true"></canvas>
       <!-- The eyebrow stays with the room while you walk it; it leads to all the pieces. -->
-      <p class="section-eyebrow t-label proom__eyebrow"><a class="mark" href="/smycken/">Smycken</a></p>
+      <p class="section-eyebrow t-label proom__eyebrow"><a class="mark tap" href="/smycken/">Smycken</a></p>
       <a class="proom__now container" data-proom-link href={`/smycken/${pieces[0]?.slug}/`}>
         <span class="t-label proom__ny visually-hidden" data-proom-ny hidden={!pieces[0]?.isNew}>Ny</span>
         <span class="t-title visually-hidden" data-proom-name>{pieces[0]?.title}</span>
