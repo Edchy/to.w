@@ -1,6 +1,6 @@
 ---
-// A tool, not part of the site: Tove writes a word by hand here (the scribbles: "silversmycken",
-// "i återvunnet silver", "Tove"); saved in this browser it shows on the site at once, and is made permanent in lib/hand.ts.
+// A tool, not part of the site: Tove writes by hand here (the hero's "silversmycken / i återvunnet
+// silver", in two lines; "Tove"); saved in this browser it shows on the site at once, and is made permanent in lib/hand.ts.
 import "../styles/global.css";
 ---
 
@@ -22,8 +22,7 @@ import "../styles/global.css";
       <button class="t-label" type="button" data-clear>Rensa</button>
       <button class="t-label pen__save" type="button" data-save>Spara</button>
       <a class="t-label" href="/">Se den →</a>
-      <a class="t-label t-muted" data-word="silversmycken" href="?">silversmycken</a>
-      <a class="t-label t-muted" data-word="atervunnet" href="?ord=atervunnet">i återvunnet silver</a>
+      <a class="t-label t-muted" data-word="hero" href="?">silversmycken i återvunnet silver</a>
       <a class="t-label t-muted" data-word="tove" href="?ord=tove">Tove</a>
     </div>
   </main>
@@ -31,17 +30,19 @@ import "../styles/global.css";
 </html>
 
 <script>
-  import { smooth, normalise, handKey, type Pt, type Strokes } from "../lib/pen";
+  import { smooth, normalise, handKey, HAND_LINES, type Pt, type Strokes } from "../lib/pen";
 
-  // Which word: ?ord=atervunnet for the line under silversmycken, ?ord=tove for the footer's signature;
-  // silversmycken otherwise.
-  const WORD = new URLSearchParams(location.search).get("ord") ?? "silversmycken";
+  // Which hand: ?ord=tove for the footer's signature; the hero's two lines otherwise.
+  const WORD = new URLSearchParams(location.search).get("ord") ?? "hero";
+  const LINES = HAND_LINES[WORD] ?? 1;
   const HAND_KEY = handKey(WORD);
 
   // The word being written is the one not dimmed.
   document.querySelector(`[data-word="${WORD}"]`)?.classList.remove("t-muted");
 
   const paper = document.querySelector<SVGSVGElement>("[data-paper]")!;
+  // Two lines: a guide line for each.
+  paper.closest(".pen")!.toggleAttribute("data-two-lines", LINES === 2);
   const save = document.querySelector<HTMLButtonElement>("[data-save]")!;
   const NS = "http://www.w3.org/2000/svg";
 
@@ -95,7 +96,7 @@ import "../styles/global.css";
   // Kept in this browser (the hero uses it straight away) and copied, so it can be pasted in for good.
   save.addEventListener("click", async () => {
     if (!strokes.length) return;
-    const json = JSON.stringify(normalise(strokes));
+    const json = JSON.stringify(normalise(strokes, LINES));
     localStorage.setItem(HAND_KEY, json);
     try {
       await navigator.clipboard.writeText(json);
@@ -124,6 +125,13 @@ import "../styles/global.css";
     stroke-linejoin: round;
     /* A line to write on, at the golden section. */
     background: linear-gradient(var(--color-rule), var(--color-rule)) 0 61.8% / 100% var(--border-hairline) no-repeat;
+  }
+
+  /* Two lines to write on: the golden section and the one below it, a line's height apart. */
+  .pen[data-two-lines] .pen__paper {
+    background:
+      linear-gradient(var(--color-rule), var(--color-rule)) 0 45% / 100% var(--border-hairline) no-repeat,
+      linear-gradient(var(--color-rule), var(--color-rule)) 0 70% / 100% var(--border-hairline) no-repeat;
   }
 
   .pen__tools {

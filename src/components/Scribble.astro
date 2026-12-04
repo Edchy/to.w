@@ -6,7 +6,7 @@
  * page's scroll holds the pen. Without motion it is simply there.
  */
 import hershey from "hersheytext";
-import { smooth, viewBox, normalise, type Pt, type Strokes } from "../lib/pen";
+import { smooth, viewBox, normalise, HAND_LINES, type Pt, type Strokes } from "../lib/pen";
 import { hands } from "../lib/hand";
 
 // word: which hand to use (its key in hand.ts and on /penna/).
@@ -25,7 +25,14 @@ const TRACKING = 4.5; // extra room between letters, in the same units (x-height
 function plotter(): Strokes {
   const strokes: Strokes = [];
   let x = 0;
+  let line = 0;
   for (const ch of text) {
+    // A new line: back to the start, a line further down.
+    if (ch === "\n") {
+      x = 0;
+      line++;
+      continue;
+    }
     // A space: the font has none, so a gap of about an o's width.
     if (ch === " ") {
       x += 14 + jitter(1);
@@ -69,13 +76,13 @@ function plotter(): Strokes {
           const dy = (py - cy) * size;
           const rx = dx * Math.cos(lean) - dy * Math.sin(lean);
           const ry = dx * Math.sin(lean) + dy * Math.cos(lean);
-          return [cx + rx + jitter(0.35), cy + ry + hop + jitter(0.35)] as Pt;
+          return [cx + rx + jitter(0.35), cy + line * 30 + ry + hop + jitter(0.35)] as Pt;
         }),
       );
     }
     x += advance + TRACKING + jitter(0.8);
   }
-  return normalise(strokes);
+  return normalise(strokes, HAND_LINES[word] ?? 1);
 }
 
 // Tove's own hand when there is one; otherwise the plotter font, roughened.

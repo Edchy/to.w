@@ -5,8 +5,11 @@ export type Strokes = Pt[][];
 /** Where a hand written on /penna/ is kept in this browser until it is made permanent, per word. */
 export const handKey = (word: string) => (word === "silversmycken" ? "tow:hand" : `tow:hand:${word}`);
 
-/** Every hand is scaled to this height (in viewBox units), so one stroke width suits them all. */
+/** Every line of a hand is scaled to this height (in viewBox units), so one stroke width suits them all. */
 export const HAND_HEIGHT = 36;
+
+/** How many lines each hand is written in (on /penna/ and in the plotter's stand-in); one if not listed. */
+export const HAND_LINES: Record<string, number> = { hero: 2 };
 
 // Catmull–Rom through the points, as cubic Béziers: the hand never draws a dead-straight segment.
 export function smooth(pts: Pt[]) {
@@ -34,12 +37,12 @@ export function viewBox(strokes: Strokes, pad = 2) {
   return `${minX} ${minY} ${w} ${h}`;
 }
 
-/** Scale and move a hand so it starts at 0,0 and stands HAND_HEIGHT tall. */
-export function normalise(strokes: Strokes): Strokes {
+/** Scale and move a hand so it starts at 0,0 and stands HAND_HEIGHT tall for each of its lines. */
+export function normalise(strokes: Strokes, lines = 1): Strokes {
   const all = strokes.flat();
   const minX = Math.min(...all.map((p) => p[0]));
   const minY = Math.min(...all.map((p) => p[1]));
   const h = Math.max(...all.map((p) => p[1])) - minY || 1;
-  const k = HAND_HEIGHT / h;
+  const k = (HAND_HEIGHT * lines) / h;
   return strokes.map((s) => s.map(([x, y]) => [+((x - minX) * k).toFixed(2), +((y - minY) * k).toFixed(2)] as Pt));
 }
