@@ -2,6 +2,7 @@
 // The site footer: the pages, and Instagram, as big words in the logo blue, each bringing its photo
 // under the pointer; then "Kontakt" and the credits. On the front page (table) it lies on the light
 // table, on pink, carrying on the Instagram section's surface; elsewhere it is calm, on the page's white.
+// On a phone it is calm on the front page too (no table there).
 import { pagePhoto } from "../lib/pagePhotos";
 import LightTable from "./LightTable.astro";
 import { CONTACT_EMAIL_HREF, INSTAGRAM_HREF } from "../config/site";
@@ -169,5 +170,27 @@ const links = await Promise.all(
 
   .footer a:hover {
     color: var(--color-fg-muted);
+  }
+
+  /* Phone: no light table, so the front page's footer is the calm one too (as [data-calm] and
+     .is-calm above), without the table's photos. */
+  @media (max-width: 767px) {
+    .footer:not([data-calm]) {
+      --footer-ground: var(--color-bg);
+      --color-fg-muted: var(--mono-4);
+    }
+
+    .footer__bord :global(.ltable__items) {
+      display: none;
+    }
+
+    .footer__bordin {
+      gap: var(--space-8);
+      min-height: 0;
+    }
+
+    .footer__bordwords a {
+      display: inline-block;
+    }
   }
 </style>

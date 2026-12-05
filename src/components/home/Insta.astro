@@ -2,6 +2,7 @@
 // Instagram as a light table (LightTable): a screen of her posts and the pieces' photos drifting on
 // their own; drag and throw. @tovewatte large on it, among the photos; marked on hover (.mark). Its
 // foot is left open: the footer's table carries the same surface on below it.
+// On a phone: @tovewatte, then six photos in a still grid (LightTable).
 import LightTable from "../LightTable.astro";
 import { INSTAGRAM, INSTAGRAM_HREF } from "../../config/site";
 ---
@@ -14,8 +15,21 @@ import { INSTAGRAM, INSTAGRAM_HREF } from "../../config/site";
 
 <style>
   /* The table is the section, edge to edge (no section padding: the photos run to its edges). */
-  .insta {
-    padding-block: 0;
+  @media (min-width: 768px) {
+    .insta {
+      padding-block: 0;
+    }
+  }
+
+  /* Phone: the handle stands over the grid, centred, a step of room under it. */
+  @media (max-width: 767px) {
+    .insta .insta__handle {
+      position: static;
+      display: block;
+      margin-block-end: var(--space-5);
+      translate: none;
+      text-align: center;
+    }
   }
 
   /* Big in the logo blue, straight on the photos, in the display serif like every large word. */

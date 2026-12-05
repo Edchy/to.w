@@ -95,6 +95,12 @@ const LAYOUTS: Record<number, Slot[]> = {
   ],
 };
 const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
+
+// The arrows, drawn (in a 16 box, sized by the text): as characters a phone shows them as emoji.
+const icon = (d: string) => `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d}" /></svg>`;
+const OUT = icon("M4 12 12 4M5.5 4H12v6.5");
+const PREV = icon("M14 8H2M7 3 2 8l5 5");
+const NEXT = icon("M2 8h12M9 3l5 5-5 5");
 ---
 
 <section class="sam section" aria-labelledby="sam-title" data-sam>
@@ -124,14 +130,14 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
                         <>
                           {k > 0 && " "}
                           {w.href ? (
-                            <a class="sam__who mark mark--lime" href={w.href} target="_blank" rel="noopener noreferrer">{w.text}<span class="sam__out" aria-hidden="true">↗</span></a>
+                            <a class="sam__who mark mark--lime" href={w.href} target="_blank" rel="noopener noreferrer">{w.text}<span class="sam__out" set:html={OUT} /></a>
                           ) : w.italic ? <em>{w.text}</em> : w.text}
                         </>
                       ))
                     : item.people.map((who, k) => (
                         <>
                           {k > 0 && (k === item.people.length - 1 ? " och " : ", ")}
-                          <a class="sam__who mark mark--lime" href={who.href} target="_blank" rel="noopener noreferrer">{who.name}<span class="sam__out" aria-hidden="true">↗</span></a>
+                          <a class="sam__who mark mark--lime" href={who.href} target="_blank" rel="noopener noreferrer">{who.name}<span class="sam__out" set:html={OUT} /></a>
                         </>
                       ))}
                 </h3>
@@ -141,7 +147,7 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
                     {item.people.map((who, k) => (
                       <>
                         {k > 0 && (k === item.people.length - 1 ? " och " : ", ")}
-                        <a class="sam__who mark mark--lime" href={who.href} target="_blank" rel="noopener noreferrer">{who.name}<span class="sam__out" aria-hidden="true">↗</span></a>
+                        <a class="sam__who mark mark--lime" href={who.href} target="_blank" rel="noopener noreferrer">{who.name}<span class="sam__out" set:html={OUT} /></a>
                       </>
                     ))}
                   </p>
@@ -184,9 +190,9 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
   </div>
 
   <div class="sam__steps container">
-    <button class="sam__arrow t-lead mark tap" type="button" data-step="-1" aria-label="Föregående samarbete">←</button>
+    <button class="sam__arrow t-lead mark tap" type="button" data-step="-1" aria-label="Föregående samarbete" set:html={PREV} />
     <p class="t-label t-num" aria-live="polite"><span data-count>1</span> / {items.length}</p>
-    <button class="sam__arrow t-lead mark tap" type="button" data-step="1" aria-label="Nästa samarbete">→</button>
+    <button class="sam__arrow t-lead mark tap" type="button" data-step="1" aria-label="Nästa samarbete" set:html={NEXT} />
   </div>
 </section>
 
@@ -217,6 +223,7 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
 
   if (section) {
     const scene = section.querySelector<HTMLElement>("[data-scene]")!;
+    const ring = scene.firstElementChild as HTMLElement;
     const cards = [...section.querySelectorAll<HTMLElement>("[data-card]")];
     const media = cards.map((c) => [...c.querySelectorAll<HTMLElement>("[data-depth]")]);
     const count = section.querySelector<HTMLElement>("[data-count]")!;
@@ -242,7 +249,24 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
     };
     const go = (to: number) => (target = Math.round(to));
 
+    // On a phone each card is only as tall as its own photos and text (see .sam__ring), and the ring
+    // takes the height of the card in front, easing from one to the next as it turns: a short card
+    // doesn't stand as tall as the longest one. Heights are read when a card changes size, not each frame.
+    const phone = matchMedia("(max-width: 767px)");
+    let heights: number[] = [];
+    const sizes = new ResizeObserver(() => (heights = cards.map((c) => c.offsetHeight)));
+    cards.forEach((c) => sizes.observe(c));
+    let ringHeight = "";
+    const fit = () => {
+      const from = Math.floor(pos);
+      const t = pos - from;
+      const at = (i: number) => heights[((i % n) + n) % n] ?? 0;
+      const h = phone.matches && heights.length ? `${(at(from) * (1 - t) + at(from + 1) * t).toFixed(1)}px` : "";
+      if (h !== ringHeight) ring.style.height = ringHeight = h;
+    };
+
     const draw = () => {
+      fit();
       const vh = innerHeight;
       const top = scene.getBoundingClientRect().top;
       const width = cards[0].offsetWidth;
@@ -310,13 +334,17 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
     // Drag (or swipe) turns the ring; a click beside the front card brings that side's card round.
     let startX = 0;
     let startPos = 0;
+    let startTarget = 0;
     let moved = false;
+    const FLICK = 40; // px: a swipe this long turns the ring one card, however short of the next it stops
     scene.addEventListener("pointerdown", (e) => {
-      if ((e.target as HTMLElement).closest("button, video, a")) return;
+      // From a link too (the big names are links): a press that moves is a swipe, one that doesn't a click.
+      if ((e.target as HTMLElement).closest("button, video")) return;
       dragging = true;
       moved = false;
       startX = e.clientX;
       startPos = pos;
+      startTarget = target;
     });
     addEventListener("pointermove", (e) => {
       if (!dragging) return;
@@ -327,7 +355,12 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
     addEventListener("pointerup", (e) => {
       if (!dragging) return;
       dragging = false;
-      if (moved) return go(pos);
+      if (moved) {
+        // Dragged all the way to another card: that one. Otherwise a short swipe is one card on.
+        const dx = e.clientX - startX;
+        const at = Math.round(pos);
+        return go(at !== startTarget ? at : startTarget + (Math.abs(dx) > FLICK ? -Math.sign(dx) : 0));
+      }
       const r = cards[front].getBoundingClientRect();
       if (e.clientX < r.left) go(target - 1);
       else if (e.clientX > r.right) go(target + 1);
@@ -337,6 +370,9 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
       dragging = false;
       go(pos);
     });
+    // A swipe is not a click on the link it started on; nor does the browser drag the link away.
+    scene.addEventListener("click", (e) => moved && e.preventDefault(), true);
+    scene.addEventListener("dragstart", (e) => e.preventDefault());
   }
 </script>
 
@@ -364,6 +400,9 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
     width: var(--sam-card, 86vw);
     margin-inline: auto;
     transform-style: preserve-3d;
+    /* On a phone each card is as tall as its own content (the script gives the ring the front card's
+       height); from 768 they all take the tallest's. */
+    align-items: start;
   }
 
   .sam__card {
@@ -387,7 +426,8 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
     position: relative;
     overflow: hidden;
     order: -1;
-    aspect-ratio: 1 / 0.9;
+    /* Wide and low on a phone (the golden rectangle), so the card isn't taller than it must be. */
+    aspect-ratio: 1 / var(--phi-major);
   }
 
   /* The text: the heading big at the top, the story under it, the price and the button at the foot. */
@@ -395,7 +435,7 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--space-3);
+    gap: var(--space-2);
     padding: var(--space-3);
   }
 
@@ -454,8 +494,19 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
   .sam__out {
     display: inline-block;
     margin-inline-start: 0.15em;
-    font-size: 0.5em;
+    width: 0.5em;
     vertical-align: top;
+  }
+
+  /* The drawn arrows: a line in the text's colour. */
+  .sam :global(svg) {
+    display: block;
+    width: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   .sam__buy {
@@ -573,6 +624,7 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
   .sam__arrow {
     width: var(--space-5);
     height: var(--space-5);
+    padding: calc(var(--space-1) * 1.5);
     color: var(--color-fg);
     opacity: 0.6;
     transition: opacity var(--duration-144) var(--ease-out);
@@ -591,6 +643,10 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
       --sam-card: min(88vw, 82svh * 1.6);
     }
 
+    .sam__ring {
+      align-items: stretch;
+    }
+
     .sam__card {
       grid-template-rows: none;
       grid-template-columns: var(--split-minor) 1fr;
@@ -600,6 +656,10 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
     .sam__photos {
       order: 0;
       aspect-ratio: auto;
+    }
+
+    .sam__text {
+      gap: var(--space-3);
     }
   }
 

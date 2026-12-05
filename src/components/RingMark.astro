@@ -185,20 +185,32 @@ import Scribble from "./Scribble.astro";
     }
   };
   // Pinned scroll, in % of the screen: the sequence (longer with the intro), then a short stretch to write.
-  // On a phone about half as long: a thumb covers a screen in a flick, and the pause read as empty.
-  const PACE = matchMedia("(max-width: 767px)").matches ? 0.5 : 1;
-  const PIN = (intro ? 180 : 120) * PACE;
-  const PEN = (scribbleEl && sequence !== "reduce" ? (smileEl ? 88 : 60) : 0) * PACE;
+  const PIN = intro ? 180 : 120;
+  const PEN = scribbleEl && sequence !== "reduce" ? (smileEl ? 88 : 60) : 0;
   const WRITE = PEN / (PIN + PEN);
 
-  // No ring (no WebGL, or reduced motion): the O is an ordinary letter and the mark stands still.
-  if (!canRun) {
+  // No ring (no WebGL, reduced motion, or a phone: there the 3D ring was slow and in the thumb's
+  // way): the O is an ordinary letter and the mark stands still.
+  const phone = matchMedia("(max-width: 767px)").matches;
+  const run = canRun && !phone;
+  if (!run) {
     hero.classList.add("is-static");
     backdrop.style.opacity = "0";
     document.fonts.ready.then(lift);
+    // On a phone the words still write themselves, once, on their own.
+    if (canRun && scribbleEl) {
+      const pen = { p: 0 };
+      gsap.to(pen, {
+        p: 1,
+        duration: 1.597,
+        delay: 0.61,
+        ease: "none",
+        onUpdate: () => scribbleEl.dispatchEvent(new CustomEvent("scribble:progress", { detail: pen.p })),
+      });
+    }
   }
 
-  if (canRun) {
+  if (run) {
     const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;

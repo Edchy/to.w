@@ -6,6 +6,8 @@
 // wherever a photo covers them: hovering their box marks them (data-hover), a click in it follows them.
 // The photos link to the profile. fade: which edges end in plain paper (the
 // photos fade out there): leave the edge open where the next table carries the surface on.
+// On a phone there is no table (it was in the thumb's way, and heavy): what is put inside it comes
+// first, then six of the photos in a still grid, two a row (the footer hides them).
 import { getImage } from "astro:assets";
 import trattoria from "../assets/img/instagram/trattoria.jpg";
 import sheep from "../assets/img/instagram/sheep.jpg";
@@ -82,7 +84,9 @@ const photos = [...posts.slice(0, 5), drawing, ...posts.slice(5)];
   type Item = { el: HTMLElement; x: number; y: number };
   type Table = { el: HTMLElement; items: Item[]; top: number; W: number; H: number; visible: boolean };
 
-  const tables: Table[] = [...document.querySelectorAll<HTMLElement>("[data-ltable]")].map((el) => ({
+  // Not on a phone: there the photos are a still grid (see the styles), and nothing here runs.
+  const phone = matchMedia("(max-width: 767px)").matches;
+  const tables: Table[] = (phone ? [] : [...document.querySelectorAll<HTMLElement>("[data-ltable]")]).map((el) => ({
     el,
     items: [],
     top: 0,
@@ -376,9 +380,37 @@ const photos = [...posts.slice(0, 5), drawing, ...posts.slice(5)];
     pointer-events: auto;
   }
 
+  /* Phone: no table. What lies on it first, then six photos (not the drawing) in a still grid, two
+     a row, square. */
   @media (max-width: 767px) {
     .ltable {
-      --ltable-gap: var(--space-3);
+      display: grid;
+      min-height: 0;
+      cursor: auto;
+      touch-action: auto;
+    }
+
+    .ltable__over {
+      order: -1;
+    }
+
+    .ltable__items {
+      position: static;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--gutter);
+      padding-inline: var(--margin);
+      mask-image: none;
+    }
+
+    .ltable__item {
+      position: static;
+      aspect-ratio: 1;
+      will-change: auto;
+    }
+
+    .ltable__item:is(.is-cut, :nth-child(n + 8)) {
+      display: none;
     }
   }
 </style>

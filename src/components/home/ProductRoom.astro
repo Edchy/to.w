@@ -491,6 +491,35 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
     scroll-snap-align: start;
   }
 
+  /* Without a pointer to hover with (a phone), the posters are always in their colours here: the
+     ground, the shape behind the ring and the sticker, as under the cursor elsewhere. */
+  @media (hover: none) {
+    .proom__row :global(.poster) {
+      background: var(--ground);
+      color: var(--ink);
+    }
+
+    .proom__row :global(.poster__form) {
+      opacity: 1;
+      scale: 1;
+    }
+
+    .proom__row :global(.poster__ring) {
+      opacity: 1;
+    }
+
+    .proom__row :global(.poster--swap .poster__photo) {
+      opacity: 0;
+    }
+
+    /* (li: to outrank the poster's own rule for a sticker on a photo.) */
+    .proom__row li :global(.poster .poster__sticker) {
+      background: var(--ink);
+      color: var(--ground);
+      rotate: -12deg;
+    }
+  }
+
   /* "Ny": the one small mark on a new piece, in the logo blue. */
   .proom__ny {
     color: var(--logo-blue);

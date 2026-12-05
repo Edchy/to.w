@@ -61,12 +61,12 @@ const lines: Record<number, string> = {
   .evening__title {
     font-family: var(--font-display);
     font-weight: var(--weight-display);
-    letter-spacing: var(--tracking-display);
+    letter-spacing: var(--tracking-page-title);
   }
 
   .evening__title {
     font-size: var(--type-7);
-    line-height: round(up, calc(var(--type-7) * var(--leading-display)), var(--baseline));
+    line-height: round(calc(var(--type-7) * var(--leading-page-title)), var(--baseline));
     max-width: 12ch;
   }
 
