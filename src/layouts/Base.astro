@@ -27,6 +27,9 @@ const {
 } = Astro.props;
 const pageTitle = title ? `${title} | TO·W` : "TO·W | Silversmycken";
 const indexed = import.meta.env.INDEX_SITE === "on" && !noindex;
+// The page's one address, and the picture a shared link shows.
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL("/og.png", Astro.site).href;
 ---
 
 <!doctype html>
@@ -37,6 +40,15 @@ const indexed = import.meta.env.INDEX_SITE === "on" && !noindex;
     {!indexed && <meta name="robots" content="noindex, nofollow" />}
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="sv_SE" />
+    <meta property="og:site_name" content="TO·W" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
