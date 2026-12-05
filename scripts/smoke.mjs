@@ -6,7 +6,7 @@
 import { chromium } from "playwright";
 
 const BASE = process.env.BASE ?? "http://127.0.0.1:4420";
-const SKIP = [/^\/penna\//, /^\/system\//, /^\/\.netlify\//]; // tools, not pages of the site; image links
+const SKIP = [/^\/penna\//, /^\/\.netlify\//]; // tools, not pages of the site; image links
 // Pages nothing links to: Stripe sends the visitor there.
 const START = ["/", "/kassa/tack/", "/kassa/avbruten/"];
 const problems = [];

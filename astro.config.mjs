@@ -8,7 +8,7 @@ import sitemap from "@astrojs/sitemap";
 const isDev = process.argv.includes("dev");
 
 // Not for search engines: the checkout's return pages and the tools.
-const unlisted = ["/kassa/", "/penna/", "/system/"];
+const unlisted = ["/kassa/", "/penna/"];
 
 export default defineConfig({
   site: "https://tovewatte.se",

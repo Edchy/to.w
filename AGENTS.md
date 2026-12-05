@@ -61,4 +61,4 @@ No hardcoded values for any repeatable visual pattern. Ever.
 - **Tier:** Personal
 - **Stack:** Astro + TypeScript
 - **Purpose:** The live site for tovewatte.se (monochrome, φ-based system, heavy motion/WebGL) with a Stripe webshop. Netlify deploys `main` (repo `Edchy/to.w`) and builds a preview for every pull request; the Stripe key is a Netlify environment variable (test key for previews), locally in `.env`. The site before the revamp is the tag `old-site`.
-- **System:** baseline 8px, Fibonacci spacing tokens (`--space-N` = N baselines), √φ type scale, line-heights snapped with `round()`. Review at `/system/` (press `g` for the grid).
+- **System:** baseline 8px, Fibonacci spacing tokens (`--space-N` = N baselines), √φ type scale, line-heights snapped with `round()`. Press `g` on any page for the grid.
