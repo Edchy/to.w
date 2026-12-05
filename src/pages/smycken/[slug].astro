@@ -44,6 +44,9 @@ for (let left = rest.map((photo, at) => ({ ...photo, at })), k = 0; left.length;
 const lead = p.description ? short(p.description) : "";
 const more = p.description && lead !== p.description ? p.description : "";
 
+// A size has to be picked only when there are several (SizePicker has a single one already chosen).
+const pickSize = p.sizes.filter((size) => !Number.isNaN(Number(size))).length > 1;
+
 const facts = [
   ["Typ", p.kind],
   ["Material", p.material],
@@ -143,7 +146,11 @@ const facts = [
     <div class="bar" data-bar hidden>
       <span class="t-label">{p.title}</span>
       <span class="t-label t-num t-muted">{p.price}</span>
-      <a class="t-label bar__btn mark mark--box tap" href="#top" data-bar-btn>Välj storlek ↑</a>
+      {pickSize ? (
+        <a class="t-label bar__btn mark mark--box tap" href="#top" data-bar-btn>Välj storlek ↑</a>
+      ) : (
+        <button class="t-label bar__btn mark mark--box tap" type="button" data-bar-add>Lägg i varukorgen</button>
+      )}
     </div>
   )}
 </Base>
@@ -206,10 +213,12 @@ const facts = [
       bar.hidden = false;
       bar.classList.toggle("is-on", !entry.isIntersecting && entry.boundingClientRect.top < 0);
     }).observe(form);
-    document.querySelector("[data-bar-btn]")!.addEventListener("click", (e) => {
+    // Several sizes: back up to pick one. Nothing to pick: straight into the cart.
+    document.querySelector("[data-bar-btn]")?.addEventListener("click", (e) => {
       e.preventDefault();
       lenis ? lenis.scrollTo(0) : scrollTo({ top: 0 });
     });
+    document.querySelector("[data-bar-add]")?.addEventListener("click", () => form.requestSubmit());
   }
 
   // The name is white where it lies over the photo, blue everywhere else: both layers are cut along
@@ -221,6 +230,8 @@ const facts = [
     if (!name || !photo) return;
     // Layout positions in the opening (not the screen), so the name's rise doesn't skew them.
     const frame = photo.parentElement!;
+    // The panel keeps the name's whole height free under the buy block (a long name takes two lines).
+    name.parentElement!.style.setProperty("--name-h", `${name.offsetHeight}px`);
     const x = `${frame.offsetLeft + frame.offsetWidth - name.offsetLeft}px`;
     const y = `${frame.offsetTop + frame.offsetHeight - name.offsetTop}px`;
     const top = `${frame.offsetTop - name.offsetTop}px`;
@@ -327,10 +338,13 @@ const facts = [
     pointer-events: none;
   }
 
+  /* Both layers break their lines alike (a heading balances, a paragraph doesn't: a long name's two
+     layers then broke at different words). */
   .open__layer {
     grid-area: 1 / 1;
     font: inherit;
     letter-spacing: inherit;
+    text-wrap: balance;
   }
 
   /* Phone: the seam is horizontal (photo above). */
@@ -572,6 +586,8 @@ const facts = [
       --name-size: min(var(--type-10), 20svh);
       /* The room under the name; less on a short screen. */
       --name-foot: var(--space-13);
+      /* The panel's right edge, and the name's. */
+      --panel-end: max(var(--margin), calc((100cqw - var(--container-max)) / 2 + var(--margin)));
       display: grid;
       grid-template-columns: var(--photo-w) 1fr;
       /* A screen tall, taller when a long description needs it (the name stays clear below). */
@@ -590,9 +606,10 @@ const facts = [
       margin: 0;
       inset-block-end: var(--name-foot);
       inset-inline-start: calc(var(--photo-w) - 2.2ch);
+      /* A long name takes more lines, up to the panel's right edge. */
+      inset-inline-end: var(--panel-end);
       font-size: var(--name-size);
       line-height: round(up, var(--name-size), var(--baseline));
-      white-space: nowrap;
     }
 
     .open__layer--light {
@@ -606,10 +623,12 @@ const facts = [
     /* The buy block stacks directly above the name's line (the name reaches into this column). */
     /* Beside the photo, the panel starts under the header. The photo runs to the screen's edge, but the
        panel's right edge is the header's (.container: --container-max, centred, less --margin). */
+    /* Under the buy block, room for the name: its measured height (--name-h, set in the script), one
+       line until then. */
     .open__panel {
-      padding-inline-end: max(var(--margin), calc((100cqw - var(--container-max)) / 2 + var(--margin)));
+      padding-inline-end: var(--panel-end);
       padding-block-start: calc(var(--header-height) + var(--space-3));
-      padding-block-end: calc(var(--name-foot) + round(up, var(--name-size), var(--baseline)) + var(--space-3));
+      padding-block-end: calc(var(--name-foot) + var(--name-h, round(up, var(--name-size), var(--baseline))) + var(--space-3));
     }
 
     /* The exhibition's compositions: a wide one over two thirds; a pair on a 6 / 5 split, the second

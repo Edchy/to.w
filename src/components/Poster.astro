@@ -14,21 +14,32 @@ type Props = {
   /** The cutout; without one, the photo (src) covers the poster. */
   cutout: string | null;
   src: string;
+  /** The photo covers the poster at rest even with a cutout, which then comes under the cursor. */
+  photo?: boolean;
+  /** An feColorMatrix for the photo (lib/tone): every piece's backdrop the same grey. */
+  tone?: string;
   /** From pieceColours: the poster's colours and shape. */
   style: string;
   shape: string;
 };
-const { slug, title, price, isNew, cutout, src, style, shape } = Astro.props;
+const { slug, title, price, isNew, cutout, src, photo = !cutout, tone, style, shape } = Astro.props;
+const toneId = `tone-${slug.replace(/[^a-z0-9-]/g, "")}`;
 ---
 
-<a class="poster" href={`/smycken/${slug}/`} style={style} data-shape={shape}>
+<a class:list={["poster", { "poster--swap": cutout && photo }]} href={`/smycken/${slug}/`} style={style} data-shape={shape}>
   <span class="poster__name" data-fit style={`view-transition-name: ${morphName(slug)}`}>{title}</span>
-  <span class="poster__form" aria-hidden="true"></span>
-  {cutout ? (
-    <img class="poster__ring" src={cutout} alt="" loading="lazy" draggable="false" />
-  ) : (
-    <img class="poster__photo" src={src} alt="" loading="lazy" />
+  {cutout && (
+    <>
+      <span class="poster__form" aria-hidden="true"></span>
+      <img class="poster__ring" src={cutout} alt="" loading="lazy" draggable="false" />
+    </>
   )}
+  {photo && tone && (
+    <svg class="poster__tone" aria-hidden="true">
+      <filter id={toneId} color-interpolation-filters="sRGB"><feColorMatrix values={tone} /></filter>
+    </svg>
+  )}
+  {photo && <img class="poster__photo" src={src} alt="" loading="lazy" style={tone && `filter: url(#${toneId})`} />}
   <span class="poster__sticker t-label t-num">
     {isNew && <span>Ny</span>}
     <span>{price}</span>
@@ -137,16 +148,30 @@ const { slug, title, price, isNew, cutout, src, style, shape } = Astro.props;
     transition:
       translate var(--duration-610) var(--ease-out),
       rotate var(--duration-610) var(--ease-out),
-      scale var(--duration-610) var(--ease-out);
+      scale var(--duration-610) var(--ease-out),
+      opacity var(--duration-377) var(--ease-out);
   }
 
-  /* Without a cutout, the photo covers the poster, under the name and the sticker. */
+  /* The photo covers the poster, under the name and the sticker. */
   .poster__photo {
     z-index: -1;
     inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    transition: opacity var(--duration-377) var(--ease-out);
+  }
+
+  /* Only carries the photo's filter. */
+  .poster__tone {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+
+  /* A photo at rest and a cutout too: the cutout waits unseen. */
+  .poster--swap .poster__ring {
+    opacity: 0;
   }
 
   /* The sticker: a disc in the text colour, its words in the ground's, tilted. Its words never below
@@ -172,10 +197,10 @@ const { slug, title, price, isNew, cutout, src, style, shape } = Astro.props;
       rotate var(--duration-987) var(--ease-out);
   }
 
-  /* On a photo the price can't be bare grey: the disc is always filled, in the poster's colours. */
-  .poster:has(.poster__photo) .poster__sticker {
-    background: var(--ink);
-    color: var(--ground);
+  /* On a photo the price can't be grey (it sinks into the photo): at rest it takes the name's colour.
+     :where() so the hover and focus rules below still win. */
+  .poster:where(:has(.poster__photo)) .poster__sticker {
+    color: inherit;
   }
 
   /* Under the cursor (or focused): this one poster in its colours. */
@@ -194,6 +219,11 @@ const { slug, title, price, isNew, cutout, src, style, shape } = Astro.props;
       translate: 0 -3cqw;
       rotate: -8deg;
       scale: 1.06;
+      opacity: 1;
+    }
+
+    .poster--swap:hover .poster__photo {
+      opacity: 0;
     }
 
     .poster:hover .poster__sticker {
@@ -217,6 +247,11 @@ const { slug, title, price, isNew, cutout, src, style, shape } = Astro.props;
     translate: 0 -3cqw;
     rotate: -8deg;
     scale: 1.06;
+    opacity: 1;
+  }
+
+  .poster--swap:focus-visible .poster__photo {
+    opacity: 0;
   }
 
   .poster:focus-visible .poster__sticker {
@@ -231,6 +266,7 @@ const { slug, title, price, isNew, cutout, src, style, shape } = Astro.props;
     }
 
     .poster__ring,
+    .poster__photo,
     .poster__form,
     .poster__sticker {
       transition: none;

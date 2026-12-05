@@ -26,8 +26,6 @@ type Props = {
   smile?: boolean;
 };
 const { sequence, tone = "silver", intro = false, scribble, smile = false } = Astro.props;
-// Held long enough, the ring is "precious", and the scene points to the plain ring you can own.
-const precious = (await getProducts()).find((p) => p.slug === "tunnis");
 
 // The smiley, in a box from -1 to 1 (the ring's outer edge). The paint: back-and-forth strokes across
 // the inside, a little slanted, their ends wandering short of or onto the band like a quick brush.
@@ -56,8 +54,6 @@ const face = [
 ];
 
 import Scribble from "./Scribble.astro";
-import { getProducts } from "../lib/catalog";
-import { formatPrice } from "../config/shop";
 ---
 
 <!-- Until the ring is built and the wordmark measured, the page waits behind plain paper (a small
@@ -70,11 +66,6 @@ import { formatPrice } from "../config/shop";
      Elvish"), line by line as the letters appear. The poem's author is engraved with it. -->
 <p class="credit" data-credit>
   <span class="credit__line" data-credit-line></span>
-  {precious && (
-    <a class="credit__buy t-label t-num" href={`/smycken/${precious.slug}/`} data-credit-buy hidden>
-      {precious.title}{precious.price ? `, ${formatPrice(precious.price)}` : ""} →
-    </a>
-  )}
 </p>
 
 <section class="hero" data-hero data-sequence={sequence} data-tone={tone} data-intro={intro ? "" : undefined} data-scribbled={scribble ? "" : undefined}>
@@ -114,7 +105,6 @@ import { formatPrice } from "../config/shop";
   const backdrop = document.querySelector<HTMLElement>("[data-backdrop]")!;
   const credit = document.querySelector<HTMLElement>("[data-credit]")!;
   const creditLine = credit.querySelector<HTMLElement>("[data-credit-line]")!;
-  const creditBuy = credit.querySelector<HTMLElement>("[data-credit-buy]");
   const curtain = document.querySelector<HTMLElement>("[data-curtain]")!;
   const lift = () => curtain.classList.add("is-up");
   // Never wait forever on a slow or failed load.
@@ -122,15 +112,17 @@ import { formatPrice } from "../config/shop";
 
   // In the hand, seconds after it is up: the lines, one at a time; the letters come up slowly from
   // REVEAL_AT over REVEAL_FOR.
-  const LINES: [number, string][] = [
-    [0.4, "Hold out your hand. It's quite cool."],
-    [2.6, "What can you see? Can you see anything?"],
-    [4.8, "Nothing. There's nothing."],
-    [6.6, "Wait… There are markings."],
-    [8.6, "It's some form of Swedish. I can't read it."],
-    [11, "There are few who can."],
-    [13.2, "In the common tongue it says…"],
-    [15.2, "Enjoy the journey."],
+  // Two voices: the one who knows the ring ("a", the small capitals) and the one holding it ("b", the
+  // serif in italics).
+  const LINES: [number, string, "a" | "b"][] = [
+    [0.4, "Hold out your hand. It's quite cool.", "a"],
+    [2.6, "What can you see? Can you see anything?", "a"],
+    [4.8, "Nothing. There's nothing.", "b"],
+    [6.6, "Wait… There are markings.", "b"],
+    [8.6, "It's some form of Swedish. I can't read it.", "b"],
+    [11, "There are few who can.", "a"],
+    [13.2, "In the common tongue it says…", "a"],
+    [15.2, "Enjoy the journey.", "a"],
   ];
   const REVEAL_AT = 5;
   const REVEAL_FOR = 6;
@@ -140,27 +132,6 @@ import { formatPrice } from "../config/shop";
   };
   // The last line stays this long, then fades away and leaves the ring to itself.
   const LAST_FOR = 3.5;
-  // Still holding it a while after that: "My precious…", and the plain ring in the shop. Let go and
-  // the line and its link stay LINGER seconds, long enough to follow it.
-  const PRECIOUS_AT = 22;
-  const LINGER = 5;
-  let isPrecious = false;
-  let lingerUntil = 0;
-  const precious = (on: boolean) => {
-    if (!creditBuy || on === isPrecious) return;
-    isPrecious = on;
-    credit.classList.toggle("is-precious", on);
-    if (on) {
-      spoken = -1;
-      creditLine.textContent = "My precious…";
-      creditBuy.hidden = false;
-      for (const el of [creditLine, creditBuy])
-        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 987, easing: "ease-out" });
-    } else {
-      creditLine.textContent = "";
-      creditBuy.hidden = true;
-    }
-  };
   let heldAt: number | null = null;
   let pausedAt: number | null = null;
   let spoken = -1;
@@ -172,6 +143,7 @@ import { formatPrice } from "../config/shop";
     spoken = i;
     if (i >= 0) {
       creditLine.textContent = LINES[i][1];
+      creditLine.dataset.voice = LINES[i][2];
       creditLine.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 377, easing: "ease-out" });
     } else if (creditLine.textContent) {
       creditLine.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 987, easing: "ease-in-out", fill: "forwards" }).finished.then(
@@ -610,13 +582,7 @@ import { formatPrice } from "../config/shop";
           const ember = (0.08 + 0.08 * Math.sin(Math.PI * r)) * r * (0.85 + 0.15 * Math.sin(time * 1.3));
           glow.value.copy(glowColor).multiplyScalar(ember);
           const inHand = heldAt !== null && pausedAt === null;
-          if (inHand && since >= PRECIOUS_AT) {
-            precious(true);
-            lingerUntil = 0;
-          } else if (isPrecious) {
-            lingerUntil ||= time + LINGER;
-            if (time > lingerUntil) precious(false);
-          } else speak(since, inHand);
+          speak(since, inHand);
         }
 
         // Held: centred, about one and a half screens high (the band's inside fills the view), tilted to look in.
@@ -645,7 +611,7 @@ import { formatPrice } from "../config/shop";
         backdrop.style.opacity = String(l);
         // In the hand it rises above the page (sections that scroll over the hero), below the header.
         document.documentElement.classList.toggle("is-ring-lifted", l > 0.001);
-        credit.style.opacity = isPrecious ? "1" : String(gsap.utils.clamp(0, 1, (l - 0.5) * 2));
+        credit.style.opacity = String(gsap.utils.clamp(0, 1, (l - 0.5) * 2));
         if (l <= 0.5) credit.classList.remove("is-on-ring");
         word.style.opacity = String(1 - l);
 
@@ -825,21 +791,21 @@ import { formatPrice } from "../config/shop";
     color: var(--mono-0);
   }
 
-  /* The way to the shop: the one thing in the scene you can press. */
-  .credit:global(.is-precious) .credit__buy {
-    pointer-events: auto;
-  }
-
-  .credit__buy {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-
   .credit__line {
     font-size: var(--size-label);
     line-height: var(--lh-label);
     letter-spacing: var(--tracking-label);
     text-transform: uppercase;
+  }
+
+  /* The one holding the ring answers in the serif, in italics. */
+  .credit__line:global([data-voice="b"]) {
+    font-family: var(--font-display);
+    font-size: var(--size-lead);
+    line-height: var(--lh-lead);
+    font-style: italic;
+    letter-spacing: 0;
+    text-transform: none;
   }
 
   .credit i {
