@@ -72,3 +72,6 @@ After `STRIPE_SECRET_KEY` was swapped for another account's, `astro dev` logged 
 
 ## SVG files: no `--` inside a comment
 A comment naming a token (`--logo-blue`) makes the file invalid XML: sharp refuses it and a browser shows nothing for it as an image. In an SVG file's comments, name the token without its dashes ("the logo blue").
+
+## Netlify could not install: onnxruntime's GPU binaries
+`@imgly/background-removal-node` (the cut-out tool, a dev dependency) pulls in `onnxruntime-node`, whose install script on Linux x64 downloads CUDA binaries that are gone (404), so `npm install` failed on Netlify while everything built on the Mac. `.npmrc` sets `onnxruntime-node-install-cuda=skip`. npm 11 warns that unknown keys in `.npmrc` stop working in npm 12: if the install fails again there, set the same thing as an environment variable in Netlify (`NPM_CONFIG_ONNXRUNTIME_NODE_INSTALL_CUDA=skip`) or drop the dependency. A clean build on macOS proves nothing about Linux-only install steps.
