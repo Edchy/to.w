@@ -291,18 +291,19 @@ const facts = [
   /* ── Opening ─────────────────────────────── */
   /* The photo runs off the top and left edges, a screen tall (Monografi), its side never wider than
      it can carry (--photo-max). The page starts under the see-through header. */
-  /* Phone: a column exactly a screen tall (dvh: the browser's own bars counted), the photo taking what
-     the name, the description and the buy block leave, so all of them are in the first view. */
+  /* Phone: a column a screen tall, the photo taking what the name, the description and the buy block
+     leave, so all of them are in the first view. svh (the screen with the browser's bars showing),
+     not dvh: dvh changes as the bars slide away on scroll, and the whole page moved with it. */
   .open {
     position: relative;
     display: flex;
     flex-direction: column;
-    min-height: 100dvh;
+    min-height: 100svh;
   }
 
   .open__image {
     flex: 1 1 0;
-    min-height: 30dvh;
+    min-height: 30svh;
     margin: 0;
     overflow: hidden;
   }

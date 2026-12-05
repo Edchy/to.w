@@ -92,10 +92,12 @@
   --weight-display: 400;    /* Instrument Serif has one weight */
 
   --leading-display: 1;
+  --leading-page-title: 0.9;   /* a page's big headline (Om, Workshop): its lines close together */
   --leading-heading: 1.1;
   --leading-text: 1.4;
 
   --tracking-display: -0.01em;   /* tuned for Instrument Serif */
+  --tracking-page-title: 0.01em; /* a page's big headline (Om, Workshop): set tight, so opened up a little */
   --tracking-heading: 0;
   --tracking-text: 0;
   --tracking-label: 0.08em;

@@ -75,3 +75,9 @@ A comment naming a token (`--logo-blue`) makes the file invalid XML: sharp refus
 
 ## Netlify could not install: onnxruntime's GPU binaries
 `@imgly/background-removal-node` (the cut-out tool, a dev dependency) pulls in `onnxruntime-node`, whose install script on Linux x64 downloads CUDA binaries that are gone (404), so `npm install` failed on Netlify while everything built on the Mac. `.npmrc` sets `onnxruntime-node-install-cuda=skip`. npm 11 warns that unknown keys in `.npmrc` stop working in npm 12: if the install fails again there, set the same thing as an environment variable in Netlify (`NPM_CONFIG_ONNXRUNTIME_NODE_INSTALL_CUDA=skip`) or drop the dependency. A clean build on macOS proves nothing about Linux-only install steps.
+
+## `dvh` on anything in the page's flow stutters on a phone
+`dvh` changes while the browser's toolbar slides away, so a block sized in it (the product page's opening was `min-height: 100dvh`) reflows the whole page under the finger. Use `svh` for in-flow heights; keep `dvh` for things that cover the screen (the photo viewer, the cart drawer).
+
+## A drag that ignores presses on links can't be swiped where the links are big
+Samarbeten skipped `pointerdown` on `a`, and its headings are links most of a card wide: on a phone the swipe "didn't work". Start the drag from links too, and cancel the click (capture phase) if the press moved. Also: arrow characters (↗ and friends) have no glyph in Instrument Serif, so a phone draws them as emoji; draw arrows as SVG.
