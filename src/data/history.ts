@@ -19,6 +19,8 @@ export type Media = { src: ImageMetadata; alt: string } | { video: string; poste
 export type PastCollab = {
   slug: string;
   title: string;
+  /** The card's heading; without one, the heading is the people's names. A first name in {…} links to that person. */
+  heading?: string;
   people: { name: string; href: string }[];
   text: string;
   more?: { label: string; href: string };
@@ -41,6 +43,7 @@ export const history: PastCollab[] = [
   {
     slug: "victor-gaza",
     title: "Barnen i Gaza",
+    heading: "Gaza & {Viktor}",
     people: [{ name: "Viktor Telegin", href: "https://www.instagram.com/vtelegin" }],
     text: "Ett halsband graverat i återvunnet sterling silver, gjort tillsammans med {Viktor Telegin}. 20 exemplar, och alla intäkter gick till Rädda Barnen och deras arbete för barn i Gaza.",
     more: { label: "Se reel ↗", href: "https://www.instagram.com/reel/DRMmx_ODFXL/" },

@@ -16,11 +16,10 @@ import { history, type Media } from "../../data/history";
 type Part = string | { name: string; href: string };
 type Item = {
   slug: string;
-  title: string;
-  /** The title in words, a word wrapped in *…* set in italics. */
-  words: { text: string; italic: boolean }[];
   now?: boolean;
-  /** Who it was made with: named under the title, big, each a link to them. */
+  /** The heading, in words (a word wrapped in *…* set in italics, one with an href a link). Without one, the heading is who it was made with. */
+  words?: { text: string; italic: boolean; href?: string }[];
+  /** Who it was made with: each name a link to them. */
   people: { name: string; href: string }[];
   parts: Part[];
   /** The piece the card sells: its price (from the catalog) and the cart button. */
@@ -42,9 +41,8 @@ if (!piece?.price) throw new Error(`Samarbeten: the piece "${current.piece}" is 
 const items: Item[] = [
   {
     slug: current.slug,
-    title: current.title.map((w) => w.replaceAll("*", "")).join(" "),
-    words: current.title.map((w) => ({ text: w.replaceAll("*", ""), italic: w.startsWith("*") })),
     now: true,
+    words: current.title.map((w) => ({ text: w.replaceAll("*", ""), italic: w.startsWith("*") })),
     people: [current.partner],
     parts: split(current.story, [current.partner]),
     buy: { price: formatPrice(piece.price), note: current.priceNote, piece: piece.slug },
@@ -52,8 +50,11 @@ const items: Item[] = [
   },
   ...history.map((c) => ({
     slug: c.slug,
-    title: c.title,
-    words: c.title.split(" ").map((text) => ({ text, italic: false })),
+    // A word in {…} is a person's first name, linked to them.
+    words: c.heading?.split(" ").map((w) => {
+      const text = w.replace(/[{}]/g, "");
+      return { text, italic: false, href: w.startsWith("{") ? c.people.find((who) => who.name.startsWith(text))?.href : undefined };
+    }),
     people: c.people,
     parts: split(c.text, c.people),
     more: c.more,
@@ -109,31 +110,42 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
           <article
             class="sam__card"
             style={`--ground: var(${g.ground}); --ink: var(${g.ink}); --mark-hover: var(${g.hover})`}
-            aria-label={`${i + 1} av ${items.length}: ${item.title}`}
+            aria-label={`${i + 1} av ${items.length}: ${item.words?.map((w) => w.text).join(" ") ?? item.people.map((who) => who.name).join(", ")}`}
             inert={i > 0}
             data-card
           >
             <div class="sam__text">
+              <!-- The heading: the collab's own words where it has them, else who it was made with (linked).
+                   The current one names its partner under the title, big: the one place they are linked. -->
               <hgroup class="sam__head">
-                <h3 class="t-title sam__title">
-                  {item.words.map((w, k) => (
-                    <>
-                      {k > 0 && " "}
-                      {w.italic ? <em>{w.text}</em> : w.text}
-                    </>
-                  ))}
-                  {item.now && <span class="t-label sam__quiet sam__now">Nu</span>}
+                <h3 class={`t-title sam__title${item.now ? " sam__title--now" : ""}`}>
+                  {item.words
+                    ? item.words.map((w, k) => (
+                        <>
+                          {k > 0 && " "}
+                          {w.href ? (
+                            <a class="sam__who mark mark--lime" href={w.href} target="_blank" rel="noopener noreferrer">{w.text}<span class="sam__out" aria-hidden="true">↗</span></a>
+                          ) : w.italic ? <em>{w.text}</em> : w.text}
+                        </>
+                      ))
+                    : item.people.map((who, k) => (
+                        <>
+                          {k > 0 && (k === item.people.length - 1 ? " och " : ", ")}
+                          <a class="sam__who mark mark--lime" href={who.href} target="_blank" rel="noopener noreferrer">{who.name}<span class="sam__out" aria-hidden="true">↗</span></a>
+                        </>
+                      ))}
                 </h3>
-                <!-- Who it was made with, big under the title: the one place they are linked. -->
-                <p class="sam__with">
-                  <span class="sam__quiet">med</span>{" "}
-                  {item.people.map((who, k) => (
-                    <>
-                      {k > 0 && (k === item.people.length - 1 ? " och " : ", ")}
-                      <a class="sam__who mark mark--lime" href={who.href} target="_blank" rel="noopener noreferrer">{who.name}<span class="sam__out" aria-hidden="true">↗</span></a>
-                    </>
-                  ))}
-                </p>
+                {item.now && (
+                  <p class="sam__with">
+                    <span class="sam__quiet">med</span>{" "}
+                    {item.people.map((who, k) => (
+                      <>
+                        {k > 0 && (k === item.people.length - 1 ? " och " : ", ")}
+                        <a class="sam__who mark mark--lime" href={who.href} target="_blank" rel="noopener noreferrer">{who.name}<span class="sam__out" aria-hidden="true">↗</span></a>
+                      </>
+                    ))}
+                  </p>
+                )}
               </hgroup>
               <p class="t-body">
                 {item.parts.map((p) => (typeof p === "string" ? p : p.name))}
@@ -378,7 +390,7 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
     aspect-ratio: 1 / 0.9;
   }
 
-  /* The text: the title big at the top, the story under it, the price and the button at the foot. */
+  /* The text: the heading big at the top, the story under it, the price and the button at the foot. */
   .sam__text {
     display: flex;
     flex-direction: column;
@@ -390,7 +402,8 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
   /* The title runs on across the photos (over them) rather than breaking in the text column. */
   .sam__title {
     /* Sized by the card, not the screen: about a ninth of its width. */
-    --sam-title: clamp(var(--type-5), 11cqw, var(--type-9));
+    /* The floor is low so the longest name (one word, Barndiabetesfonden) fits a phone's card. */
+    --sam-title: clamp(var(--type-2), 11cqw, var(--type-9));
     position: relative;
     z-index: calc(var(--z-content) + 1); /* over the photos */
     font-size: var(--sam-title);
@@ -399,12 +412,13 @@ const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
     max-width: calc(100cqw - var(--space-3) * 2);
   }
 
-  .sam__title em {
-    font-style: italic;
+  /* The current collab's title, bigger than the rest. */
+  .sam__title--now {
+    --sam-title: clamp(var(--type-5), 12.5cqw, var(--type-10));
   }
 
-  .sam__now {
-    margin-inline-start: var(--space-1);
+  .sam__title em {
+    font-style: italic;
   }
 
   /* The title and who it was made with, together. */
