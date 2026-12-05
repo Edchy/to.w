@@ -1,108 +1,380 @@
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/instrument-serif/400-italic.css";
+@import "@fontsource/nothing-you-could-do/latin-400.css";
 @import "./tokens.css";
+
+/* ── Reset ───────────────────────────────────────────── */
 
 *,
 *::before,
 *::after {
   box-sizing: border-box;
-}
-
-/*
- * Cross-page view transitions (plain page loads, no client router). Browsers without support just
- * navigate.
- */
-@view-transition {
-  navigation: auto;
-}
-
-/* The page swap: the old page fades out quickly, then the new one fades in and settles up into
-   place. Staggered, not a cross-fade, so two whole pages are never seen on top of each other. */
-::view-transition-old(root) {
-  animation: page-out var(--duration-normal) var(--ease-out-quart) both;
-}
-
-::view-transition-new(root) {
-  animation: page-in var(--duration-slow) var(--ease-out-expo) var(--duration-fast) both;
-}
-
-@keyframes page-out {
-  to { opacity: 0; }
-}
-
-@keyframes page-in {
-  from {
-    opacity: 0;
-    translate: 0 var(--space-2);
-  }
-}
-
-/* A piece's card photo grows into the large photo on its page (VFrame's script names the card as
-   the page leaves). Both pictures fill the moving frame, cropped, so the square card and the taller
-   page photo blend instead of stretching. */
-.v-pd__lead {
-  view-transition-name: piece-photo;
-}
-
-::view-transition-old(piece-photo),
-::view-transition-new(piece-photo) {
-  height: 100%;
-  object-fit: cover;
-}
-
-/* The site header is the same on every page, so it stays put while the page beneath it changes. */
-.v-head {
-  view-transition-name: site-head;
-}
-
-::view-transition-group(*) {
-  animation-duration: var(--duration-slow);
-  animation-timing-function: var(--ease-out-expo);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  @view-transition {
-    navigation: none;
-  }
+  margin: 0;
 }
 
 html {
-  min-width: 320px;
-  min-height: 100%;
-  -webkit-text-size-adjust: 100%;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+  /* Nothing may push the page sideways. clip, not hidden: it makes no scroll container, so sticky still works. */
+  overflow-x: clip;
 }
 
 body {
-  min-height: 100vh;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  background: var(--study-paper);
-  color: var(--color-text-primary);
-  font-size: var(--font-size-base);
-  line-height: var(--font-leading-normal);
-}
-
-main {
-  flex: 1;
-}
-
-a {
-  color: inherit;
+  position: relative;
+  min-height: 100svh;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-size: var(--size-body);
+  line-height: var(--lh-body);
+  letter-spacing: var(--tracking-text);
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 img,
-video {
+picture,
+video,
+canvas,
+svg {
   display: block;
   max-width: 100%;
 }
 
-button,
 input,
+button,
 select,
 textarea {
   font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Hover, site-wide (class "mark" on every link and button): the text turns blue; a button (mark--box)
+   fills lime. [data-hover]: marked by a script (a link under a photo on the light table). The hover
+   wins over each component's own colours (important), so no component needs a hover of its own.
+   A link already blue at rest (mark--lime) turns lime instead. */
+.mark {
+  transition:
+    background-color var(--duration-144) var(--ease-out),
+    border-color var(--duration-144) var(--ease-out),
+    color var(--duration-144) var(--ease-out) !important;
+}
+
+/* Between pages: the browser's own transition (where it has one; a plain load without, or with less
+   motion). Named pairs morph: a piece's title on its poster (Smycken) and on its page. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+::view-transition-group(*) {
+  animation-duration: var(--duration-610);
+  animation-timing-function: var(--ease-out);
+}
+
+/* The pair. On a lime ground a button keeps a blue edge (--mark-border), or it would vanish. A ground
+   the hover colour would vanish on sets its own (--mark-hover: e.g. a lime card). */
+.mark:hover,
+.mark[data-hover] {
+  color: var(--mark-hover, var(--logo-blue)) !important;
+}
+
+.mark--lime:hover,
+.mark--lime[data-hover] {
+  color: var(--mark-hover, var(--bg-lime)) !important;
+}
+
+.mark--box:hover,
+.mark--box[data-hover] {
+  color: var(--logo-blue) !important;
+  border-color: var(--mark-border, var(--bg-lime)) !important;
+  background-color: var(--bg-lime) !important;
+}
+
+ul[role="list"],
+ol[role="list"] {
+  list-style: none;
+  padding: 0;
+}
+
+p,
+h1,
+h2,
+h3,
+h4 {
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+  font-weight: var(--weight-medium);
+}
+
+::selection {
+  background: var(--color-selection-bg);
+  color: var(--color-selection-fg);
 }
 
 :focus-visible {
-  outline: var(--border-width-thick) solid currentColor;
+  outline: var(--border-hairline) solid var(--color-focus);
   outline-offset: var(--space-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Type roles ──────────────────────────────────────── */
+/* Headings and display in Instrument Serif; text in Geist; labels in Geist Mono. */
+
+.t-display {
+  font-size: var(--size-display);
+  line-height: var(--lh-display);
+  letter-spacing: var(--tracking-display);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+}
+
+.t-title {
+  font-size: var(--size-title);
+  line-height: var(--lh-title);
+  letter-spacing: var(--tracking-display);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+}
+
+.t-h2 {
+  font-size: var(--size-h2);
+  line-height: var(--lh-h2);
+  letter-spacing: var(--tracking-heading);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+}
+
+.t-h3 {
+  font-size: var(--size-h3);
+  line-height: var(--lh-h3);
+  letter-spacing: var(--tracking-heading);
+  font-family: var(--font-display);
+  font-weight: var(--weight-display);
+}
+
+.t-lead {
+  font-size: var(--size-lead);
+  line-height: var(--lh-lead);
+}
+
+.t-body {
+  font-size: var(--size-body);
+  line-height: var(--lh-body);
+}
+
+.t-label {
+  font-family: var(--font-mono);
+  font-size: var(--size-label);
+  line-height: var(--lh-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+/* A homepage section. This sets the page's rhythm, and no section sets its own: --space-13 above and
+   below each section (so twice that between two). The hero, the biggest thing on the page, takes one
+   step more under its last line: --space-21 (in RingMark). Inside a section: --space-2 / --space-3. */
+.section {
+  padding-block: var(--space-13);
+}
+
+
+
+/* Handwriting: the artist's hand. Scaled up inline so it keeps the parent's line-height (rhythm intact). */
+.t-hand {
+  font-family: var(--font-hand);
+  font-weight: var(--weight-regular);
+  font-size: calc(1em * var(--hand-scale));
+  line-height: 0;
+  letter-spacing: 0;
+}
+
+.t-muted {
+  color: var(--color-fg-muted);
+}
+
+.t-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A whole line in handwriting (notes, captions): one lead step, scaled, line-height snapped to baseline. */
+.t-hand-block {
+  --hand-size: calc(var(--size-lead) * var(--hand-scale));
+  font-family: var(--font-hand);
+  font-size: var(--hand-size);
+  line-height: round(up, calc(var(--hand-size) * var(--leading-text)), var(--baseline));
+}
+
+/* ── Photographs: grey at rest, colour on interaction ─ */
+
+.photo {
+  filter: var(--photo-filter-rest);
+  transition: filter var(--duration-987) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .photo-reveal:hover .photo,
+  .photo:hover {
+    filter: var(--photo-filter-active);
+    transition-duration: var(--duration-610);
+  }
+}
+
+.photo-reveal:focus-visible .photo,
+.photo-reveal:focus-within .photo {
+  filter: var(--photo-filter-active);
+}
+
+/* No hover on touch: colour arrives as the photo reaches the middle of the screen (set in Base.astro). */
+@media (hover: none) {
+  .photo[data-inview] {
+    filter: var(--photo-filter-active);
+  }
+}
+
+/* ── Layout primitives ───────────────────────────────── */
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--margin);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+
+/* Vertical flow: children separated by one rhythm step (override with --flow). */
+.flow > * + * {
+  margin-block-start: var(--flow, var(--space-3));
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Debug overlay: baseline + columns (toggle with "g") ─ */
+
+.debug-grid {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-debug);
+  pointer-events: none;
+  display: none;
+}
+
+html[data-debug-grid] .debug-grid {
+  display: block;
+}
+
+.debug-grid__baseline {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in oklch, var(--color-fg) 12%, transparent) var(--border-hairline),
+    transparent var(--border-hairline)
+  );
+  background-size: 100% var(--baseline);
+}
+
+.debug-grid__columns {
+  position: absolute;
+  inset: 0;
+}
+
+.debug-grid__columns > span {
+  background: color-mix(in oklch, var(--color-fg) 5%, transparent);
+}
+
+/* A photo brought by a big word under the pointer (see lib/hoverPhoto.ts: the menu, the footer): it
+   follows the pointer, growing in as it comes and fading as it goes. Mouse only. */
+.hover-photo {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: var(--z-content);
+  width: var(--space-34);
+  aspect-ratio: 1 / var(--phi);
+  object-fit: cover;
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.618;
+  transition:
+    opacity var(--duration-233) var(--ease-out),
+    scale var(--duration-377) var(--ease-out);
+}
+
+.hover-photo.is-on {
+  opacity: 1;
+  scale: 1;
+}
+
+@media (hover: none) {
+  .hover-photo {
+    display: none;
+  }
+}
+
+/* A small centred label over a front-page section (Samarbeten, Smycken, Workshop). Instagram has none:
+   its @tovewatte says it. Smycken and Workshop are links to their pages. */
+/* Touch: a small link or button (.tap) gets an invisible area of at least --tap-min each way round it;
+   nothing moves. (Its own position, if it has one, stays.) */
+@media (pointer: coarse) {
+  :where(.tap) {
+    position: relative;
+  }
+
+  .tap::after {
+    content: "";
+    position: absolute;
+    inset-block: min(0px, (100% - var(--tap-min)) / 2);
+    inset-inline: min(0px, (100% - var(--tap-min)) / 2);
+  }
+}
+
+.section-eyebrow {
+  margin-block-end: var(--space-5);
+  text-align: center;
+  color: var(--color-fg-muted);
 }

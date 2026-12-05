@@ -1,0 +1,155 @@
+---
+// The course, after its photos: the price and the places large; the evening in two steps (wax, then
+// silver) beside what's included; then the form on a ground of the logo blue.
+import Signup from "./Signup.astro";
+import { course, openDates } from "../../data/workshop";
+import { spotsLabel } from "../../data/courses";
+
+// The two paragraphs are the two halves of it: her wax, then her silver.
+const steps = [
+  { title: "Du formar den i vax.", text: course.body[0] },
+  { title: "Jag gjuter den i silver.", text: course.body[1] },
+];
+---
+
+<section class="facts container">
+  <dl>
+    <div><dt class="t-label">Pris</dt><dd class="facts__big">{course.price}</dd></div>
+    <div><dt class="t-label">Platser</dt><dd class="facts__big">{spotsLabel(course.spots, openDates.length > 1)}</dd></div>
+    {course.place && <div><dt class="t-label">Plats</dt><dd class="facts__big">{course.place}</dd></div>}
+  </dl>
+</section>
+
+<section class="steps container">
+  {steps.map((step) => (
+    <div class="steps__step">
+      <h2 class="steps__h">{step.title}</h2>
+      <p class="t-body">{step.text}</p>
+    </div>
+  ))}
+  <div class="steps__step">
+    <h2 class="steps__h">I priset ingår.</h2>
+    <ul role="list" class="t-body steps__includes">{course.includes.map((item) => <li>{item}</li>)}</ul>
+  </div>
+</section>
+
+<section class="signup" data-theme="dark">
+  <div class="signup__in container">
+    <h2 class="signup__h">Anmäl intresse</h2>
+    <Signup />
+  </div>
+</section>
+
+<style>
+  .facts__big,
+  .steps__h,
+  .signup__h {
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    letter-spacing: var(--tracking-display);
+  }
+
+  .facts dl {
+    display: grid;
+    gap: var(--space-8);
+    padding-block: var(--space-8);
+    border-block: var(--border-hairline) solid var(--color-rule-strong);
+  }
+
+  .facts dl > div {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  /* Large; on a phone a step smaller, so "1 800 kr per deltagare" keeps to two lines. */
+  .facts__big {
+    font-size: var(--type-4);
+    line-height: round(up, calc(var(--type-4) * var(--leading-heading)), var(--baseline));
+  }
+
+  .steps {
+    display: grid;
+    gap: var(--space-8);
+    padding-block: var(--space-13);
+  }
+
+  .steps__step {
+    display: grid;
+    gap: var(--space-3);
+    align-content: start;
+  }
+
+  .steps__h {
+    font-size: var(--type-3);
+    line-height: round(up, calc(var(--type-3) * var(--leading-heading)), var(--baseline));
+  }
+
+  .steps__includes {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .steps__includes li::before {
+    content: "— ";
+  }
+
+  /* The form on a ground of its own: the logo blue. Its muted type and rules lighter
+     than the dark theme's, to read on blue; the button white with blue type. */
+  /* On a phone it fits one screen: the heading on one line, less room round it. */
+  .signup {
+    --color-bg: var(--logo-blue);
+    --color-fg-muted: var(--mono-2);
+    --color-rule-strong: var(--mono-2);
+    background: var(--color-bg);
+    color: var(--color-fg);
+    padding-block: var(--space-8);
+  }
+
+  .signup__in {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .signup__h {
+    font-size: var(--type-5);
+    line-height: round(up, calc(var(--type-5) * var(--leading-display)), var(--baseline));
+  }
+
+  @media (min-width: 768px) {
+    .facts__big {
+      font-size: var(--type-6);
+      line-height: round(up, calc(var(--type-6) * var(--leading-heading)), var(--baseline));
+    }
+
+    .facts dl {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      column-gap: var(--gutter);
+    }
+
+    .steps,
+    .signup {
+      padding-block: var(--space-13) var(--space-21);
+    }
+
+    .signup__in {
+      grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+      gap: var(--space-5) var(--gutter);
+    }
+
+    .steps__step {
+      grid-column: span 4;
+    }
+
+    .signup__h {
+      font-size: var(--type-7);
+      line-height: round(up, calc(var(--type-7) * var(--leading-display)), var(--baseline));
+      grid-column: 1 / span 5;
+      max-width: 8ch;
+    }
+
+    .signup__in > :global(.form) {
+      grid-column: 7 / -1;
+    }
+  }
+</style>

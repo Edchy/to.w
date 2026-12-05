@@ -1,0 +1,33 @@
+---
+// Tove's greeting as the page's headline, rising line by line.
+import { greeting } from "../../data/om";
+---
+
+<h1 class="greeting container">
+  {greeting.map((line) => <span class="greeting__line"><span data-rise>{line}</span></span>)}
+</h1>
+
+<script>
+  import { gsap, reduced } from "../../lib/motion";
+
+  if (!reduced) gsap.from("[data-rise]", { yPercent: 110, duration: 1.597, ease: "expo.out", stagger: 0.144, delay: 0.2 });
+</script>
+
+<style>
+  .greeting {
+    font-size: var(--type-7);
+    line-height: round(up, calc(var(--type-7) * var(--leading-display)), var(--baseline));
+    letter-spacing: var(--tracking-display);
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+  }
+
+  .greeting__line {
+    display: block;
+    overflow: hidden;
+  }
+
+  .greeting__line > span {
+    display: inline-block;
+  }
+</style>

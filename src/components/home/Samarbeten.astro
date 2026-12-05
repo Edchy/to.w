@@ -1,0 +1,601 @@
+---
+// Samarbeten: the current collab (src/data/collabs.ts) and the earlier ones (src/data/history.ts) as
+// cards on a ring that goes all the way round: the one in front is big, the ones beside it small and
+// turned away, at both sides, so you see there are more. Each card is its collab's ground from the
+// room's palette, its text on it in the card's own ink, and its photos big, in the room's shapes
+// (arch, circle, blob). Turn the ring by dragging (or swiping), with "← 1 / 4 →", or by clicking a card
+// at the side; the photos shift by depth as it turns and only the front card's are in colour. When the
+// section arrives the ring assembles: the front card rises and unfolds as its colour comes up from
+// grey, then the side cards swing out from behind it to their places.
+import { Image } from "astro:assets";
+import { collabs } from "../../data/collabs";
+import { getProducts } from "../../lib/catalog";
+import { formatPrice } from "../../config/shop";
+import { history, type Media } from "../../data/history";
+
+type Part = string | { name: string; href: string };
+type Item = {
+  slug: string;
+  title: string;
+  /** The title in words, a word wrapped in *…* set in italics. */
+  words: { text: string; italic: boolean }[];
+  now?: boolean;
+  /** Who it was made with: named under the title, big, each a link to them. */
+  people: { name: string; href: string }[];
+  parts: Part[];
+  /** The piece the card sells: its price (from the catalog) and the cart button. */
+  buy?: { price: string; note?: string; piece: string };
+  more?: { label: string; href: string };
+  media: Media[];
+};
+
+// Text with {name} placeholders into strings and links.
+const split = (text: string, people: { name: string; href: string }[]): Part[] =>
+  text
+    .split(/(\{[^}]+\})/)
+    .filter(Boolean)
+    .map((p) => people.find((who) => `{${who.name}}` === p || (p === "{partner}" && people.length === 1)) ?? p);
+
+const current = collabs[0];
+const piece = (await getProducts()).find((p) => p.slug === current.piece);
+if (!piece?.price) throw new Error(`Samarbeten: the piece "${current.piece}" is missing or has no price (src/content/jewelry).`);
+const items: Item[] = [
+  {
+    slug: current.slug,
+    title: current.title.map((w) => w.replaceAll("*", "")).join(" "),
+    words: current.title.map((w) => ({ text: w.replaceAll("*", ""), italic: w.startsWith("*") })),
+    now: true,
+    people: [current.partner],
+    parts: split(current.story, [current.partner]),
+    buy: { price: formatPrice(piece.price), note: current.priceNote, piece: piece.slug },
+    media: current.photos,
+  },
+  ...history.map((c) => ({
+    slug: c.slug,
+    title: c.title,
+    words: c.title.split(" ").map((text) => ({ text, italic: false })),
+    people: c.people,
+    parts: split(c.text, c.people),
+    more: c.more,
+    media: c.media,
+  })),
+];
+
+// Each collab's ground, the ink its text takes on it, and the colour its links turn under the pointer
+// (lime, but not on lime).
+// Each ink reads at least 4.5:1 on its ground (small text and the button too): lime on cobalt 5.9,
+// black on tomato 5.0 and on ochre 8.6, blue on lime 5.1.
+const GROUNDS = [
+  { ground: "--bg-cobalt", ink: "--bg-lime", hover: "--mono-0" },
+  { ground: "--bg-tomato", ink: "--mono-6", hover: "--bg-lime" },
+  { ground: "--bg-ochre", ink: "--mono-6", hover: "--bg-lime" },
+  { ground: "--bg-lime", ink: "--logo-blue", hover: "--bg-tomato" },
+];
+
+// Where the photos sit, by how many a collab has, in % of the photo area: the arch always stands on
+// the card's bottom edge; depth is how far each shifts as the ring turns.
+type Slot = { shape: string; x: number; y?: number; w: number; depth: number };
+const LAYOUTS: Record<number, Slot[]> = {
+  1: [{ shape: "arch", x: 18, w: 64, depth: 1 }],
+  2: [
+    { shape: "arch", x: 4, w: 54, depth: 1 },
+    { shape: "circle", x: 50, y: 6, w: 46, depth: 0.6 },
+  ],
+  3: [
+    { shape: "arch", x: 4, w: 46, depth: 1 },
+    { shape: "circle", x: 54, y: 4, w: 40, depth: 0.6 },
+    { shape: "blob", x: 58, y: 52, w: 34, depth: 1.5 },
+  ],
+  4: [
+    { shape: "arch", x: 2, w: 42, depth: 1 },
+    { shape: "circle", x: 48, y: 4, w: 30, depth: 0.6 },
+    { shape: "circle", x: 80, y: 22, w: 18, depth: 1.2 },
+    { shape: "blob", x: 50, y: 44, w: 40, depth: 1.5 },
+  ],
+};
+const layout = (n: number) => LAYOUTS[Math.min(n, 4)];
+---
+
+<section class="sam section" aria-labelledby="sam-title" data-sam>
+  <h2 class="visually-hidden" id="sam-title">Samarbeten</h2>
+  <p class="section-eyebrow t-label" aria-hidden="true">Samarbeten</p>
+
+  <div class="sam__scene" data-scene>
+    <div class="sam__ring">
+      {items.map((item, i) => {
+        const g = GROUNDS[i % GROUNDS.length];
+        const slots = layout(item.media.length);
+        return (
+          <article
+            class="sam__card"
+            style={`--ground: var(${g.ground}); --ink: var(${g.ink}); --mark-hover: var(${g.hover})`}
+            aria-label={`${i + 1} av ${items.length}: ${item.title}`}
+            inert={i > 0}
+            data-card
+          >
+            <div class="sam__text">
+              <hgroup class="sam__head">
+                <h3 class="t-title sam__title">
+                  {item.words.map((w, k) => (
+                    <>
+                      {k > 0 && " "}
+                      {w.italic ? <em>{w.text}</em> : w.text}
+                    </>
+                  ))}
+                  {item.now && <span class="t-label sam__quiet sam__now">Nu</span>}
+                </h3>
+                <!-- Who it was made with, big under the title: the one place they are linked. -->
+                <p class="sam__with">
+                  <span class="sam__quiet">med</span>{" "}
+                  {item.people.map((who, k) => (
+                    <>
+                      {k > 0 && (k === item.people.length - 1 ? " och " : ", ")}
+                      <a class="sam__who mark mark--lime" href={who.href} target="_blank" rel="noopener noreferrer">{who.name}<span class="sam__out" aria-hidden="true">↗</span></a>
+                    </>
+                  ))}
+                </p>
+              </hgroup>
+              <p class="t-body">
+                {item.parts.map((p) => (typeof p === "string" ? p : p.name))}
+              </p>
+              {item.buy && (
+                <div class="sam__buy">
+                  <p><span class="t-h3 t-num">{item.buy.price}</span>{item.buy.note && <span class="sam__quiet"> {item.buy.note}</span>}</p>
+                  <button class="sam__btn t-body mark mark--box" type="button" data-add-piece={item.buy.piece}>Lägg i varukorgen</button>
+                </div>
+              )}
+              {item.more && <a class="t-label sam__more mark tap" href={item.more.href} target="_blank" rel="noopener noreferrer">{item.more.label}</a>}
+            </div>
+
+            <div class="sam__photos">
+              {item.media.slice(0, 4).map((m, j) => {
+                const s = slots[j];
+                const place = `--x:${s.x};--w:${s.w};${s.y === undefined ? "--floor:1" : `--y:${s.y}`}`;
+                const cls = `sam__media sam__media--${s.shape}${s.y === undefined ? " sam__media--floor" : ""}`;
+                return "video" in m ? (
+                  <figure class={cls} style={place} data-depth={s.depth} data-video>
+                    <Image class="sam__img" src={m.poster} alt="" widths={[400, 800]} sizes="(min-width: 1280px) 30vw, 50vw" draggable="false" />
+                    <video class="sam__video" data-src={m.video} playsinline controls preload="none" aria-label={m.alt} hidden></video>
+                    <button class="sam__play tap" type="button" aria-label={`Spela: ${m.alt}`}></button>
+                  </figure>
+                ) : (
+                  <figure class={cls} style={place} data-depth={s.depth}>
+                    <Image class="sam__img" src={m.src} alt={m.alt} widths={[400, 800]} sizes="(min-width: 1280px) 30vw, 50vw" draggable="false" />
+                  </figure>
+                );
+              })}
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+
+  <div class="sam__steps container">
+    <button class="sam__arrow t-lead mark tap" type="button" data-step="-1" aria-label="Föregående samarbete">←</button>
+    <p class="t-label t-num" aria-live="polite"><span data-count>1</span> / {items.length}</p>
+    <button class="sam__arrow t-lead mark tap" type="button" data-step="1" aria-label="Nästa samarbete">→</button>
+  </div>
+</section>
+
+<script>
+  import { add, open } from "../../scripts/cart";
+
+  // The card's piece into the cart (one size), and the cart opens to show it.
+  document.querySelectorAll<HTMLButtonElement>("[data-add-piece]").forEach((button) =>
+    button.addEventListener("click", () => {
+      add(button.dataset.addPiece!, "one size");
+      open();
+    }),
+  );
+
+  const section = document.querySelector<HTMLElement>("[data-sam]");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Play in place: the poster gives way to the video, which loads only now.
+  document.querySelectorAll<HTMLElement>(".sam [data-video]").forEach((figure) => {
+    const video = figure.querySelector("video")!;
+    figure.querySelector("button")!.addEventListener("click", () => {
+      video.src = video.dataset.src!;
+      video.hidden = false;
+      figure.classList.add("is-playing");
+      video.play();
+    });
+  });
+
+  if (section) {
+    const scene = section.querySelector<HTMLElement>("[data-scene]")!;
+    const cards = [...section.querySelectorAll<HTMLElement>("[data-card]")];
+    const media = cards.map((c) => [...c.querySelectorAll<HTMLElement>("[data-depth]")]);
+    const count = section.querySelector<HTMLElement>("[data-count]")!;
+    const n = cards.length;
+    const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
+    const smooth = (v: number) => v * v * (3 - 2 * v);
+    const SIDE = 0.5; // a side card's size, against the front one
+    const TURN = 22; // degrees a side card is turned away
+
+    // pos: where the ring is turned to, in cards; it runs on for ever (the ring has no ends) and eases
+    // to target. A card's place, d, is how many cards it is from the front, the short way round.
+    let pos = 0;
+    let target = 0;
+    let front = 0;
+    const place = (i: number) => ((((i - pos) % n) + n + n / 2) % n) - n / 2;
+
+    const setFront = (i: number) => {
+      if (i === front) return;
+      cards[front].querySelectorAll("video").forEach((v) => v.pause());
+      front = i;
+      cards.forEach((c, j) => (c.inert = j !== i));
+      count.textContent = String(i + 1);
+    };
+    const go = (to: number) => (target = Math.round(to));
+
+    const draw = () => {
+      const vh = innerHeight;
+      const top = scene.getBoundingClientRect().top;
+      const width = cards[0].offsetWidth;
+      const gap = parseFloat(getComputedStyle(section).getPropertyValue("--sam-gap")) || 16;
+      const near = width / 2 + gap + (width * SIDE) / 2; // the side cards' centres
+      // The ring assembles as the section arrives (over 90% of a screen of scroll, from its top
+      // entering at the screen's foot): first the front card rises and unfolds, its colour coming up
+      // from grey; then the side cards swing out from behind it to their places.
+      const arrive = reduce ? 1 : clamp((vh - top) / (vh * 0.9));
+      const unfold = smooth(clamp(arrive / 0.6));
+      cards.forEach((card, i) => {
+        const d = place(i);
+        const a = Math.abs(d);
+        const sign = Math.sign(d);
+        // The sides come out one after another, the nearest first.
+        const out = smooth(clamp((arrive - 0.4 - (Math.min(a, 2) - 1) * 0.1) / 0.5));
+        // How far out a card stands: the front is home at once; the sides by `out`.
+        const spread = 1 - clamp(a) * (1 - out);
+        const x = spread * sign * (a <= 1 ? a * near : near + (a - 1) * width * SIDE * 1.1);
+        const scale = (1 - (1 - SIDE) * smooth(clamp(a))) * (a < 0.5 ? 0.94 + 0.06 * unfold : 1);
+        const rise = a < 0.5 ? (1 - unfold) * vh * 0.08 : 0;
+        // While the sides wait behind the front card they stand back in depth, so no turned edge
+        // pokes through it.
+        const back = a < 0.5 ? 0 : (1 - out) * width * 0.5;
+        card.style.transform = `translate3d(${x.toFixed(1)}px, ${rise.toFixed(1)}px, ${(-back).toFixed(1)}px) rotateY(${(-sign * TURN * clamp(a) * spread).toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+        card.style.zIndex = String(10 - Math.round(a * 2));
+        const shown = a < 0.5 ? unfold : out;
+        // The front stays opaque (the sides wait behind it and must not show through); the sides fade in.
+        card.style.opacity = String(clamp(1.6 - a * 0.6) * (a < 0.5 ? 1 : shown));
+        card.style.filter = shown >= 1 ? "none" : `grayscale(${(1 - shown).toFixed(3)})`;
+        // Only the front card's photos are in colour, once it has arrived.
+        const colour = smooth(clamp(1 - a * 1.6)) * smooth(clamp((shown - 0.6) / 0.4));
+        media[i].forEach((m) => {
+          const shift = -d * Number(m.dataset.depth) * width * 0.05;
+          m.style.translate = reduce ? "none" : `${shift.toFixed(1)}px 0`;
+          m.style.filter = `grayscale(${(1 - colour).toFixed(3)})`;
+        });
+      });
+      setFront(((Math.round(pos) % n) + n) % n);
+    };
+
+    // Each frame while near the screen: ease the ring to its target (unless dragged), then draw.
+    let dragging = false;
+    let running = false;
+    const loop = () => {
+      if (!dragging) pos += (target - pos) * (reduce ? 1 : 0.12);
+      if (Math.abs(target - pos) < 0.0005) pos = target;
+      draw();
+      if (running) requestAnimationFrame(loop);
+    };
+    new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting && !running) {
+          running = true;
+          requestAnimationFrame(loop);
+        } else if (!e.isIntersecting) running = false;
+      },
+      { rootMargin: "50% 0px" },
+    ).observe(section);
+
+    section.querySelectorAll<HTMLButtonElement>("[data-step]").forEach((b) =>
+      b.addEventListener("click", () => go(target + Number(b.dataset.step))),
+    );
+
+    // Drag (or swipe) turns the ring; a click beside the front card brings that side's card round.
+    let startX = 0;
+    let startPos = 0;
+    let moved = false;
+    scene.addEventListener("pointerdown", (e) => {
+      if ((e.target as HTMLElement).closest("button, video, a")) return;
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      startPos = pos;
+    });
+    addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 6) moved = true;
+      pos = startPos - dx / (cards[0].offsetWidth * 0.8);
+    });
+    addEventListener("pointerup", (e) => {
+      if (!dragging) return;
+      dragging = false;
+      if (moved) return go(pos);
+      const r = cards[front].getBoundingClientRect();
+      if (e.clientX < r.left) go(target - 1);
+      else if (e.clientX > r.right) go(target + 1);
+    });
+    addEventListener("pointercancel", () => {
+      if (!dragging) return;
+      dragging = false;
+      go(pos);
+    });
+  }
+</script>
+
+<style>
+  /* The ring: full width, so the side cards run off both edges. The cards share one grid cell, so
+     they all take the height of the tallest. */
+  .sam {
+    --sam-gap: var(--space-2);
+  }
+
+  .sam__scene {
+    overflow: hidden;
+    perspective: 2000px;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  .sam__scene:active {
+    cursor: grabbing;
+  }
+
+  .sam__ring {
+    display: grid;
+    width: var(--sam-card, 86vw);
+    margin-inline: auto;
+    transform-style: preserve-3d;
+  }
+
+  .sam__card {
+    grid-area: 1 / 1;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    background: var(--ground);
+    color: var(--ink);
+    container-type: inline-size;
+    backface-visibility: hidden;
+    transform-origin: 50% 50%;
+    /* Rounded by a clip, not overflow, so the photos keep to the corners without the card losing
+       its grow-to-fit. */
+    clip-path: inset(0 round var(--radius));
+  }
+
+  /* The photos first on a phone (the text under them); beside the text from 768. */
+  /* The photos are clipped here, not by the card: a card with an aspect-ratio only grows to fit its
+     text while its overflow is visible. */
+  .sam__photos {
+    position: relative;
+    overflow: hidden;
+    order: -1;
+    aspect-ratio: 1 / 0.9;
+  }
+
+  /* The text: the title big at the top, the story under it, the price and the button at the foot. */
+  .sam__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-3);
+  }
+
+  /* The title runs on across the photos (over them) rather than breaking in the text column. */
+  .sam__title {
+    /* Sized by the card, not the screen: about a ninth of its width. */
+    --sam-title: clamp(var(--type-5), 11cqw, var(--type-9));
+    position: relative;
+    z-index: calc(var(--z-content) + 1); /* over the photos */
+    font-size: var(--sam-title);
+    line-height: round(up, calc(var(--sam-title) * var(--leading-display)), var(--baseline));
+    width: max-content;
+    max-width: calc(100cqw - var(--space-3) * 2);
+  }
+
+  .sam__title em {
+    font-style: italic;
+  }
+
+  .sam__now {
+    margin-inline-start: var(--space-1);
+  }
+
+  /* The title and who it was made with, together. */
+  .sam__head {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  /* Who it was made with: the display serif, between the title and the text in size (sized by the
+     card, like the title). */
+  .sam__with {
+    --sam-with: clamp(var(--type-2), 4.5cqw, var(--type-5));
+    position: relative;
+    z-index: calc(var(--z-content) + 1); /* over the photos, like the title */
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    font-size: var(--sam-with);
+    line-height: round(up, calc(var(--sam-with) * var(--leading-display)), var(--baseline));
+    letter-spacing: var(--tracking-display);
+    /* Like the title: runs on across the photos rather than breaking in the text column. */
+    width: max-content;
+    max-width: calc(100cqw - var(--space-3) * 2);
+  }
+
+  .sam__who {
+    white-space: nowrap; /* a name and its arrow stay together */
+    text-decoration: underline;
+    text-underline-offset: 0.12em;
+    text-decoration-thickness: var(--border-hairline);
+  }
+
+  /* Small, at the name's top, out of its underline (an inline-block takes no underline). */
+  .sam__out {
+    display: inline-block;
+    margin-inline-start: 0.15em;
+    font-size: 0.5em;
+    vertical-align: top;
+  }
+
+  .sam__buy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin-block-start: auto;
+    padding-block-start: var(--space-2);
+  }
+
+  /* The one thing to do here: filled in the card's ink, the ground showing through as its text. */
+  .sam__btn {
+    display: inline-flex;
+    align-items: center;
+    height: var(--space-8);
+    padding-inline: var(--space-3);
+    border: var(--border-hairline) solid var(--ink);
+    border-radius: var(--radius);
+    background: var(--ink);
+    color: var(--ground);
+    font-weight: var(--weight-medium);
+    transition:
+      background-color var(--duration-233) var(--ease-out),
+      color var(--duration-233) var(--ease-out);
+  }
+
+
+  /* The photos: placed in % of their area, cut to the room's shapes; the arch stands on the edge. */
+  .sam__media {
+    position: absolute;
+    left: calc(var(--x) * 1%);
+    top: calc(var(--y, 0) * 1%);
+    width: calc(var(--w) * 1%);
+    overflow: hidden;
+    will-change: translate;
+  }
+
+  .sam__media--floor {
+    top: auto;
+    bottom: 0;
+  }
+
+  .sam__media--circle {
+    aspect-ratio: 1;
+    border-radius: var(--radius-round);
+  }
+
+  .sam__media--arch {
+    aspect-ratio: 1 / 1.3;
+    border-radius: 50% 50% 0 0 / 38% 38% 0 0;
+  }
+
+  .sam__media--blob {
+    aspect-ratio: 1 / 1.1;
+    border-radius: 63% 37% 54% 46% / 55% 48% 52% 45%;
+  }
+
+  .sam__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+
+  /* Hidden until played: the reset makes every video a block, which would beat [hidden]. */
+  .sam__video[hidden] {
+    display: none;
+  }
+
+  .sam__video:not([hidden]) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: var(--mono-6);
+  }
+
+  .sam__play {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    width: var(--space-8);
+    height: var(--space-8);
+    border-radius: var(--radius-round);
+    background: var(--mono-0);
+  }
+
+  .sam__play::before {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 54%;
+    translate: -50% -50%;
+    border-style: solid;
+    border-width: calc(var(--space-2) / 1.4) 0 calc(var(--space-2) / 1.4) var(--space-2);
+    border-color: transparent transparent transparent var(--mono-6);
+  }
+
+  .is-playing .sam__play {
+    display: none;
+  }
+
+  /* "← 1 / 4 →", centred under the ring. */
+  .sam__steps {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-1);
+    margin-block-start: var(--space-3);
+  }
+
+  /* Plain black arrows: no frame, a little dimmer until pointed at. */
+  .sam__arrow {
+    width: var(--space-5);
+    height: var(--space-5);
+    color: var(--color-fg);
+    opacity: 0.6;
+    transition: opacity var(--duration-144) var(--ease-out);
+  }
+
+  .sam__arrow:hover,
+  .sam__arrow:focus-visible {
+    opacity: 1;
+  }
+
+  /* From 768: the text on the left, the photos big on the right; at least 16:10, taller if the text
+     needs it. */
+  @media (min-width: 768px) {
+    .sam {
+      --sam-gap: var(--space-3);
+      --sam-card: min(88vw, 82svh * 1.6);
+    }
+
+    .sam__card {
+      grid-template-rows: none;
+      grid-template-columns: var(--split-minor) 1fr;
+      aspect-ratio: 16 / 10;
+    }
+
+    .sam__photos {
+      order: 0;
+      aspect-ratio: auto;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .sam {
+      --sam-card: min(78vw, 82svh * 1.6);
+    }
+
+    .sam__text {
+      padding: var(--space-5);
+    }
+  }
+</style>

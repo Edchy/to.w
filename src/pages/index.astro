@@ -1,31 +1,37 @@
 ---
-// The homepage: the ring with the line under it like a caption. /v2/ is the same page with the
-// split hero.
-import VFrame from "../components/v/VFrame.astro";
-import Home from "../components/v/Home.astro";
-import { getPieces } from "../components/v/catalog";
+// Bygget: the site as it is chosen, built up one part at a time from the studies.
+// The homepage: the hero from 14, Samarbeten (every collab pouring in as its colour), every piece
+// in 03's room (the new ones first, marked), "Vill du skapa något eget?" (a banner), Instagram on the light table, which the footer carries on.
+import "lenis/dist/lenis.css";
+import Base from "../layouts/Base.astro";
+import RingMark from "../components/RingMark.astro";
+import Samarbeten from "../components/home/Samarbeten.astro";
+import ProductRoom from "../components/home/ProductRoom.astro";
+import Eget from "../components/home/Eget.astro";
+import Insta from "../components/home/Insta.astro";
+import { getLabProducts } from "../lib/data";
 
-const pieces = await getPieces();
-
-const site = Astro.site?.href;
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@graph": [
-    { "@type": "WebSite", "@id": `${site}#website`, url: site, name: "TO·W", inLanguage: "sv" },
-    {
-      "@type": "Person",
-      "@id": `${site}#tove`,
-      name: "Tove Wätte",
-      url: site,
-      sameAs: ["https://instagram.com/tovewatte"],
-    },
-  ],
-};
+const products = await getLabProducts(1400);
 ---
 
-<VFrame
-  description="Handgjorda smycken i återvunnet sterling silver av Tove Wätte i Järna. Ringar och hängen efter beställning, och kurser där du formar din egen ring."
-  jsonLd={jsonLd}
->
-  <Home pieces={pieces} hero="ring-caption" />
-</VFrame>
+<Base flush footerTable>
+  <main>
+    <RingMark sequence="gather" tone="blue" scribble={"ringar & hängen\ni återvunnet silver"} smile />
+
+    <div class="rest">
+      <Samarbeten />
+      <ProductRoom products={products} />
+      <Eget />
+      <Insta />
+    </div>
+  </main>
+</Base>
+
+<style>
+  /* Everything after the hero covers the fixed ring canvas. */
+  .rest {
+    position: relative;
+    z-index: var(--z-content);
+    background: var(--color-bg);
+  }
+</style>

@@ -1,0 +1,54 @@
+---
+import Base from "../../layouts/Base.astro";
+import Scribble from "../../components/Scribble.astro";
+---
+
+<Base title="Tack för din beställning" noindex>
+  <main class="container done flow">
+    <h1><Scribble text="Tack!" word="tack" class="done__hand" /></h1>
+    <p class="t-lead" data-done-reveal>Nu tänds lågan i verkstan. Ditt smycke görs för hand, bara till dig.</p>
+    <p class="t-body" data-done-reveal>Ett kvitto är på väg till din e-post. Smycket packas för hand och skickas så snart det är färdigt.</p>
+    <p class="t-body" data-done-reveal><a class="mark" href="/smycken/">← Tillbaka till smyckena</a></p>
+  </main>
+</Base>
+
+<script>
+  import { clear } from "../../scripts/cart";
+  import { gsap, dur, reduced } from "../../lib/motion";
+  // Paid: the cart is done. Only when Stripe sent the visitor here with a session.
+  if (new URLSearchParams(location.search).has("session_id")) clear();
+
+  // The pen writes "Tack!", then the lines under it arrive one by one. Without motion it is simply there.
+  if (!reduced) {
+    const hand = document.querySelector(".done [data-scribble]")!;
+    const pen = { p: 0 };
+    gsap
+      .timeline({ delay: dur("--duration-377") })
+      .to(pen, {
+        p: 1,
+        duration: dur("--duration-1597"),
+        ease: "power1.inOut",
+        onUpdate: () => hand.dispatchEvent(new CustomEvent("scribble:progress", { detail: pen.p })),
+      })
+      .from("[data-done-reveal]", {
+        opacity: 0,
+        y: 16,
+        duration: dur("--duration-610"),
+        ease: "expo.out",
+        stagger: dur("--duration-144"),
+      });
+  }
+</script>
+
+<style>
+  .done {
+    padding-block: var(--space-21);
+    max-width: var(--measure);
+  }
+
+  /* The hand is 36 units tall: as tall as two lines of the title it stands in for. */
+  .done :global(.done__hand) {
+    height: var(--space-13);
+    color: var(--logo-blue);
+  }
+</style>

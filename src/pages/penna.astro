@@ -1,0 +1,150 @@
+---
+// A tool, not part of the site: Tove writes by hand here (the hero's "ringar & hängen / i återvunnet
+// silver", in two lines; "Tove"); saved in this browser it shows on the site at once, and is made permanent in lib/hand.ts.
+import "../styles/global.css";
+---
+
+<!doctype html>
+<html lang="sv" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Penna | TO·W</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+  <main class="pen">
+    <h1 class="visually-hidden">Skriv för hand</h1>
+    <svg class="pen__paper" data-paper aria-label="Skrivyta"></svg>
+    <div class="pen__tools">
+      <button class="t-label" type="button" data-undo>Ångra</button>
+      <button class="t-label" type="button" data-clear>Rensa</button>
+      <button class="t-label pen__save" type="button" data-save>Spara</button>
+      <a class="t-label" href="/">Se den →</a>
+      <a class="t-label t-muted" data-word="hero" href="?">ringar & hängen i återvunnet silver</a>
+      <a class="t-label t-muted" data-word="tove" href="?ord=tove">Tove</a>
+      <a class="t-label t-muted" data-word="tack" href="?ord=tack">Tack!</a>
+    </div>
+  </main>
+  </body>
+</html>
+
+<script>
+  import { smooth, normalise, handKey, HAND_LINES, type Pt, type Strokes } from "../lib/pen";
+
+  // Which hand: ?ord=tove for the footer's signature; the hero's two lines otherwise.
+  const WORD = new URLSearchParams(location.search).get("ord") ?? "hero";
+  const LINES = HAND_LINES[WORD] ?? 1;
+  const HAND_KEY = handKey(WORD);
+
+  // The word being written is the one not dimmed.
+  document.querySelector(`[data-word="${WORD}"]`)?.classList.remove("t-muted");
+
+  const paper = document.querySelector<SVGSVGElement>("[data-paper]")!;
+  // Two lines: a guide line for each.
+  paper.closest(".pen")!.toggleAttribute("data-two-lines", LINES === 2);
+  const save = document.querySelector<HTMLButtonElement>("[data-save]")!;
+  const NS = "http://www.w3.org/2000/svg";
+
+  let strokes: Strokes = [];
+  let current: { pts: Pt[]; path: SVGPathElement } | null = null;
+
+  const at = (e: PointerEvent): Pt => {
+    const r = paper.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
+  };
+
+  paper.addEventListener("pointerdown", (e) => {
+    paper.setPointerCapture(e.pointerId);
+    const path = document.createElementNS(NS, "path");
+    paper.append(path);
+    current = { pts: [at(e)], path };
+    path.setAttribute("d", smooth(current.pts));
+  });
+
+  paper.addEventListener("pointermove", (e) => {
+    if (!current) return;
+    // Every sample the device gives, but not points closer than a couple of pixels (they only add wobble).
+    for (const ev of e.getCoalescedEvents?.() ?? [e]) {
+      const p = at(ev);
+      const last = current.pts[current.pts.length - 1];
+      if (Math.hypot(p[0] - last[0], p[1] - last[1]) > 2.5) current.pts.push(p);
+    }
+    current.path.setAttribute("d", smooth(current.pts));
+  });
+
+  const lift = () => {
+    if (!current) return;
+    strokes.push(current.pts);
+    current = null;
+    save.textContent = "Spara";
+  };
+  paper.addEventListener("pointerup", lift);
+  paper.addEventListener("pointercancel", lift);
+
+  document.querySelector("[data-undo]")!.addEventListener("click", () => {
+    strokes.pop();
+    paper.lastElementChild?.remove();
+  });
+
+  document.querySelector("[data-clear]")!.addEventListener("click", () => {
+    strokes = [];
+    paper.replaceChildren();
+    localStorage.removeItem(HAND_KEY);
+  });
+
+  // Kept in this browser (the hero uses it straight away) and copied, so it can be pasted in for good.
+  save.addEventListener("click", async () => {
+    if (!strokes.length) return;
+    const json = JSON.stringify(normalise(strokes, LINES));
+    localStorage.setItem(HAND_KEY, json);
+    try {
+      await navigator.clipboard.writeText(json);
+    } catch {}
+    save.textContent = "Sparad ✓";
+  });
+</script>
+
+<style>
+  .pen {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    grid-template-rows: 1fr auto;
+  }
+
+  .pen__paper {
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: crosshair;
+    fill: none;
+    stroke: var(--logo-blue);
+    stroke-width: var(--space-1);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    /* A line to write on, at the golden section. */
+    background: linear-gradient(var(--color-rule), var(--color-rule)) 0 61.8% / 100% var(--border-hairline) no-repeat;
+  }
+
+  /* Two lines to write on: the golden section and the one below it, a line's height apart. */
+  .pen[data-two-lines] .pen__paper {
+    background:
+      linear-gradient(var(--color-rule), var(--color-rule)) 0 45% / 100% var(--border-hairline) no-repeat,
+      linear-gradient(var(--color-rule), var(--color-rule)) 0 70% / 100% var(--border-hairline) no-repeat;
+  }
+
+  .pen__tools {
+    display: flex;
+    gap: var(--space-3);
+    justify-content: center;
+    padding-block: var(--space-3) var(--space-13);
+  }
+
+  .pen__save {
+    padding: var(--space-1) var(--space-2);
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
+</style>

@@ -1,0 +1,691 @@
+---
+// A piece's page (from study 12, Monografi). Opening: the golden split, the photo on the left and the
+// description and buy block on the right, the name crossing the seam (white over the photo, ink over
+// the paper). Then the rest of the photos as an exhibition (a composition
+// each, opening like a shutter), the whole description and the facts as a ledger with her note in her
+// hand. A bar offers the size picker again once the buy block has scrolled away. On a phone the
+// exhibition is a grid, two photos a row; a tap on one opens them all full screen, to swipe through.
+import Base from "../../layouts/Base.astro";
+import SizePicker from "../../components/SizePicker.astro";
+import { getLabProducts, type LabProduct } from "../../lib/data";
+import { getProducts, isPurchasable } from "../../lib/catalog";
+import { morphName } from "../../lib/colours";
+import { short } from "../../lib/text";
+
+export async function getStaticPaths() {
+  const products = await getLabProducts(1600);
+  const catalog = await getProducts();
+  return products.map((product) => ({
+    params: { slug: product.slug },
+    props: {
+      product,
+      buyable: isPurchasable(catalog.find((c) => c.slug === product.slug)!),
+    },
+  }));
+}
+
+const { product: p, buyable } = Astro.props as { product: LabProduct; buyable: boolean };
+const [hero, ...rest] = p.photos;
+// The rest of the photos as an exhibition: compositions in turn, each taking one photo or two (a pair
+// needs two; with one left it becomes a wide one).
+const PLAN = [
+  ["wide", 1],
+  ["pair", 2],
+  ["small", 1],
+  ["right", 1],
+] as const;
+const spreads: { kind: string; photos: (typeof rest[number] & { at: number })[] }[] = [];
+for (let left = rest.map((photo, at) => ({ ...photo, at })), k = 0; left.length; k++) {
+  const [kind, n] = PLAN[k % PLAN.length];
+  spreads.push(n > left.length ? { kind: "wide", photos: left.splice(0, 1) } : { kind, photos: left.splice(0, n) });
+}
+// The opening shows the description's first sentences (what fits a short screen); the whole of it, when
+// that was cut, comes again above the facts.
+const lead = p.description ? short(p.description) : "";
+const more = p.description && lead !== p.description ? p.description : "";
+
+// A size has to be picked only when there are several (SizePicker has a single one already chosen).
+const pickSize = p.sizes.filter((size) => !Number.isNaN(Number(size))).length > 1;
+
+const facts = [
+  ["Typ", p.kind],
+  ["Material", p.material],
+  ["Teknik", p.technique],
+  ["Form", p.design],
+].filter(([, v]) => v);
+---
+
+<Base title={p.title} description={lead || `${p.title}, handgjort smycke i återvunnet silver av Tove Wätte.`} flush>
+  <main class="mono">
+    <!-- Opening: the golden split. The name crosses the seam; it morphs from the title of the poster
+         clicked on Smycken (and back). -->
+    <section class="open">
+      <figure class="open__image photo-reveal">
+        <img class="photo" src={hero.src} srcset={hero.srcset} sizes="(min-width: 768px) 50vw, 100vw" width={hero.width} height={hero.height} alt={`${p.title}${p.kind ? `, ${p.kind}` : ""} i återvunnet silver`} fetchpriority="high" data-hero-img />
+      </figure>
+      <!-- The name crosses the seam: white over the photo, ink over the paper. Two clipped layers, never a colour blend. -->
+      <div class="open__name" data-name style={`view-transition-name: ${morphName(p.slug)}`}>
+        <h1 class="open__layer open__layer--ink">{p.title}</h1>
+        <p class="open__layer open__layer--light" aria-hidden="true">{p.title}</p>
+      </div>
+      <div class="open__panel">
+        <nav class="back" aria-label="Tillbaka">
+          <a class="t-label mark tap" href="/smycken/">← Alla smycken</a>
+        </nav>
+        <!-- What the piece is, where the decision is made: above the sizes, the price and the button. -->
+        <div class="open__buy">
+        {lead && <p class="t-lead open__text">{lead}</p>}
+        {buyable ? (
+          <form class="buy" data-buy data-id={p.slug} novalidate>
+            <SizePicker sizes={p.sizes} />
+            <!-- Asked for in her hand (and the rings hop) when "Lägg i varukorgen" is pressed with no size. -->
+            <p class="buy__ask t-hand-block" role="alert" data-ask hidden>Vilken storlek? ↑</p>
+            <div class="buy__row">
+              <p class="t-h3 t-num">{p.price}</p>
+              <button class="buy__btn t-label mark mark--box" type="submit">Lägg i varukorgen</button>
+            </div>
+          </form>
+        ) : (
+          <div class="buy__row">
+            <p class="t-h3 t-num">{p.price}</p>
+          </div>
+        )}
+        </div>
+      </div>
+    </section>
+
+    {spreads.length > 0 && (
+      <section class="show" aria-label="Fler bilder">
+        {spreads.map((spread) => (
+          <div class={`spread spread--${spread.kind} container grid`}>
+            {spread.photos.map((photo, i) => (
+              <figure class={`spread__photo spread__photo--${i}`} data-depth={i ? "0.08" : "-0.05"}>
+                <a class="spread__frame" href={photo.src} data-shutter data-view={photo.at} aria-label={`Bild ${photo.at + 1} av ${rest.length}, större`}>
+                  <img class="photo" src={photo.src} srcset={photo.srcset} sizes="(min-width: 768px) 800px, 50vw" width={photo.width} height={photo.height} alt="" loading="lazy" />
+                </a>
+              </figure>
+            ))}
+          </div>
+        ))}
+      </section>
+    )}
+
+    {rest.length > 0 && (
+      <dialog class="viewer" data-viewer aria-label="Bilder">
+        <button class="viewer__close t-label mark mark--box" type="button" data-viewer-close>Stäng</button>
+        <ul class="viewer__strip" role="list" data-viewer-strip>
+          {rest.map((photo) => (
+            <li><img src={photo.src} srcset={photo.srcset} sizes="100vw" width={photo.width} height={photo.height} alt="" loading="lazy" /></li>
+          ))}
+        </ul>
+      </dialog>
+    )}
+
+    {more && (
+      <section class="more container grid">
+        <p class="t-lead more__text">{more}</p>
+      </section>
+    )}
+
+    <section class="ledger container grid">
+      <h2 class="visually-hidden">Fakta</h2>
+      <dl class="ledger__list">
+        {facts.map(([label, value]) => (
+          <div class="ledger__row">
+            <dt class="t-label t-muted">{label}</dt>
+            <dd class="t-body">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {p.body && <p class="t-hand-block ledger__note">{p.body}</p>}
+    </section>
+
+  </main>
+
+  {buyable && (
+    <div class="bar" data-bar hidden>
+      <span class="t-label">{p.title}</span>
+      <span class="t-label t-num t-muted">{p.price}</span>
+      {pickSize ? (
+        <a class="t-label bar__btn mark mark--box tap" href="#top" data-bar-btn>Välj storlek ↑</a>
+      ) : (
+        <button class="t-label bar__btn mark mark--box tap" type="button" data-bar-add>Lägg i varukorgen</button>
+      )}
+    </div>
+  )}
+</Base>
+
+<script>
+  import { gsap, ScrollTrigger, reduced, lenis } from "../../lib/motion";
+  import { add, open } from "../../scripts/cart";
+
+  // Buy: into the cart, and the cart opens. Without a size: the rings hop, one after another, and she
+  // asks which (instead of the browser's own warning).
+  const form = document.querySelector<HTMLFormElement>("[data-buy]");
+  const ask = document.querySelector<HTMLElement>("[data-ask]");
+  const sizes = form?.querySelector<HTMLElement>("[data-sizes]");
+  form?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const size = new FormData(form).get("size");
+    if (typeof size !== "string") {
+      if (ask) ask.hidden = false;
+      if (sizes) {
+        sizes.classList.remove("is-asking");
+        void sizes.offsetWidth; // restart the hop on every press
+        sizes.classList.add("is-asking");
+      }
+      return;
+    }
+    add(form.dataset.id!, size);
+    open();
+  });
+  form?.addEventListener("change", () => {
+    if (ask) ask.hidden = true;
+    sizes?.classList.remove("is-asking");
+  });
+
+  // A photo, tapped: all of them full screen, at that one; swipe between them. (Without script the link
+  // opens the photo itself.)
+  const viewer = document.querySelector<HTMLDialogElement>("[data-viewer]");
+  const strip = viewer?.querySelector<HTMLElement>("[data-viewer-strip]");
+  document.querySelectorAll<HTMLAnchorElement>("[data-view]").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      if (!viewer || !strip) return;
+      e.preventDefault();
+      viewer.showModal();
+      lenis?.stop();
+      strip.scrollTo({ left: strip.clientWidth * Number(link.dataset.view), behavior: "instant" });
+    });
+  });
+  viewer?.querySelector("[data-viewer-close]")!.addEventListener("click", () => viewer.close());
+  // From the keyboard: the arrow keys move one photo.
+  viewer?.addEventListener("keydown", (e) => {
+    if (!strip || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
+    e.preventDefault();
+    strip.scrollBy({ left: (e.key === "ArrowRight" ? 1 : -1) * strip.clientWidth, behavior: "smooth" });
+  });
+  viewer?.addEventListener("close", () => lenis?.start());
+
+  // The bar appears once the buy form has scrolled away.
+  const bar = document.querySelector<HTMLElement>("[data-bar]");
+  if (form && bar) {
+    new IntersectionObserver(([entry]) => {
+      bar.hidden = false;
+      bar.classList.toggle("is-on", !entry.isIntersecting && entry.boundingClientRect.top < 0);
+    }).observe(form);
+    // Several sizes: back up to pick one. Nothing to pick: straight into the cart.
+    document.querySelector("[data-bar-btn]")?.addEventListener("click", (e) => {
+      e.preventDefault();
+      lenis ? lenis.scrollTo(0) : scrollTo({ top: 0 });
+    });
+    document.querySelector("[data-bar-add]")?.addEventListener("click", () => form.requestSubmit());
+  }
+
+  // The name is white where it lies over the photo, blue everywhere else: both layers are cut along
+  // the photo's own right and bottom edges (measured), so a descender hanging below the photo turns
+  // blue instead of vanishing. The polygons reach past the name's box (descenders, accents).
+  const name = document.querySelector<HTMLElement>("[data-name]");
+  const photo = document.querySelector<HTMLElement>("[data-hero-img]");
+  const cut = () => {
+    if (!name || !photo) return;
+    // Layout positions in the opening (not the screen), so the name's rise doesn't skew them.
+    const frame = photo.parentElement!;
+    // The panel keeps the name's whole height free under the buy block (a long name takes two lines).
+    name.parentElement!.style.setProperty("--name-h", `${name.offsetHeight}px`);
+    const x = `${frame.offsetLeft + frame.offsetWidth - name.offsetLeft}px`;
+    const y = `${frame.offsetTop + frame.offsetHeight - name.offsetTop}px`;
+    const top = `${frame.offsetTop - name.offsetTop}px`;
+    name.style.setProperty("--light", `polygon(-50% ${top}, ${x} ${top}, ${x} ${y}, -50% ${y})`);
+    name.style.setProperty(
+      "--ink",
+      `polygon(-50% -50%, 150% -50%, 150% 150%, -50% 150%, -50% ${y}, ${x} ${y}, ${x} ${top}, -50% ${top})`,
+    );
+  };
+  cut();
+  addEventListener("resize", cut);
+  photo?.addEventListener("load", cut);
+  document.fonts.ready.then(cut);
+
+  if (!reduced) {
+    // Opening: the name rises, the photo settles.
+
+    // The exhibition: each photo opens like a shutter from the bottom as it comes in (no zoom: the
+    // photos can't carry one).
+    gsap.utils.toArray<HTMLElement>("[data-shutter]").forEach((frame) => {
+      gsap.from(frame, {
+        clipPath: "inset(100% 0% 0% 0%)",
+        duration: 1.597,
+        ease: "expo.out",
+        scrollTrigger: { trigger: frame, start: "top 88%" },
+      });
+    });
+    // Depth, on larger screens with a pointer only (phones keep it light): each photo drifts against
+    // the scroll at its own speed.
+    gsap.matchMedia().add("(min-width: 768px) and (hover: hover)", () => {
+      gsap.utils.toArray<HTMLElement>("[data-depth]").forEach((el) => {
+        const speed = Number(el.dataset.depth);
+        gsap.fromTo(
+          el,
+          { yPercent: -speed * 100 },
+          { yPercent: speed * 100, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } },
+        );
+      });
+    });
+  }
+  ScrollTrigger.refresh();
+</script>
+
+<style>
+  /* The whole page in one colour, black (ink): text, rules, the size circles and the button (they all
+     read the site's colours, redefined here). The header and footer keep their own. */
+  .mono,
+  .bar {
+    --color-fg: var(--mono-6);
+    --color-fg-secondary: var(--mono-6);
+    --color-fg-muted: var(--mono-6);
+    --color-rule: var(--mono-6);
+    --color-rule-strong: var(--mono-6);
+    color: var(--color-fg);
+  }
+
+  /* ── Opening ─────────────────────────────── */
+  /* The photo runs off the top and left edges, a screen tall (Monografi), its side never wider than
+     it can carry (--photo-max). The page starts under the see-through header. */
+  /* Phone: a column exactly a screen tall (dvh: the browser's own bars counted), the photo taking what
+     the name, the description and the buy block leave, so all of them are in the first view. */
+  .open {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+
+  .open__image {
+    flex: 1 1 0;
+    min-height: 30dvh;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  /* The photo fills its box and never sets the height (a tall one would stretch the opening and push
+     the name off the screen): only a long description may make the opening taller. */
+  .open__image {
+    position: relative;
+  }
+
+  .open__image img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Phone: the name follows the photo, pulled up so its top 62% lies over it. */
+  .open__name {
+    --seam-y: 62%;
+    position: relative;
+    z-index: var(--z-content);
+    margin-block-start: calc(var(--lh-display) * -0.62);
+    margin-inline-start: var(--margin);
+    display: grid;
+    font-size: var(--size-display);
+    line-height: var(--lh-display);
+    letter-spacing: var(--tracking-display);
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    pointer-events: none;
+  }
+
+  /* Both layers break their lines alike (a heading balances, a paragraph doesn't: a long name's two
+     layers then broke at different words). */
+  .open__layer {
+    grid-area: 1 / 1;
+    font: inherit;
+    letter-spacing: inherit;
+    text-wrap: balance;
+  }
+
+  /* Phone: the seam is horizontal (photo above). */
+  .open__layer--light {
+    color: var(--mono-0);
+    clip-path: var(--light, inset(0 0 calc(100% - var(--seam-y)) 0));
+  }
+
+  .open__layer--ink {
+    color: var(--mono-6);
+    clip-path: var(--ink, inset(var(--seam-y) 0 0 0));
+  }
+
+  /* The way back at the top, the buy block at the foot. */
+  .open__panel {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--margin) var(--space-3);
+  }
+
+  /* The description, the sizes, the price and the button, together at the panel's foot. */
+  .open__buy {
+    align-self: end;
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .open__text {
+    max-width: var(--measure);
+  }
+
+  .buy__ask {
+    margin: 0;
+  }
+
+  .buy {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  /* The price and the button share a line while they fit; when they don't, the button takes its own
+     line (on the right), rather than either breaking its words. */
+  .buy__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-block-start: var(--space-2);
+    border-block-start: var(--border-hairline) solid var(--color-rule);
+  }
+
+  /* Its edge is its fill at rest; on hover it can stay when the fill turns the ground's colour. */
+  .buy__row > * {
+    white-space: nowrap;
+  }
+
+  .buy__btn {
+    margin-inline-start: auto;
+    height: var(--space-8);
+    padding-inline: var(--space-5);
+    border: var(--border-hairline) solid var(--color-fg);
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
+
+  /* ── The exhibition ──────────────────────── */
+  .show {
+    padding-block: var(--space-13) var(--space-8);
+  }
+
+  .spread {
+    padding-block: var(--space-8);
+    row-gap: var(--space-5);
+    align-items: end;
+  }
+
+  .spread__photo {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  /* At its own shape (a crop would blow it up), no wider than it can carry. */
+  .spread__frame {
+    display: block;
+    max-width: var(--photo-max);
+    overflow: hidden;
+    border-radius: var(--radius);
+  }
+
+  .spread__frame img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Phone: the photos two a row, each at its own shape, packed in two columns (no gaps under the shorter). */
+  @media (max-width: 767px) {
+    .show {
+      columns: 2;
+      column-gap: var(--gutter);
+      padding: var(--space-8) var(--margin) 0;
+    }
+
+    .spread {
+      display: contents;
+    }
+
+    .spread__photo {
+      break-inside: avoid;
+      margin-block-end: var(--gutter);
+    }
+  }
+
+  /* ── The viewer: the photos full screen, one at a time, swiped (snapping) ── */
+  .viewer {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--color-bg);
+    color: var(--color-fg);
+  }
+
+  .viewer::backdrop {
+    background: var(--color-bg);
+  }
+
+  .viewer__close {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: var(--space-2);
+    inset-inline-end: var(--margin);
+    height: var(--space-8);
+    padding-inline: var(--space-3);
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
+
+  .viewer__strip {
+    display: flex;
+    height: 100%;
+    overflow-x: auto;
+    overscroll-behavior: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .viewer__strip li {
+    flex: 0 0 100%;
+    display: grid;
+    place-items: center;
+    padding: var(--margin);
+    scroll-snap-align: center;
+  }
+
+  .viewer__strip img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+
+  /* ── The whole description, when the opening showed only its start ── */
+  .more {
+    padding-block: var(--space-13) 0;
+  }
+
+  .more__text {
+    grid-column: 1 / -1;
+    max-width: var(--measure);
+  }
+
+  /* ── Ledger ──────────────────────────────── */
+  .ledger {
+    padding-block: var(--space-13);
+    row-gap: var(--space-3);
+    border-block-start: var(--border-hairline) solid var(--color-fg);
+  }
+
+  .ledger__list,
+  .ledger__note {
+    grid-column: 1 / -1;
+  }
+
+  .ledger__row {
+    display: grid;
+    grid-template-columns: var(--space-13) 1fr;
+    gap: var(--gutter);
+    padding-block: var(--space-2);
+    border-block-end: var(--border-hairline) solid var(--color-rule);
+  }
+
+  .ledger__note {
+    transform: rotate(-2deg);
+    max-width: 32ch;
+  }
+
+
+  /* ── Sticky bar ──────────────────────────── */
+  .bar {
+    position: fixed;
+    inset-block-end: var(--space-3);
+    /* The header's right edge (.container: --container-max, centred, less --margin); % of the window. */
+    inset-inline-end: max(var(--margin), calc((100% - var(--container-max)) / 2 + var(--margin)));
+    z-index: var(--z-header);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-inline-start: var(--space-2);
+    background: var(--color-bg);
+    border: var(--border-hairline) solid var(--color-fg);
+    translate: 0 calc(100% + var(--space-5));
+    transition: translate var(--duration-610) var(--ease-out);
+  }
+
+  .bar:global(.is-on) {
+    translate: 0 0;
+  }
+
+  .bar__btn {
+    padding: var(--space-1) var(--space-2);
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
+
+  /* ── Wider screens: the golden split ─────── */
+  @media (min-width: 768px) {
+    /* The golden split, the photo's side no wider than --photo-max. */
+    .open {
+      --photo-w: min(var(--split-major), var(--photo-max));
+      /* The name: --type-10, smaller on a short screen (a fifth of its height; one-off) so the whole
+         opening, name included, fits on it. */
+      --name-size: min(var(--type-10), 20svh);
+      /* The room under the name; less on a short screen. */
+      --name-foot: var(--space-13);
+      /* The panel's right edge, and the name's. */
+      --panel-end: max(var(--margin), calc((100cqw - var(--container-max)) / 2 + var(--margin)));
+      display: grid;
+      grid-template-columns: var(--photo-w) 1fr;
+      /* A screen tall, taller when a long description needs it (the name stays clear below). */
+      min-height: 100svh;
+      container-type: inline-size; /* the panel measures the opening's width (cqw) */
+    }
+
+    .open__image {
+      height: 100%;
+      min-height: 0;
+    }
+
+    /* Wider: the seam is vertical, 2.2ch into the name, at the photo's right edge. */
+    .open__name {
+      position: absolute;
+      margin: 0;
+      inset-block-end: var(--name-foot);
+      inset-inline-start: calc(var(--photo-w) - 2.2ch);
+      /* A long name takes more lines, up to the panel's right edge. */
+      inset-inline-end: var(--panel-end);
+      font-size: var(--name-size);
+      line-height: round(up, var(--name-size), var(--baseline));
+    }
+
+    .open__layer--light {
+      clip-path: var(--light, inset(0 calc(100% - 2.2ch) 0 0));
+    }
+
+    .open__layer--ink {
+      clip-path: var(--ink, inset(0 0 0 2.2ch));
+    }
+
+    /* The buy block stacks directly above the name's line (the name reaches into this column). */
+    /* Beside the photo, the panel starts under the header. The photo runs to the screen's edge, but the
+       panel's right edge is the header's (.container: --container-max, centred, less --margin). */
+    /* Under the buy block, room for the name: its measured height (--name-h, set in the script), one
+       line until then. */
+    .open__panel {
+      padding-inline-end: var(--panel-end);
+      padding-block-start: calc(var(--header-height) + var(--space-3));
+      padding-block-end: calc(var(--name-foot) + var(--name-h, round(up, var(--name-size), var(--baseline))) + var(--space-3));
+    }
+
+    /* The exhibition's compositions: a wide one over two thirds; a pair on a 6 / 5 split, the second
+       lower; a small one right of centre; one on the right. */
+    .spread--wide .spread__photo {
+      grid-column: 1 / span 8;
+    }
+
+    .spread--pair .spread__photo--0 {
+      grid-column: 1 / span 6;
+      align-self: start;
+    }
+
+    .spread--pair .spread__photo--1 {
+      grid-column: 8 / -1;
+      margin-block-start: var(--space-21);
+    }
+
+    .spread--small .spread__photo {
+      grid-column: 6 / span 4;
+    }
+
+    .spread--right .spread__photo {
+      grid-column: 7 / -1;
+    }
+
+    .spread--right .spread__frame {
+      margin-inline-start: auto;
+    }
+
+    .more__text {
+      grid-column: 3 / span 6;
+    }
+
+    .ledger__list {
+      grid-column: 3 / span 6;
+    }
+
+    .ledger__note {
+      grid-column: 10 / -1;
+      align-self: center;
+    }
+  }
+
+  /* A short screen: everything in the opening a little closer, the description at body size, less
+     room under the name (after the rules above, which it overrides), so the name stays on the screen. */
+  @media (min-width: 768px) and (max-height: 720px) {
+    .open {
+      --name-foot: var(--space-5);
+    }
+
+    .open__buy {
+      gap: var(--space-3);
+    }
+
+    .open__text {
+      font-size: var(--size-body);
+    }
+  }
+</style>

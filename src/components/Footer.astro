@@ -1,0 +1,173 @@
+---
+// The site footer: the pages, and Instagram, as big words in the logo blue, each bringing its photo
+// under the pointer; then "Kontakt" and the credits. On the front page (table) it lies on the light
+// table, on pink, carrying on the Instagram section's surface; elsewhere it is calm, on the page's white.
+import { pagePhoto } from "../lib/pagePhotos";
+import LightTable from "./LightTable.astro";
+import { CONTACT_EMAIL_HREF, INSTAGRAM_HREF } from "../config/site";
+
+type Props = { table?: boolean };
+const { table = false } = Astro.props;
+// On the light table, or plain.
+const Wrap = table ? LightTable : "div";
+const wrapProps = table ? { fade: "bottom" as const } : {};
+
+// The page you're on doesn't bring its photo; nor does any word on the light table (the front page),
+// where the photos already lie: it would be too loud.
+const here = Astro.url.pathname;
+const links = await Promise.all(
+  [
+    { href: "/smycken/", label: "Smycken" },
+    { href: "/workshop/", label: "Workshop" },
+    { href: "/om/", label: "Lite om mig" },
+    { href: INSTAGRAM_HREF, label: "Instagram ↗" },
+  ].map(async (link) => ({ ...link, photo: table || link.href === here ? undefined : await pagePhoto(link.href) })),
+);
+---
+
+<footer class="footer" data-theme="light" data-footer data-calm={!table || undefined}>
+  <!-- The big words bring their photos, as in the menu (lib/hoverPhoto.ts). -->
+  <img class="hover-photo" alt="" aria-hidden="true" data-footer-photo />
+  <div class="footer__bord">
+    <Wrap {...wrapProps}>
+      <div class:list={["footer__bordin container", { "is-calm": !table }]}>
+        <nav aria-label="Sidfot">
+          <ul role="list" class="footer__bordwords">
+            {links.map(({ href, label, photo }) => (
+              <li><a class="mark mark--lime" href={href} data-photo={photo} data-on-table>{href === INSTAGRAM_HREF ? "Instagram" : label}</a></li>
+            ))}
+          </ul>
+        </nav>
+        <p class="footer__bordfoot t-label">
+          <a class="footer__contact mark mark--box" href={CONTACT_EMAIL_HREF} data-on-table>Kontakt →</a>
+          <span class="footer__credits t-muted">
+            <span>© {new Date().getFullYear()} Tove Wätte</span>
+            <span><a class="mark" href="/villkor/" data-on-table>Köpvillkor</a></span>
+            <span>Site by <a class="mark" href="https://thinksmall.studio" data-on-table>thinksmall.studio ↗</a></span>
+          </span>
+        </p>
+      </div>
+    </Wrap>
+  </div>
+</footer>
+
+<script>
+  import { hoverPhoto } from "../lib/hoverPhoto";
+
+  const footer = document.querySelector<HTMLElement>("[data-footer]")!;
+  hoverPhoto(footer.querySelector(".footer__bordwords")!, footer.querySelector<HTMLImageElement>("[data-footer-photo]")!);
+</script>
+
+<style>
+  /* On pink: the table carries on from the Instagram section onto a ground of its own. Calm (no
+     table), on the page's own white. */
+  .footer {
+    --footer-ground: var(--bg-pink);
+    position: relative;
+    display: grid;
+    align-content: space-between;
+    min-height: 61.8svh;
+    overflow: hidden;
+    background: var(--footer-ground);
+    color: var(--color-fg);
+  }
+
+  /* On pink the usual muted grey is too faint (2.6:1): the darker one (5.9:1). */
+  .footer:not([data-calm]) {
+    --color-fg-muted: var(--mono-5);
+  }
+
+  .footer[data-calm] {
+    --footer-ground: var(--color-bg);
+  }
+
+  /* The pink bird would vanish on pink: here it is drawn in the logo blue (its shape, filled), so it
+     changes colour as it drifts over the seam from the Instagram section. */
+  .footer__bord :global(.ltable__item.is-cut) {
+    background: var(--logo-blue);
+    mask: var(--src) center / contain no-repeat;
+  }
+
+  .footer__bord :global(.ltable__item.is-cut img) {
+    opacity: 0;
+  }
+
+  .footer__bordin {
+    display: grid;
+    align-content: space-between;
+    gap: var(--space-5);
+    min-height: 100svh;
+    padding-block: var(--space-13) var(--space-8);
+  }
+
+  /* Calm (no table): as tall as what is in it, the foot a step below the words. */
+  .footer__bordin.is-calm {
+    gap: var(--space-8);
+    min-height: 0;
+  }
+
+  /* Big in the logo blue, in the display serif; marked under the pointer (its box, under a photo too).
+     On the front page (on the light table) each link is the whole row, hovered anywhere along it;
+     elsewhere (calm) only the word. */
+  .footer__bordwords a {
+    position: relative;
+    display: block;
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    font-size: var(--size-display);
+    line-height: var(--lh-display);
+    letter-spacing: var(--tracking-display);
+    color: var(--logo-blue);
+  }
+
+  /* As in the menu: hovering one word quiets the others; the hovered one lies over its photo. */
+  .is-calm .footer__bordwords a {
+    display: inline-block;
+  }
+
+  .footer__bordwords:has(a:hover) a:not(:hover) {
+    color: var(--color-fg-muted);
+  }
+
+  .footer__bordwords a:hover {
+    z-index: calc(var(--z-content) + 1);
+  }
+
+  .footer__bordfoot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .footer__bordfoot {
+    align-items: center;
+  }
+
+  .footer__credits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+  }
+
+  .footer__credits a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  /* A button like the site's others (Eget's ways), filled: white on blue (6.8:1; pink was 3.3). */
+  .footer__contact {
+    display: inline-flex;
+    align-items: center;
+    height: var(--space-8);
+    padding-inline: var(--space-3);
+    border: var(--border-hairline) solid var(--logo-blue);
+    border-radius: var(--radius);
+    background: var(--logo-blue);
+    color: var(--mono-0);
+  }
+
+  .footer a:hover {
+    color: var(--color-fg-muted);
+  }
+</style>

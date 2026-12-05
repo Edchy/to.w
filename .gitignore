@@ -3,4 +3,6 @@ dist/
 .astro/
 .env
 .env.*
-!.env.example
+.netlify/
+.DS_Store
+output/

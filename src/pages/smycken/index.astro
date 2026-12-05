@@ -1,12 +1,115 @@
 ---
-// The smycken page.
-import VFrame from "../../components/v/VFrame.astro";
-import Shop from "../../components/v/Shop.astro";
-import { getPieces } from "../../components/v/catalog";
+// Smycken: every piece as a poster (components/Poster.astro), hung like an exhibition: large, medium
+// and small ones in turn, some lower than their neighbours (the compositions repeat every ten), the
+// new pieces first.
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import Base from "../../layouts/Base.astro";
+import { getLabProducts } from "../../lib/data";
+import Poster from "../../components/Poster.astro";
+import { inPosterOrder, pieceColours } from "../../lib/colours";
+import { getTones } from "../../lib/tone";
 
-const pieces = await getPieces();
+const products = await getLabProducts(1200);
+const ordered = inPosterOrder(products);
+
+// The cutouts, by piece: each lives with the piece's photos, src/content/jewelry/<piece>/<name>-cutout.png.
+const files = import.meta.glob<{ default: ImageMetadata }>("../../content/jewelry/*/*-cutout.png", { eager: true });
+const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const cutoutFor = async (slug: string) => {
+  const file = Object.entries(files).find(([path]) => plain(path.split("/").at(-2)!) === plain(slug));
+  return file ? (await getImage({ src: file[1].default, width: 1000, format: "webp" })).src : null;
+};
+
+// Being tried: at rest each poster is the piece's main photo (the grey studio one, all brought to the
+// same grey: lib/tone); under the cursor it gives way to the cutout on its colours.
+const tones = await getTones(ordered.map((p) => p.slug));
+const pieces = await Promise.all(
+  ordered.map(async (p, i) => ({ ...p, cutout: await cutoutFor(p.slug), photo: true, tone: tones[p.slug], ...pieceColours(i) })),
+);
 ---
 
-<VFrame title="Smycken" page="smycken" description="Handgjorda smycken i återvunnet silver av Tove Wätte, gjorda efter beställning.">
-  <Shop pieces={pieces} />
-</VFrame>
+<Base title="Smycken" description="Handgjorda smycken i återvunnet silver av Tove Wätte, gjorda efter beställning.">
+  <main class="container posters">
+    <!-- For screen readers; on screen the posters speak for themselves (no page titles). -->
+    <h1 class="visually-hidden">Smycken</h1>
+    <ul role="list" class="posters__grid grid">
+      {pieces.map((p) => (
+        <li>
+          <Poster {...p} />
+        </li>
+      ))}
+    </ul>
+  </main>
+</Base>
+
+<style>
+  .posters {
+    padding-block: var(--space-5) var(--space-13);
+  }
+
+  /* Phone: two a row, every third poster the whole width. */
+  .posters__grid {
+    --columns: 2;
+    row-gap: var(--space-5);
+  }
+
+  .posters__grid > :nth-child(3n + 1) {
+    grid-column: 1 / -1;
+  }
+
+  /* Wider: on the twelve columns, ten places in turn. Two rows of a large one with a small one, then
+     three across with the middle one lower; then the same mirrored, the sizes changed round. */
+  @media (min-width: 768px) {
+    .posters__grid {
+      --columns: 12;
+      row-gap: var(--space-13);
+      align-items: start;
+    }
+
+    .posters__grid > :nth-child(10n + 1) {
+      grid-column: 1 / span 5;
+    }
+
+    .posters__grid > :nth-child(10n + 2) {
+      grid-column: 8 / span 3;
+      align-self: end;
+    }
+
+    .posters__grid > :nth-child(10n + 3) {
+      grid-column: 1 / span 3;
+    }
+
+    .posters__grid > :nth-child(10n + 4) {
+      grid-column: 5 / span 4;
+      margin-block-start: var(--space-13);
+    }
+
+    .posters__grid > :nth-child(10n + 5) {
+      grid-column: 10 / span 3;
+    }
+
+    .posters__grid > :nth-child(10n + 6) {
+      grid-column: 2 / span 4;
+    }
+
+    .posters__grid > :nth-child(10n + 7) {
+      grid-column: 8 / span 5;
+      margin-block-start: var(--space-13);
+    }
+
+    .posters__grid > :nth-child(10n + 8) {
+      grid-column: 1 / span 3;
+      align-self: end;
+    }
+
+    .posters__grid > :nth-child(10n + 9) {
+      grid-column: 5 / span 3;
+    }
+
+    .posters__grid > :nth-child(10n + 10) {
+      grid-column: 9 / span 4;
+      margin-block-start: var(--space-13);
+    }
+  }
+</style>

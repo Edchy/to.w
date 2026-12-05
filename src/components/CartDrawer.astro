@@ -1,0 +1,271 @@
+---
+import { getImage } from "astro:assets";
+import { getProducts, isPurchasable } from "../lib/catalog";
+import { isOneSize, shop } from "../config/shop";
+
+// The drawer's lookup table: what a cart line's id + size means on screen. Prices are display-only;
+// the checkout API reprices everything from the catalog.
+const products = (await getProducts()).filter(isPurchasable);
+const catalog = Object.fromEntries(
+  await Promise.all(
+    products.map(async (p) => {
+      const thumb = p.images[0] ? await getImage({ src: p.images[0], width: 160, height: 160, fit: "cover" }) : undefined;
+      return [p.slug, { title: p.title, price: p.price!, oneSize: isOneSize(p.sizes), thumb: thumb?.src }] as const;
+    }),
+  ),
+);
+---
+
+<dialog class="cart" aria-labelledby="cart-title" data-cart>
+  <div class="cart__inner">
+    <header class="cart__head">
+      <h2 class="t-label" id="cart-title">Varukorg</h2>
+      <button class="t-label mark tap" type="button" data-cart-close>Stäng</button>
+    </header>
+
+    <p class="t-body t-muted" data-cart-empty>Varukorgen är tom.</p>
+    <ul role="list" class="cart__lines" data-cart-lines></ul>
+
+    <footer class="cart__foot" data-cart-foot>
+      <dl class="cart__sum">
+        <dt class="t-label t-muted">Frakt</dt>
+        <dd class="t-label t-num">{shop.shipping.amount === 0 ? "Ingår" : `${shop.shipping.amount} kr`}</dd>
+        <dt class="t-label">Totalt</dt>
+        <dd class="t-h3 t-num" data-cart-total></dd>
+      </dl>
+      <p class="t-label cart__error" role="alert" data-cart-error></p>
+      <button class="cart__checkout t-label mark mark--box" type="button" data-cart-checkout>Till kassan</button>
+      <p class="t-label t-muted"><a class="mark cart__terms" href="/villkor/">Köpvillkor</a></p>
+    </footer>
+  </div>
+
+  <template data-cart-line>
+    <li class="line">
+      <img class="line__thumb photo" alt="" width="80" height="80" />
+      <div class="line__text">
+        <p class="t-body" data-title></p>
+        <p class="t-label t-muted" data-size></p>
+        <div class="line__qty">
+          <button class="t-label mark tap" type="button" data-dec aria-label="Minska antal">−</button>
+          <span class="t-label t-num" data-qty></span>
+          <button class="t-label mark tap" type="button" data-inc aria-label="Öka antal">+</button>
+        </div>
+      </div>
+      <p class="t-label t-num line__price" data-price></p>
+      <button class="t-label t-muted line__remove mark tap" type="button" data-remove>Ta bort</button>
+    </li>
+  </template>
+</dialog>
+
+<script is:inline type="application/json" id="cart-catalog" set:html={JSON.stringify(catalog)} />
+
+<script>
+  import { onChange, onOpen, read, setQty } from "../scripts/cart";
+  import { formatPrice, shop, sizeLabel } from "../config/shop";
+
+  type Entry = { title: string; price: number; oneSize: boolean; thumb?: string };
+  const catalog: Record<string, Entry> = JSON.parse(document.getElementById("cart-catalog")!.textContent!);
+
+  const dialog = document.querySelector<HTMLDialogElement>("[data-cart]")!;
+  const list = dialog.querySelector("[data-cart-lines]")!;
+  const template = dialog.querySelector<HTMLTemplateElement>("[data-cart-line]")!;
+  const empty = dialog.querySelector<HTMLElement>("[data-cart-empty]")!;
+  const foot = dialog.querySelector<HTMLElement>("[data-cart-foot]")!;
+  const total = dialog.querySelector("[data-cart-total]")!;
+  const error = dialog.querySelector("[data-cart-error]")!;
+  const checkout = dialog.querySelector<HTMLButtonElement>("[data-cart-checkout]")!;
+
+  function render() {
+    // Drop lines for pieces that no longer exist or have no price.
+    const lines = read().filter((l) => catalog[l.id]);
+    list.replaceChildren(
+      ...lines.map((line) => {
+        const item = catalog[line.id];
+        const node = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
+        const img = node.querySelector("img")!;
+        if (item.thumb) img.src = item.thumb;
+        else img.remove();
+        node.querySelector("[data-title]")!.textContent = item.title;
+        node.querySelector("[data-size]")!.textContent = item.oneSize ? "" : sizeLabel(line.size);
+        node.querySelector("[data-qty]")!.textContent = String(line.qty);
+        node.querySelector("[data-price]")!.textContent = formatPrice(item.price * line.qty);
+        node.querySelector<HTMLButtonElement>("[data-inc]")!.disabled = line.qty >= shop.maxQuantity;
+        node.querySelector("[data-dec]")!.addEventListener("click", () => setQty(line.id, line.size, line.qty - 1));
+        node.querySelector("[data-inc]")!.addEventListener("click", () => setQty(line.id, line.size, line.qty + 1));
+        node.querySelector("[data-remove]")!.addEventListener("click", () => setQty(line.id, line.size, 0));
+        return node;
+      }),
+    );
+    const sum = lines.reduce((s, l) => s + catalog[l.id].price * l.qty, 0) + shop.shipping.amount;
+    total.textContent = formatPrice(sum);
+    empty.hidden = lines.length > 0;
+    foot.hidden = lines.length === 0;
+  }
+
+  render();
+  onChange(render);
+  onOpen(() => {
+    error.textContent = "";
+    dialog.showModal();
+  });
+  dialog.querySelector("[data-cart-close]")!.addEventListener("click", () => dialog.close());
+  // Click on the backdrop closes.
+  dialog.addEventListener("click", (event) => event.target === dialog && dialog.close());
+
+  checkout.addEventListener("click", async () => {
+    checkout.disabled = true;
+    checkout.textContent = "Öppnar kassan…";
+    error.textContent = "";
+    try {
+      const res = await fetch("/api/checkout/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ items: read() }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.url) throw new Error(data.error ?? "Något gick fel.");
+      location.assign(data.url);
+    } catch (e) {
+      error.textContent = e instanceof Error ? e.message : "Något gick fel.";
+      checkout.disabled = false;
+      checkout.textContent = "Till kassan";
+    }
+  });
+</script>
+
+<style>
+  .cart {
+    margin: 0 0 0 auto;
+    width: min(100%, calc(var(--space-34) + var(--space-21)));
+    height: 100dvh;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    border-inline-start: var(--border-hairline) solid var(--color-rule);
+    background: var(--color-bg);
+    color: var(--color-fg);
+    transform: translateX(100%);
+    transition:
+      transform var(--duration-377) var(--ease-out),
+      overlay var(--duration-377) allow-discrete,
+      display var(--duration-377) allow-discrete;
+  }
+
+  .cart[open] {
+    transform: none;
+  }
+
+  @starting-style {
+    .cart[open] {
+      transform: translateX(100%);
+    }
+  }
+
+  .cart::backdrop {
+    background: color-mix(in oklch, var(--mono-6) 24%, transparent);
+  }
+
+  .cart__inner {
+    height: 100%;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding-inline: var(--space-3);
+  }
+
+  /* When empty, the message sits in the scrolling row. */
+  [data-cart-empty]:not([hidden]) + .cart__lines {
+    display: none;
+  }
+
+  .cart__head {
+    height: var(--header-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-block-end: var(--border-hairline) solid var(--color-rule);
+  }
+
+  [data-cart-empty] {
+    padding-block: var(--space-3);
+  }
+
+  .cart__lines {
+    overflow-y: auto;
+  }
+
+  .line {
+    display: grid;
+    grid-template-columns: var(--space-8) 1fr auto;
+    gap: var(--space-2);
+    padding-block: var(--space-2);
+    border-block-end: var(--border-hairline) solid var(--color-rule);
+  }
+
+  .line__thumb {
+    width: var(--space-8);
+    height: var(--space-8);
+    object-fit: cover;
+  }
+
+  .line__qty {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .line__qty button:disabled {
+    color: var(--color-rule-strong);
+    cursor: default;
+  }
+
+  /* The price at the top and "Ta bort" at the foot of the same right-hand column, so every line's
+     "Ta bort" ends on the same edge, however wide its price. */
+  .line__price,
+  .line__remove {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .line__price {
+    align-self: start;
+  }
+
+  .line__remove {
+    align-self: end;
+  }
+
+  .cart__foot {
+    display: grid;
+    gap: var(--space-2);
+    padding-block: var(--space-3);
+    border-block-start: var(--border-hairline) solid var(--color-rule);
+  }
+
+  .cart__sum {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+  }
+
+  .cart__error:empty {
+    display: none;
+  }
+
+  .cart__checkout {
+    height: var(--space-8);
+    border-radius: var(--radius);
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
+
+  .cart__terms {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .cart__checkout:disabled {
+    background: var(--color-fg-muted);
+    cursor: progress;
+  }
+</style>

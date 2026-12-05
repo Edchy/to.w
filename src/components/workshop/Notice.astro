@@ -1,0 +1,41 @@
+---
+// Whether the course is running: "Inga inplanerade datum" while no dates are planned, else the dates.
+import { openDates } from "../../data/workshop";
+---
+
+<p class="notice">
+  {openDates.length === 0 ? (
+    <>
+      <span class="notice__label t-label">Inga inplanerade datum</span>
+      <span class="t-lead">Vill du vara med nästa gång? <a class="mark" href="#anmalan" data-on-table>Anmäl intresse</a>, så får du veta först.</span>
+    </>
+  ) : (
+    <>
+      <span class="notice__label t-label">Nästa tillfälle</span>
+      {openDates.map((date) => <span class="t-lead">{date.date}, {date.time}</span>)}
+    </>
+  )}
+</p>
+
+<style>
+  .notice {
+    display: grid;
+    gap: var(--space-2);
+    max-width: var(--measure);
+  }
+
+  /* The link stays whole: it moves to the next line rather than breaking in two. */
+  .notice a {
+    white-space: nowrap;
+    text-decoration: underline;
+    text-underline-offset: var(--space-1);
+  }
+
+  .notice__label {
+    justify-self: start;
+    padding: var(--space-1) var(--space-2);
+    background: var(--logo-blue);
+    color: var(--mono-0);
+    border-radius: var(--radius);
+  }
+</style>

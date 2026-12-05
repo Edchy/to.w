@@ -1,17 +1,29 @@
 ---
 // Shown for any address that doesn't exist (Netlify serves the built 404.html). Kept out of search
-// results.
-import VFrame from "../components/v/VFrame.astro";
-import { liveHref } from "../components/v/catalog";
+// results. Built like the checkout's own pages (kassa/tack, kassa/avbruten).
+import Base from "../layouts/Base.astro";
 ---
 
-<VFrame title="Sidan finns inte" description="Sidan finns inte." noindex>
-  <div class="v-404 v-wrap">
-    <h1 class="v-404__title">Sidan finns inte.</h1>
-    <p>Länken kan vara gammal, eller adressen felstavad.</p>
-    <p class="v-404__links">
-      <a class="v-btn" href={liveHref()}>Till startsidan</a>
-      <a class="v-btn v-btn--secondary" href={liveHref("smycken")}>Alla smycken</a>
+<Base title="Sidan finns inte" description="Sidan finns inte." noindex>
+  <main class="container missing flow">
+    <h1 class="t-title">Sidan finns inte.</h1>
+    <p class="t-lead">Länken kan vara gammal, eller adressen felstavad.</p>
+    <p class="t-body missing__links">
+      <a class="mark" href="/">Till startsidan →</a>
+      <a class="mark" href="/smycken/">Alla smycken →</a>
     </p>
-  </div>
-</VFrame>
+  </main>
+</Base>
+
+<style>
+  .missing {
+    padding-block: var(--space-21);
+    max-width: var(--measure);
+  }
+
+  .missing__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-5);
+  }
+</style>

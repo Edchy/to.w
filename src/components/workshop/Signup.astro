@@ -1,0 +1,77 @@
+---
+// The interest form (Netlify): which course it's for goes along hidden; there is only the one.
+import { course, openDates } from "../../data/workshop";
+import { CONTACT_EMAIL_HREF } from "../../config/site";
+
+const workshop = openDates.length ? `${course.title} — ${openDates[0].date}` : `${course.title} — nästa tillfälle`;
+---
+
+<form class="form" id="anmalan" name="intresseanmalan" method="POST" action="/workshop/" data-netlify="true" netlify-honeypot="bot-field">
+  <input type="hidden" name="form-name" value="intresseanmalan" />
+  <input type="hidden" name="subject" value="Ny intresseanmälan — workshop" />
+  <input type="hidden" name="workshop" value={workshop} />
+  <p class="form__bot" aria-hidden="true">
+    <label>Lämna det här fältet tomt <input type="text" name="bot-field" tabindex="-1" autocomplete="off" /></label>
+  </p>
+  <p class="t-body">Det här är en intresseanmälan, inte en bokning. Platserna fördelas i tur och ordning, och jag hör av mig med datum och detaljer.</p>
+  <label><span class="t-label">Namn</span><input type="text" name="namn" autocomplete="name" required /></label>
+  <label><span class="t-label">E-post</span><input type="email" name="email" autocomplete="email" required /></label>
+  <label><span class="t-label">Telefon (valfritt)</span><input type="tel" name="telefon" autocomplete="tel" /></label>
+  <label><span class="t-label">Meddelande eller fråga (valfritt)</span><textarea name="meddelande" rows="3"></textarea></label>
+  <button class="form__send t-label mark mark--box" type="submit">Skicka intresseanmälan</button>
+  <p class="t-body t-muted form__privacy">
+    Dina uppgifter används bara för att svara om workshopen, raderas när den är över och delas aldrig vidare. Vill du att jag tar bort dem tidigare, <a href={CONTACT_EMAIL_HREF}>mejla mig</a>.
+  </p>
+</form>
+
+<style>
+  /* Jumped to (#anmalan): it stops with room above, so its heading and ground show too. */
+  .form {
+    display: grid;
+    gap: var(--space-3);
+    max-width: var(--measure);
+    scroll-margin-block-start: var(--space-13);
+  }
+
+  .form label {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .form input,
+  .form textarea {
+    min-height: var(--tap-min);
+    font: inherit;
+    padding-block: var(--space-1);
+    border: 0;
+    border-block-end: var(--border-hairline) solid var(--color-rule-strong);
+    background: transparent;
+    color: inherit;
+  }
+
+  .form input:focus-visible,
+  .form textarea:focus-visible {
+    outline: none;
+    border-block-end-color: var(--color-fg);
+  }
+
+  .form__send {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    height: var(--space-8);
+    padding-inline: var(--space-3);
+    background: var(--color-fg);
+    color: var(--color-bg);
+    border-radius: var(--radius);
+  }
+
+  .form__bot {
+    position: absolute;
+    left: -100vw;
+  }
+
+  .form__privacy a {
+    text-decoration: underline;
+  }
+</style>

@@ -1,0 +1,130 @@
+---
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import CartDrawer from "../components/CartDrawer.astro";
+import Footer from "../components/Footer.astro";
+
+// flush: the page starts under the header (a full-screen hero); otherwise it starts below it.
+// footerTable: the footer on the light table (the front page only); elsewhere it is calm.
+// description: for search results (about 160 characters at most); the front page's by default.
+// noindex: never in search results (the checkout's pages, 404). Until launch no page is: a build
+// shows itself to search engines only with INDEX_SITE=on (set it in Netlify when the site goes live).
+type Props = {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+  theme?: "light" | "dark";
+  flush?: boolean;
+  footerTable?: boolean;
+};
+const {
+  title,
+  description = "Handgjorda smycken i återvunnet sterling silver av Tove Wätte i Järna. Ringar och hängen efter beställning, och workshops där du formar din egen ring.",
+  noindex = false,
+  theme = "light",
+  flush = false,
+  footerTable = false,
+} = Astro.props;
+const pageTitle = title ? `${title} | TO·W` : "TO·W | Silversmycken";
+const indexed = import.meta.env.INDEX_SITE === "on" && !noindex;
+// The page's one address, and the picture a shared link shows.
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL("/og.png", Astro.site).href;
+---
+
+<!doctype html>
+<html lang="sv" data-theme={theme}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    {!indexed && <meta name="robots" content="noindex, nofollow" />}
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="sv_SE" />
+    <meta property="og:site_name" content="TO·W" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    <!-- For the keyboard: past the header, straight to the page. Seen only when focused. -->
+    <a class="skip t-label mark mark--box" href="#innehall">Hoppa till innehållet</a>
+    <Header />
+    <div class:list={["page", { "page--flush": flush }]} id="innehall" tabindex="-1">
+      <slot />
+    </div>
+    <Footer table={footerTable} />
+    <CartDrawer />
+
+    <div class="debug-grid" aria-hidden="true">
+      <div class="debug-grid__baseline"></div>
+      <div class="debug-grid__columns container grid">
+        {Array.from({ length: 12 }, () => <span />)}
+      </div>
+    </div>
+
+    <script>
+      // "g" toggles the baseline + column overlay (dev aid; harmless in production).
+      document.addEventListener("keydown", (event) => {
+        const target = event.target as HTMLElement;
+        if (event.key !== "g" || target.closest("input, textarea, select")) return;
+        document.documentElement.toggleAttribute("data-debug-grid");
+      });
+
+      // Touch devices have no hover: mark photos in the middle band of the screen so they turn to colour.
+      if (matchMedia("(hover: none)").matches) {
+        const io = new IntersectionObserver(
+          (entries) => entries.forEach((e) => e.target.toggleAttribute("data-inview", e.isIntersecting)),
+          { rootMargin: "-38% 0px -38% 0px" },
+        );
+        document.querySelectorAll(".photo").forEach((el) => io.observe(el));
+      }
+    </script>
+  
+    <style>
+      /* The page, then the footer after it. */
+      .page {
+        position: relative;
+        z-index: var(--z-content);
+        min-height: 100svh;
+        padding-block-start: var(--header-height);
+        background: var(--color-bg);
+      }
+
+      .page--flush {
+        padding-block-start: 0;
+      }
+
+      /* Landed on by the skip link: no ring round the whole page. */
+      .page:focus {
+        outline: none;
+      }
+
+      /* Out of sight until the keyboard reaches it; then a button top left, over the header. */
+      .skip {
+        position: fixed;
+        z-index: calc(var(--z-header) + 1);
+        inset-block-start: var(--space-1);
+        inset-inline-start: var(--margin);
+        display: inline-flex;
+        align-items: center;
+        height: var(--space-5);
+        padding-inline: var(--space-3);
+        border-radius: var(--radius);
+        background: var(--color-fg);
+        color: var(--color-bg);
+        translate: 0 calc(-100% - var(--space-2));
+      }
+
+      .skip:focus-visible {
+        translate: 0 0;
+      }
+    </style>
+  </body>
+</html>

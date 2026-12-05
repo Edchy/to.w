@@ -1,4 +1,4 @@
-# TO.W — Agent Context
+# TO·W — Agent Context
 
 ## 1. Think Before Coding
 Don't assume. Don't hide confusion. Surface tradeoffs.
@@ -49,14 +49,16 @@ Plan → Verify inputs → Execute → Explain changes → Capture lessons
 
 ## Design Tokens — Non-Negotiable
 No hardcoded values for any repeatable visual pattern. Ever.
-- All colors, spacing, typography, border-radius, and shadows live in `tokens.css` as CSS variables.
+- All colors, spacing, typography, border-radius, and shadows live in `src/styles/tokens.css` as CSS variables.
 - If a value appears more than once, it gets a token.
-- If a token doesn't exist for what you need, ask if you may create it in `tokens.css` — don't hardcode.
+- If a token doesn't exist for what you need, ask if you may create it in `src/styles/tokens.css` — don't hardcode.
 - Reference tokens like: `var(--color-brand-primary)`, never `#3B82F6`.
 - The only acceptable hardcoded values are one-off layout hacks that will never repeat.
 
 ## This Project
-- **Name:** TO.W
+- **Name:** TO·W (tovewatte.se)
 - **What it is:** A personal website for an artist.
 - **Tier:** Personal
 - **Stack:** Astro + TypeScript
+- **Purpose:** The live site for tovewatte.se (monochrome, φ-based system, heavy motion/WebGL) with a Stripe webshop. Netlify deploys `main` (repo `Edchy/to.w`) and builds a preview for every pull request; the Stripe key is a Netlify environment variable (test key for previews), locally in `.env`. The site before the revamp is the tag `old-site`.
+- **System:** baseline 8px, Fibonacci spacing tokens (`--space-N` = N baselines), √φ type scale, line-heights snapped with `round()`. Review at `/system/` (press `g` for the grid).

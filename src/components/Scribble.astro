@@ -1,0 +1,152 @@
+---
+/**
+ * A word written by hand with a pen: single strokes from the Hershey plotter font (futural), roughened
+ * (each letter leans, sits and sizes a little differently; the line wobbles) and smoothed into curves.
+ * It is written stroke by stroke as far as a "scribble:progress" event says (detail: 0–1), so the
+ * page's scroll holds the pen. Without motion it is simply there.
+ */
+import hershey from "hersheytext";
+import { smooth, viewBox, normalise, HAND_LINES, type Pt, type Strokes } from "../lib/pen";
+import { hands } from "../lib/hand";
+
+// word: which hand to use (its key in hand.ts and on /penna/).
+type Props = { text: string; word: string; class?: string };
+const { text, word, class: className } = Astro.props;
+
+// Seeded randomness: the same handwriting on every build.
+let seed = 11;
+const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const jitter = (n: number) => (rand() - 0.5) * 2 * n;
+
+const font = hershey.getFontData("futural");
+const ADVANCE = 1.68; // Hershey widths → coordinate units, as the library renders them
+const TRACKING = 4.5; // extra room between letters, in the same units (x-height ≈ 14)
+
+function plotter(): Strokes {
+  const strokes: Strokes = [];
+  let x = 0;
+  let line = 0;
+  for (const ch of text) {
+    // A new line: back to the start, a line further down.
+    if (ch === "\n") {
+      x = 0;
+      line++;
+      continue;
+    }
+    // A space: the font has none, so a gap of about an o's width.
+    if (ch === " ") {
+      x += 14 + jitter(1);
+      continue;
+    }
+    // The font has no å, ä, ö: the plain letter, with its ring or dots added by pen (below).
+    const [base, accent] = ch.normalize("NFD");
+    const glyph = font.getChar(base);
+    if (!glyph) continue;
+    const advance = glyph.width * ADVANCE;
+    // This letter's own slop: a lean, a hop off the line, a size.
+    const lean = jitter(0.07);
+    const hop = jitter(1.1);
+    const size = 1 + jitter(0.06);
+    const cx = x + advance / 2;
+    const cy = 15;
+    // In the glyph's own units: the x-height's top is at y 8, an a's middle at x 9.
+    const marks: Pt[][] =
+      accent === "\u030A"
+        ? [Array.from({ length: 13 }, (_, k) => [9 + 1.8 * Math.sin((k / 12) * 2 * Math.PI), 3.6 - 1.8 * Math.cos((k / 12) * 2 * Math.PI)] as Pt)]
+        : accent === "\u0308"
+          ? [[[6.4, 4], [7.6, 2.6]], [[10.6, 4], [11.8, 2.6]]]
+          : [];
+    const parts = glyph.d.split("M").filter(Boolean).map((part: string) =>
+      part
+        .replace("L", " ")
+        .trim()
+        .split(/\s+/)
+        .map((p: string) => p.split(",").map(Number) as Pt),
+    );
+    for (let pts of [...parts, ...marks]) {
+      // A dot (the i's, the !'s) is a tiny circle in the font: a pen makes a short tick there instead.
+      const xs = pts.map((p) => p[0]);
+      const ys = pts.map((p) => p[1]);
+      if (!marks.includes(pts) && Math.max(...xs) - Math.min(...xs) < 3 && Math.max(...ys) - Math.min(...ys) < 3) {
+        const dx = (Math.min(...xs) + Math.max(...xs)) / 2;
+        const dy = (Math.min(...ys) + Math.max(...ys)) / 2;
+        pts = [[dx - 0.7, dy + 0.7], [dx + 0.7, dy - 0.7]];
+      }
+      strokes.push(
+        pts.map(([px, py]) => {
+          const dx = (px - advance / 2) * size;
+          const dy = (py - cy) * size;
+          const rx = dx * Math.cos(lean) - dy * Math.sin(lean);
+          const ry = dx * Math.sin(lean) + dy * Math.cos(lean);
+          return [cx + rx + jitter(0.35), cy + line * 30 + ry + hop + jitter(0.35)] as Pt;
+        }),
+      );
+    }
+    x += advance + TRACKING + jitter(0.8);
+  }
+  return normalise(strokes, HAND_LINES[word] ?? 1);
+}
+
+// Tove's own hand when there is one; otherwise the plotter font, roughened.
+const strokes = hands[word] ?? plotter();
+const paths = strokes.map(smooth);
+---
+
+<svg class:list={["scribble", className]} data-scribble data-word={word} viewBox={viewBox(strokes)} role="img" aria-label={text}>
+  {paths.map((d) => <path d={d} />)}
+</svg>
+
+<script>
+  import { reduced } from "../lib/motion";
+  import { smooth, viewBox, handKey, type Strokes } from "../lib/pen";
+
+  document.querySelectorAll<SVGSVGElement>("[data-scribble]").forEach((svg) => {
+    // A hand written on /penna/ in this browser takes over until it is made permanent.
+    let mine: Strokes | null = null;
+    try {
+      mine = JSON.parse(localStorage.getItem(handKey(svg.dataset.word!)) ?? "null");
+    } catch {}
+    if (mine?.length) {
+      svg.setAttribute("viewBox", viewBox(mine));
+      svg.replaceChildren(...mine.map((s) => {
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", smooth(s));
+        return path;
+      }));
+    }
+    if (reduced) return;
+    // Each stroke gets its stretch of the pen's way (by length; a dot still takes a moment), and is
+    // drawn from the progress directly: no tweens, so scrolling back any speed always wipes it clean.
+    const strokes = [...svg.querySelectorAll("path")].map((path) => ({ path, len: path.getTotalLength(), start: 0 }));
+    let total = 0;
+    for (const s of strokes) {
+      s.start = total;
+      total += Math.max(s.len, 2);
+      s.path.style.strokeDasharray = `${s.len} ${s.len + 1}`;
+    }
+    const draw = (p: number) => {
+      const t = p * total;
+      for (const s of strokes) {
+        const local = Math.min(1, Math.max(0, (t - s.start) / Math.max(s.len, 2)));
+        s.path.style.strokeDashoffset = String(s.len * (1 - local));
+        // Hidden until the pen gets there: a round cap would leave a dot at length zero.
+        s.path.style.visibility = local > 0 ? "visible" : "hidden";
+      }
+    };
+    draw(0);
+    svg.addEventListener("scribble:progress", (e) => draw((e as CustomEvent<number>).detail));
+  });
+</script>
+
+<style>
+  .scribble {
+    display: block;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    /* In viewBox units (every hand is 36 tall): a felt-tip, not a hairline. */
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

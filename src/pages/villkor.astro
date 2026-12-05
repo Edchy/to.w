@@ -1,0 +1,113 @@
+---
+// The shop's terms: who sells, delivery, the 14 days to change your mind, faults. Linked from the
+// footer, the cart and Stripe's payment page.
+import Base from "../layouts/Base.astro";
+import { CONTACT_EMAIL, CONTACT_EMAIL_HREF } from "../config/site";
+import { formatPrice, shop } from "../config/shop";
+
+const seller = {
+  name: "Tove Wätte",
+  orgNumber: "871110-0266",
+  vatNumber: "SE871110026601",
+  address: "Östra Kallforsvägen 10A, 153 38 Järna",
+};
+---
+
+<Base title="Köpvillkor" description="Köpvillkor för smycken av Tove Wätte: leverans, ångerrätt, reklamation och kontakt.">
+  <main class="container terms flow">
+    <h1 class="t-title">Köpvillkor</h1>
+    <p class="t-lead">Det här gäller när du köper ett smycke här på sidan.</p>
+
+    <h2 class="t-h3">Säljare</h2>
+    <dl class="terms__seller t-body">
+      <dt class="t-label t-muted">Företag</dt>
+      <dd>{seller.name}, enskild firma</dd>
+      <dt class="t-label t-muted">Adress</dt>
+      <dd>{seller.address}</dd>
+      <dt class="t-label t-muted">E-post</dt>
+      <dd><a class="mark terms__link" href={CONTACT_EMAIL_HREF}>{CONTACT_EMAIL}</a></dd>
+      <dt class="t-label t-muted">Org.nr</dt>
+      <dd class="t-num">{seller.orgNumber}</dd>
+      <dt class="t-label t-muted">Momsreg.nr</dt>
+      <dd class="t-num">{seller.vatNumber}</dd>
+    </dl>
+
+    <h2 class="t-h3">Priser och betalning</h2>
+    <p class="t-body">
+      Priserna är i svenska kronor, inklusive moms. Frakten kostar {formatPrice(shop.shipping.amount)} per beställning.
+      Betalningen sker hos Stripe; jag ser aldrig dina kortuppgifter. Ett kvitto skickas till din e-post.
+    </p>
+
+    <h2 class="t-h3">Leverans</h2>
+    <p class="t-body">
+      Varje smycke görs för hand när du har beställt det. Det skickas inom två veckor, spårbart, till en adress i Sverige.
+      Blir det försenat hör jag av mig, och du kan då välja att häva köpet och få pengarna tillbaka.
+    </p>
+
+    <h2 class="t-h3">Ångerrätt</h2>
+    <p class="t-body">
+      Du har rätt att ångra ditt köp inom 14 dagar från den dag du tog emot smycket, utan att ange något skäl. Skriv till
+      <a class="mark terms__link" href={CONTACT_EMAIL_HREF}>{CONTACT_EMAIL}</a> och berätta att du ångrar dig; du kan också använda
+      <a class="mark terms__link" href="https://www.konsumentverket.se">Konsumentverkets ångerblankett</a>.
+    </p>
+    <p class="t-body">
+      Skicka sedan tillbaka smycket inom 14 dagar, oanvänt och väl förpackat. Du betalar returfrakten. Jag betalar tillbaka
+      priset och den frakt du betalade vid köpet inom 14 dagar från att du meddelade mig, men får vänta tills smycket har
+      kommit tillbaka. Har smycket använts mer än vad som behövs för att prova det kan jag dra av för värdeminskningen.
+    </p>
+    <p class="t-body">
+      Ångerrätten gäller inte smycken som görs efter dina egna önskemål, till exempel med gravyr, i egen design eller efter egna mått.
+    </p>
+
+    <h2 class="t-h3">Om något är fel</h2>
+    <p class="t-body">
+      Är smycket trasigt, fel eller inte som beskrivet har du rätt att reklamera i tre år. Skriv till mig så snart du
+      märker felet, gärna med en bild. Jag betalar returfrakten och lagar smycket, gör ett nytt eller betalar tillbaka.
+    </p>
+    <p class="t-body">
+      Kommer vi inte överens kan du vända dig till
+      <a class="mark terms__link" href="https://www.arn.se">Allmänna reklamationsnämnden</a>.
+    </p>
+
+    <h2 class="t-h3">Dina uppgifter</h2>
+    <p class="t-body">
+      Namn, adress, e-post och telefonnummer som du anger i kassan används bara för att skicka din beställning och höra av
+      mig om den, och sparas så länge bokföringslagen kräver. Betalningen hanteras av Stripe.
+    </p>
+  </main>
+</Base>
+
+<style>
+  .terms {
+    padding-block: var(--space-21);
+    max-width: var(--measure);
+  }
+
+  .terms h2 {
+    margin-block-start: var(--space-8);
+  }
+
+  /* Label and value side by side; on a narrow screen the value goes under its label. */
+  .terms__seller {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: var(--space-1) var(--space-3);
+    align-items: baseline;
+  }
+
+  @media (max-width: 30rem) {
+    .terms__seller {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+
+    .terms__seller dd {
+      margin-block-end: var(--space-2);
+    }
+  }
+
+  .terms__link {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>

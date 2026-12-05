@@ -1,0 +1,403 @@
+---
+// The site header: the mark and "Meny" (plus the cart once something is in it). It slides away while
+// you scroll down and comes back as soon as you scroll up. The menu is the whole screen: the pages as
+// huge words, each one bringing a photo of its own that follows the cursor.
+import { CONTACT_EMAIL, CONTACT_EMAIL_HREF, INSTAGRAM_HREF } from "../config/site";
+import { pagePhoto } from "../lib/pagePhotos";
+
+const path = Astro.url.pathname;
+// The page you're on doesn't bring its photo.
+const links = await Promise.all(
+  [
+    { href: "/smycken/", label: "Smycken" },
+    { href: "/workshop/", label: "Workshop" },
+    { href: "/om/", label: "Lite om mig" },
+    { href: INSTAGRAM_HREF, label: "Instagram", external: true },
+  ].map(async (link) => ({ ...link, photo: link.href === path ? undefined : await pagePhoto(link.href) })),
+);
+// The mark is the logo (public/logo.svg) drawn in place: Instrument Serif's T and W (their outlines,
+// y up, 1000 units an em), the ring as the O and the font's dot. Its box is the text's own line (one
+// em tall, the baseline 840 down), so it sits where the words "TO·W" in the serif did.
+const T = "M118 0Q103 0 103 11Q103 22 116 23L161 30Q181 33 188.0 40.5Q195 48 195 69V669Q195 683 189.0 689.0Q183 695 164 695Q127 695 91.0 663.0Q55 631 44 560L39 527Q37 514 25 514Q10 514 12 531L21 712Q23 735 39 735Q46 735 52.0 731.5Q58 728 72.5 724.0Q87 720 119 720H342Q374 720 388.5 724.0Q403 728 409.5 731.5Q416 735 422 735Q438 735 440 712L449 531Q451 514 436 514Q424 514 422 527L417 560Q407 631 371.0 663.0Q335 695 297 695Q278 695 272.0 689.0Q266 683 266 669V69Q266 48 273.5 40.5Q281 33 300 30L345 23Q358 22 358 11Q358 0 343 0Z";
+const W = "M432 -10Q428 -10 424.0 -7.0Q420 -4 418 6L341 316Q340 324 335.0 323.5Q330 323 328 316L242 6Q239 -4 235.5 -7.0Q232 -10 228 -10Q224 -10 219.5 -7.0Q215 -4 213 6L55 640Q48 668 39.5 679.0Q31 690 11 694L-4 697Q-18 700 -18 710Q-18 720 -3 720H158Q172 720 172 709Q172 700 157 697L146 695Q129 692 124.5 683.5Q120 675 125 653L243 165Q245 158 249.5 158.0Q254 158 256 165L301 328Q312 366 312.0 398.0Q312 430 302 469L260 640Q253 668 246.5 680.0Q240 692 229 694L214 697Q200 700 200 710Q200 720 215 720H352Q366 720 366 709Q366 700 351 697L340 695Q327 693 324.5 684.0Q322 675 327 653L361 510Q363 503 367.5 503.0Q372 503 374 510L410 632Q421 670 418.5 682.0Q416 694 407 695L396 697Q381 700 381 709Q381 720 395 720H490Q507 720 507 709Q507 699 490 697L479 696Q466 695 457.5 680.0Q449 665 439 631L401 500Q390 463 389.5 430.5Q389 398 398 359L443 171Q445 164 449.5 164.0Q454 164 455 171L570 632Q584 690 552 695L541 697Q526 700 526 710Q526 720 540 720H652Q669 720 669 709Q669 699 652 697L641 696Q628 695 618.5 680.5Q609 666 601 631L446 6Q444 -4 440.0 -7.0Q436 -10 432 -10Z";
+---
+
+<header class="header container" data-header>
+  <!-- The front page's wordmark in small: the serif with the ring for its O, its dot a jumping bean on hover. -->
+  <a class="header__mark mark" href="/" aria-label="TO·W, startsida"
+    ><svg class="header__logo" viewBox="0 -840 2156 1000" aria-hidden="true"
+      ><g transform="scale(1 -1)"><path d={T} /><path d={W} transform="translate(1475)" /></g
+      ><circle class="header__ring" cx="896.5" cy="-360.5" r="347.5" /><circle class="header__dot" cx="1396.5" cy="-368.5" r="52.5" /></svg
+    ></a
+  >
+  <div class="header__end">
+    <button class="t-label t-num header__cart mark tap" type="button" data-cart-open aria-haspopup="dialog" hidden>
+      Varukorg (<span data-cart-count>0</span>)
+    </button>
+    <button class="t-label mark tap" type="button" data-menu-open aria-haspopup="dialog" aria-controls="meny">Meny</button>
+  </div>
+</header>
+
+<dialog class="menu" id="meny" aria-label="Meny" data-menu data-theme="dark" tabindex="-1">
+  <img class="hover-photo" alt="" aria-hidden="true" data-menu-photo />
+  <div class="menu__bar container">
+    <!-- The same wordmark as the header's, in lime on the menu's ink. -->
+    <a class="header__mark menu__mark mark" href="/" aria-label="TO·W, startsida"
+      ><svg class="header__logo" viewBox="0 -840 2156 1000" aria-hidden="true"
+      ><g transform="scale(1 -1)"><path d={T} /><path d={W} transform="translate(1475)" /></g
+      ><circle class="header__ring" cx="896.5" cy="-360.5" r="347.5" /><circle class="header__dot" cx="1396.5" cy="-368.5" r="52.5" /></svg
+    ></a
+    >
+    <button class="t-label mark tap" type="button" data-menu-close>Stäng</button>
+  </div>
+  <nav class="menu__nav container" aria-label="Huvudmeny">
+    <ul role="list">
+      {links.map(({ href, label, photo, external }) => (
+        <li>
+          <a class="menu__link mark" href={href} data-photo={photo} aria-current={path.startsWith(href) ? "page" : undefined}>
+            <span class="menu__word">{label}</span>{external && <span class="menu__out" aria-hidden="true">↗</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <div class="menu__foot container t-label">
+    <a class="mark tap" href={CONTACT_EMAIL_HREF}>{CONTACT_EMAIL}</a>
+    <button class="t-num mark tap" type="button" data-cart-open>Varukorg <span data-cart-count>0</span></button>
+  </div>
+</dialog>
+
+<script>
+  import { count, onChange, open as openCart } from "../scripts/cart";
+  import { lenis } from "../lib/motion";
+  import { hoverPhoto } from "../lib/hoverPhoto";
+
+  const headerCart = document.querySelector<HTMLButtonElement>(".header__cart")!;
+  const render = () => {
+    const n = count();
+    document.querySelectorAll("[data-cart-count]").forEach((el) => (el.textContent = String(n)));
+    headerCart.hidden = n === 0;
+    headerCart.setAttribute("aria-label", `Varukorg, ${n} ${n === 1 ? "smycke" : "smycken"}`);
+  };
+  render();
+  onChange(render);
+
+  const menu = document.querySelector<HTMLDialogElement>("[data-menu]")!;
+  const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const close = () => {
+    if (!menu.open || menu.classList.contains("is-closing")) return;
+    if (still()) return menu.close();
+    menu.classList.add("is-closing");
+    menu.addEventListener(
+      "animationend",
+      () => {
+        menu.classList.remove("is-closing");
+        menu.close();
+      },
+      { once: true },
+    );
+  };
+  // The page stays where it is underneath.
+  document.querySelector("[data-menu-open]")!.addEventListener("click", () => {
+    lenis?.stop();
+    menu.showModal();
+    // Focus the menu itself, not its first link (which would show its focus ring on a click); the
+    // keyboard tabs on from there.
+    menu.focus();
+  });
+  menu.addEventListener("close", () => lenis?.start());
+  document.querySelector("[data-menu-close]")!.addEventListener("click", close);
+  menu.addEventListener("cancel", (e) => {
+    e.preventDefault();
+    close();
+  });
+  document.querySelectorAll("[data-cart-open]").forEach((el) =>
+    el.addEventListener("click", () => {
+      if (menu.open) menu.close();
+      openCart();
+    }),
+  );
+
+  // The photo of the word under the pointer follows it, a little behind; leaving the word lets it go.
+  hoverPhoto(menu, menu.querySelector<HTMLImageElement>("[data-menu-photo]")!);
+
+  // Away on the way down, back on the way up (and always at the top, and while it has focus).
+  const header = document.querySelector<HTMLElement>("[data-header]")!;
+  let lastY = scrollY;
+  addEventListener(
+    "scroll",
+    () => {
+      const y = scrollY;
+      const away = y > lastY && y > header.offsetHeight && !header.contains(document.activeElement);
+      header.classList.toggle("is-away", away);
+      lastY = y;
+      tone();
+    },
+    { passive: true },
+  );
+
+  // The header takes the theme of whatever lies under its middle: ink on paper, paper on ink. It sets
+  // its own data-theme, so the colour tokens swap and it eases over.
+  let toning = 0;
+  const tone = () => {
+    if (toning) return;
+    toning = requestAnimationFrame(() => {
+      toning = 0;
+      const y = header.offsetHeight / 2;
+      // Skip the header itself and anything without size (browser extensions add empty elements).
+      const under = document.elementsFromPoint(innerWidth / 2, y).find((el) => {
+        if (header.contains(el)) return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      });
+      const theme = under?.closest<HTMLElement>("[data-theme]")?.dataset.theme ?? "light";
+      if (header.dataset.theme !== theme) header.dataset.theme = theme;
+    });
+  };
+  tone();
+  addEventListener("resize", tone);
+</script>
+
+<style>
+  .header {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: var(--z-header);
+    height: var(--header-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--color-fg);
+    transition:
+      translate var(--duration-610) var(--ease-out),
+      color var(--duration-377) var(--ease-out),
+      background-color var(--duration-377) var(--ease-out);
+  }
+
+  /* The header is always see-through, on whatever lies under it (a photo, the page's text): each
+     word sits on a small pad of plain blur, no tint, so text passing under it smears out of the way. */
+  .header :is(.header__mark, .header__end > a, .header__end > button) {
+    margin-inline: calc(var(--space-1) * -1);
+    padding-inline: var(--space-1);
+    border-radius: var(--radius);
+    backdrop-filter: blur(var(--space-2));
+  }
+
+  /* The wordmark: the hero's (Instrument Serif, opened up a little), small, in the ink. Its hit area
+     reaches past the letters and the pad, the header's full height. */
+  .header__mark {
+    position: relative;
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    font-size: var(--type-2);
+    line-height: 1;
+    letter-spacing: var(--tracking-wordmark);
+    color: var(--color-fg);
+  }
+
+  /* Over something dark (the header's theme follows what lies under it), the ink would sink: lime. The
+     menu is always dark. */
+  .header[data-theme="dark"] .header__mark,
+  .menu__mark {
+    color: var(--bg-lime);
+  }
+
+  .header__mark::after {
+    content: "";
+    position: absolute;
+    inset-block: calc((var(--header-height) - 100%) / -2);
+    inset-inline: calc(var(--space-2) * -1);
+  }
+
+  .header__logo {
+    display: block;
+    height: 1em;
+    width: auto;
+    fill: currentColor;
+  }
+
+  /* One-off, in the drawing's units: the ring's band as on the front page (44 of the ring's 739). */
+  .header__ring {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 44;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .header__mark:hover .header__dot {
+      animation: hop var(--duration-610) var(--ease-out);
+    }
+  }
+
+  /* Up, and down again with a small bounce. */
+  @keyframes hop {
+    40% {
+      translate: 0 -40%;
+    }
+    70% {
+      translate: 0 6%;
+    }
+    100% {
+      translate: 0 0;
+    }
+  }
+
+  .header:global(.is-away) {
+    translate: 0 -100%;
+  }
+
+  .header__end {
+    display: flex;
+    gap: var(--space-3);
+  }
+
+  /* The cart: the word and the count in brackets ("Varukorg (2)"). */
+  .header__cart[hidden] {
+    display: none;
+  }
+
+  .header a,
+  .header button,
+  .menu__bar a,
+  .menu__bar button,
+  .menu__foot a,
+  .menu__foot button {
+    padding-block: var(--space-1);
+  }
+
+  /* ── The menu: the whole screen in ink, the pages as huge words. ── */
+  /* Focused itself when it opens (see the script): no ring round the whole screen. */
+  .menu:focus {
+    outline: none;
+  }
+
+  .menu {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    grid-template-rows: var(--header-height) 1fr auto;
+    background: var(--color-bg);
+    color: var(--color-fg);
+    overflow: hidden;
+  }
+
+  .menu[open] {
+    display: grid;
+    animation: menu-in var(--duration-610) var(--ease-out) both;
+  }
+
+  .menu:global(.is-closing) {
+    animation: menu-out var(--duration-377) var(--ease-in) both;
+  }
+
+  .menu::backdrop {
+    background: transparent;
+  }
+
+  /* It comes down like a blind, and goes back up. */
+  @keyframes menu-in {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+  }
+
+  @keyframes menu-out {
+    to {
+      clip-path: inset(0 0 100% 0);
+    }
+  }
+
+  .menu__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .menu__nav {
+    position: relative;
+    align-self: center;
+  }
+
+  /* Each link as wide as its word: hovered and clicked on the word itself. */
+  .menu__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-size: var(--size-display);
+    line-height: var(--lh-display);
+    letter-spacing: var(--tracking-display);
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    transition: color var(--duration-144) var(--ease-out);
+  }
+
+  /* Beside the word, centred on it (at the line's top it reached up into the row above). */
+  .menu__out {
+    font-size: var(--size-h2);
+    line-height: var(--lh-h2);
+  }
+
+  /* Each word rises into place, one after another. */
+  .menu__word {
+    display: inline-block;
+  }
+
+  .menu[open] .menu__word {
+    animation: word-in var(--duration-987) var(--ease-out) both;
+  }
+
+  .menu li:nth-child(2) .menu__word { animation-delay: 55ms; }
+  .menu li:nth-child(3) .menu__word { animation-delay: 110ms; }
+  .menu li:nth-child(4) .menu__word { animation-delay: 165ms; }
+
+  @keyframes word-in {
+    from {
+      translate: 0 61.8%;
+      opacity: 0;
+    }
+  }
+
+  /* Hovering one word quiets the others; the hovered one is marked (.mark, over its photo). */
+  .menu__nav ul:has(.menu__link:hover) .menu__link:not(:hover) {
+    color: var(--color-fg-muted);
+  }
+
+  .menu__link:hover {
+    position: relative;
+    z-index: 1;
+  }
+
+  .menu__link[aria-current="page"] .menu__word {
+    text-decoration: underline;
+    text-decoration-thickness: var(--border-hairline);
+    text-underline-offset: 0.12em;
+  }
+
+  .menu__foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding-block: var(--space-3) var(--space-5);
+    color: var(--color-fg-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .header {
+      transition: none;
+    }
+
+    .menu[open],
+    .menu[open] .menu__word,
+    .menu:global(.is-closing) {
+      animation: none;
+    }
+  }
+</style>
