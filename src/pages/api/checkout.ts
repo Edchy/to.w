@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import Stripe from "stripe";
+import { STRIPE_SECRET_KEY } from "astro:env/server";
 import { getProducts, isPurchasable } from "../../lib/catalog";
 import { isOneSize, shop, sizeLabel } from "../../config/shop";
 
@@ -49,7 +50,7 @@ export const POST: APIRoute = async ({ request, url }) => {
     });
   }
 
-  const secret = import.meta.env.STRIPE_SECRET_KEY;
+  const secret = STRIPE_SECRET_KEY;
   if (!secret) return json(500, { error: "Kassan är inte konfigurerad (STRIPE_SECRET_KEY saknas)." });
 
   const stripe = new Stripe(secret);
