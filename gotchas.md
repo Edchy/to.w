@@ -66,3 +66,9 @@ Sometimes Astro's dev server keeps serving an old `…astro?astro&type=style…`
 
 ## Astro: a page's scoped style can't place a child component's root
 `.parent > :first-child` in a page's `<style>` is scoped to the page, so it never matches the root of a child component (that root carries the child's scope, not the page's). The rule silently drops: on the Workshop study A, `<Details />` fell into one grid column of twelve, cramped, with a big gap beside it. Wrap the component in an element of the page's own (`<div class="x"><Details /></div>`) and place that, or check with a browser measurement, not just the CSS.
+
+## A changed `.env` needs a real restart of the dev server
+After `STRIPE_SECRET_KEY` was swapped for another account's, `astro dev` logged ".env changed, restarting server..." but the checkout API kept using the old key (2026-12-04: a test purchase landed in the old Stripe account, and I blamed the file). Stop and start the dev server after editing `.env`. To see which account a key belongs to without reading it: the Stripe checkout page's requests carry `acct_…`, the same id as in the dashboard's address.
+
+## SVG files: no `--` inside a comment
+A comment naming a token (`--logo-blue`) makes the file invalid XML: sharp refuses it and a browser shows nothing for it as an image. In an SVG file's comments, name the token without its dashes ("the logo blue").

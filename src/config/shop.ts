@@ -3,8 +3,8 @@ export const shop = {
   currency: "sek",
   /** Countries Stripe will accept a shipping address from (ISO codes). */
   shipToCountries: ["SE"] as const,
-  /** Shipping is undecided: one flat option. Set amount to 0 for free shipping. Whole kronor. */
-  shipping: { label: "Frakt inom Sverige", amount: 0 },
+  /** One flat, tracked option. Set amount to 0 for free shipping. Whole kronor. */
+  shipping: { label: "Spårbar frakt inom Sverige", amount: 56 },
   /** Most of one piece in one size per order — every piece is made by hand. */
   maxQuantity: 5,
 };

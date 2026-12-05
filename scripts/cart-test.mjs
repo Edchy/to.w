@@ -51,7 +51,7 @@ check("+ is disabled at 5", await inc.isDisabled());
 await drawer.locator("[data-dec]").first().click();
 check("− takes one off", (await cart())[0].qty === 4);
 const total = await drawer.innerText();
-check("the total is 4 × 950 kr", /3\s?800 kr/.test(total), total.replace(/\s+/g, " ").slice(-80));
+check("the total is 4 × 950 kr and 56 kr shipping", /3\s?856 kr/.test(total), total.replace(/\s+/g, " ").slice(-80));
 await drawer.locator("[data-cart-close]").click();
 
 // 3. The necklace from the front page's campaign card (one size).

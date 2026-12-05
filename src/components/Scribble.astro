@@ -64,11 +64,13 @@ function plotter(): Strokes {
         .map((p: string) => p.split(",").map(Number) as Pt),
     );
     for (let pts of [...parts, ...marks]) {
-      // The i's dot is a tiny circle in the font: a pen makes a short tick instead.
+      // A dot (the i's, the !'s) is a tiny circle in the font: a pen makes a short tick there instead.
       const xs = pts.map((p) => p[0]);
       const ys = pts.map((p) => p[1]);
       if (!marks.includes(pts) && Math.max(...xs) - Math.min(...xs) < 3 && Math.max(...ys) - Math.min(...ys) < 3) {
-        pts = [[3.4, 1.6], [4.8, 0.2]];
+        const dx = (Math.min(...xs) + Math.max(...xs)) / 2;
+        const dy = (Math.min(...ys) + Math.max(...ys)) / 2;
+        pts = [[dx - 0.7, dy + 0.7], [dx + 0.7, dy - 0.7]];
       }
       strokes.push(
         pts.map(([px, py]) => {

@@ -35,6 +35,7 @@ const catalog = Object.fromEntries(
       </dl>
       <p class="t-label cart__error" role="alert" data-cart-error></p>
       <button class="cart__checkout t-label mark mark--box" type="button" data-cart-checkout>Till kassan</button>
+      <p class="t-label t-muted"><a class="mark cart__terms" href="/villkor/">Köpvillkor</a></p>
     </footer>
   </div>
 
@@ -256,6 +257,11 @@ const catalog = Object.fromEntries(
     border-radius: var(--radius);
     background: var(--color-fg);
     color: var(--color-bg);
+  }
+
+  .cart__terms {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   .cart__checkout:disabled {

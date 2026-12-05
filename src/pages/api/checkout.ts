@@ -69,6 +69,7 @@ export const POST: APIRoute = async ({ request, url }) => {
         },
       ],
       phone_number_collection: { enabled: true },
+      custom_text: { submit: { message: `Genom att betala godkänner du [köpvillkoren](${url.origin}/villkor/).` } },
       success_url: `${url.origin}/kassa/tack/?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${url.origin}/kassa/avbruten/`,
     });
