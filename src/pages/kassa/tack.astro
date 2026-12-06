@@ -6,9 +6,11 @@ import Scribble from "../../components/Scribble.astro";
 <Base title="Tack för din beställning" noindex>
   <main class="container done flow">
     <h1><Scribble text="Tack!" word="tack" class="done__hand" /></h1>
-    <p class="t-lead" data-done-reveal>Nu tänds lågan i verkstan. Ditt smycke görs för hand, bara till dig.</p>
-    <p class="t-body" data-done-reveal>Ett kvitto är på väg till din e-post. Smycket packas för hand och skickas så snart det är färdigt.</p>
-    <p class="t-body" data-done-reveal><a class="mark" href="/smycken/">← Tillbaka till smyckena</a></p>
+    <p class="t-lead" data-done-reveal>Nu tänds lågan i verkstan. Jag sätter igång med ditt smycke.</p>
+    <!-- Sent or fetched: the order says which (api/order); until it has answered, and without it, sent. -->
+    <p class="t-body" data-done-reveal data-sent>Ett kvitto är på väg till din e-post (kommer det inte, titta i skräpposten). Smycket skickas inom två veckor, spårbart.</p>
+    <p class="t-body" data-done-reveal data-pickup hidden>Ett kvitto är på väg till din e-post (kommer det inte, titta i skräpposten). Smycket är klart inom två veckor. Då hör jag av mig, så bestämmer vi var i Järna du får det: hos mig, i ateljén, på ett kafé eller liknande, eller hemma hos dig om du bor nära och det går.</p>
+    <p data-done-reveal><a class="done__back t-label mark mark--box" href="/smycken/">← Tillbaka till smyckena</a></p>
   </main>
 </Base>
 
@@ -16,7 +18,17 @@ import Scribble from "../../components/Scribble.astro";
   import { clear } from "../../scripts/cart";
   import { gsap, dur, reduced } from "../../lib/motion";
   // Paid: the cart is done. Only when Stripe sent the visitor here with a session.
-  if (new URLSearchParams(location.search).has("session_id")) clear();
+  const session = new URLSearchParams(location.search).get("session_id");
+  if (session) {
+    clear();
+    fetch(`/api/order/?session_id=${encodeURIComponent(session)}`)
+      .then((res) => res.json())
+      .then((order) => {
+        document.querySelector<HTMLElement>("[data-sent]")!.hidden = order.pickup === true;
+        document.querySelector<HTMLElement>("[data-pickup]")!.hidden = order.pickup !== true;
+      })
+      .catch(() => {}); // the text for a sent order stays
+  }
 
   // The pen writes "Tack!", then the lines under it arrive one by one. Without motion it is simply there.
   if (!reduced) {
@@ -30,9 +42,9 @@ import Scribble from "../../components/Scribble.astro";
         ease: "power1.inOut",
         onUpdate: () => hand.dispatchEvent(new CustomEvent("scribble:progress", { detail: pen.p })),
       })
-      .from("[data-done-reveal]", {
-        opacity: 0,
-        y: 16,
+      .fromTo("[data-done-reveal]", { opacity: 0, y: 16 }, {
+        opacity: 1,
+        y: 0,
         duration: dur("--duration-610"),
         ease: "expo.out",
         stagger: dur("--duration-144"),
@@ -41,14 +53,56 @@ import Scribble from "../../components/Scribble.astro";
 </script>
 
 <style>
+  /* The one page in colour: the lime of the pay button the visitor just pressed. The page's ground is
+     var(--color-bg) (Base.astro); its colour is changed here, not its background, since a second
+     background rule only wins when its file happens to come last. */
+  :global(.page:has(.done)) {
+    --color-bg: var(--bg-lime);
+  }
+
   .done {
     padding-block: var(--space-21);
     max-width: var(--measure);
   }
 
-  /* The hand is 36 units tall: as tall as two lines of the title it stands in for. */
+  /* Her hand, as big as the page's width allows. */
   .done :global(.done__hand) {
-    height: var(--space-13);
+    height: clamp(var(--space-13), 26vw, var(--space-34));
     color: var(--logo-blue);
+  }
+
+  /* Where the page will animate, nothing of it is there before the animation: the HTML has it all (for
+     no script, and for less motion), and the script that would clear it runs after the first paint, so
+     it showed, went and came back. Each stroke turns itself visible as the pen reaches it
+     (Scribble.astro). Should the script never arrive, it all shows itself after a while. */
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .done :global(.done__hand) {
+      visibility: hidden;
+      animation: done-shown 0s calc(var(--duration-1597) * 5) forwards;
+    }
+
+    .done [data-done-reveal] {
+      opacity: 0;
+      animation: done-shown 0s calc(var(--duration-1597) * 5) forwards;
+    }
+  }
+
+  @keyframes done-shown {
+    to {
+      visibility: visible;
+      opacity: 1;
+    }
+  }
+
+  /* A button, so it isn't one more line of text, but a quiet one: an outline in ink. It keeps a blue
+     edge when it fills lime on the lime. */
+  .done__back {
+    --mark-border: var(--logo-blue);
+    display: inline-flex;
+    align-items: center;
+    height: var(--tap-min);
+    padding-inline: var(--space-2);
+    border: var(--border-hairline) solid var(--color-fg);
+    border-radius: var(--radius);
   }
 </style>
