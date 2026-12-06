@@ -76,7 +76,7 @@ export function buyerMail({ name, order, received, origin }: Regret) {
     `Mottaget ${received}. Så skickar du tillbaka smycket.`,
     "Du har ångrat ditt köp",
     [
-      p(`Hej ${esc(name)}, jag har tagit emot det.`),
+      p(`Hej ${esc(name)}, jag har tagit emot att du ångrar köpet. Här är ditt mottagningsbevis.`),
       facts([
         ["Mottaget", esc(received)],
         ["Det gäller", esc(order)],
