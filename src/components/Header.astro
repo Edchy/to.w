@@ -4,6 +4,7 @@
 // huge words, each one bringing a photo of its own that follows the cursor.
 import { CONTACT_EMAIL, CONTACT_EMAIL_HREF, INSTAGRAM_HREF } from "../config/site";
 import { pagePhoto } from "../lib/pagePhotos";
+import { T, W } from "../lib/wordmark";
 
 const path = Astro.url.pathname;
 // The page you're on doesn't bring its photo.
@@ -15,11 +16,8 @@ const links = await Promise.all(
     { href: INSTAGRAM_HREF, label: "Instagram", external: true },
   ].map(async (link) => ({ ...link, photo: link.href === path ? undefined : await pagePhoto(link.href) })),
 );
-// The mark is the logo (public/logo.svg) drawn in place: Instrument Serif's T and W (their outlines,
-// y up, 1000 units an em), the ring as the O and the font's dot. Its box is the text's own line (one
-// em tall, the baseline 840 down), so it sits where the words "TO·W" in the serif did.
-const T = "M118 0Q103 0 103 11Q103 22 116 23L161 30Q181 33 188.0 40.5Q195 48 195 69V669Q195 683 189.0 689.0Q183 695 164 695Q127 695 91.0 663.0Q55 631 44 560L39 527Q37 514 25 514Q10 514 12 531L21 712Q23 735 39 735Q46 735 52.0 731.5Q58 728 72.5 724.0Q87 720 119 720H342Q374 720 388.5 724.0Q403 728 409.5 731.5Q416 735 422 735Q438 735 440 712L449 531Q451 514 436 514Q424 514 422 527L417 560Q407 631 371.0 663.0Q335 695 297 695Q278 695 272.0 689.0Q266 683 266 669V69Q266 48 273.5 40.5Q281 33 300 30L345 23Q358 22 358 11Q358 0 343 0Z";
-const W = "M432 -10Q428 -10 424.0 -7.0Q420 -4 418 6L341 316Q340 324 335.0 323.5Q330 323 328 316L242 6Q239 -4 235.5 -7.0Q232 -10 228 -10Q224 -10 219.5 -7.0Q215 -4 213 6L55 640Q48 668 39.5 679.0Q31 690 11 694L-4 697Q-18 700 -18 710Q-18 720 -3 720H158Q172 720 172 709Q172 700 157 697L146 695Q129 692 124.5 683.5Q120 675 125 653L243 165Q245 158 249.5 158.0Q254 158 256 165L301 328Q312 366 312.0 398.0Q312 430 302 469L260 640Q253 668 246.5 680.0Q240 692 229 694L214 697Q200 700 200 710Q200 720 215 720H352Q366 720 366 709Q366 700 351 697L340 695Q327 693 324.5 684.0Q322 675 327 653L361 510Q363 503 367.5 503.0Q372 503 374 510L410 632Q421 670 418.5 682.0Q416 694 407 695L396 697Q381 700 381 709Q381 720 395 720H490Q507 720 507 709Q507 699 490 697L479 696Q466 695 457.5 680.0Q449 665 439 631L401 500Q390 463 389.5 430.5Q389 398 398 359L443 171Q445 164 449.5 164.0Q454 164 455 171L570 632Q584 690 552 695L541 697Q526 700 526 710Q526 720 540 720H652Q669 720 669 709Q669 699 652 697L641 696Q628 695 618.5 680.5Q609 666 601 631L446 6Q444 -4 440.0 -7.0Q436 -10 432 -10Z";
+// The mark is the logo drawn in place (lib/wordmark.ts): Instrument Serif's T and W, the ring as the O
+// and the font's dot, in the text's own line, so it sits where the words "TO·W" in the serif did.
 ---
 
 <header class="header container" data-header>
@@ -190,7 +188,7 @@ const W = "M432 -10Q428 -10 424.0 -7.0Q420 -4 418 6L341 316Q340 324 335.0 323.5Q
     position: relative;
     font-family: var(--font-display);
     font-weight: var(--weight-display);
-    font-size: var(--type-2);
+    font-size: var(--type-1);
     line-height: 1;
     letter-spacing: var(--tracking-wordmark);
     color: var(--color-fg);

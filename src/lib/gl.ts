@@ -1,16 +1,7 @@
 import * as THREE from "three";
-import { gsap, pointer, reduced } from "./motion";
+import { gsap, pointer } from "./motion";
 
-export const supportsWebGL = (() => {
-  try {
-    return !!document.createElement("canvas").getContext("webgl2");
-  } catch {
-    return false;
-  }
-})();
-
-/** Whether a prototype should run its WebGL layer at all. Otherwise the plain DOM stays. */
-export const canRun = supportsWebGL && !reduced;
+export { supportsWebGL, canRun } from "./webgl";
 
 /** A colour token resolved to sRGB 0–1 (the canvas 2D context converts oklch for us). */
 export function tokenColor(token: string): THREE.Color {
