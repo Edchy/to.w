@@ -42,9 +42,9 @@ import Scribble from "../../components/Scribble.astro";
         ease: "power1.inOut",
         onUpdate: () => hand.dispatchEvent(new CustomEvent("scribble:progress", { detail: pen.p })),
       })
-      .from("[data-done-reveal]", {
-        opacity: 0,
-        y: 16,
+      .fromTo("[data-done-reveal]", { opacity: 0, y: 16 }, {
+        opacity: 1,
+        y: 0,
         duration: dur("--duration-610"),
         ease: "expo.out",
         stagger: dur("--duration-144"),
@@ -71,16 +71,38 @@ import Scribble from "../../components/Scribble.astro";
     color: var(--logo-blue);
   }
 
-  /* A button, not one more line of text: blue as the footer's, keeping a blue edge when it fills lime on the lime. */
+  /* Where the page will animate, nothing of it is there before the animation: the HTML has it all (for
+     no script, and for less motion), and the script that would clear it runs after the first paint, so
+     it showed, went and came back. Each stroke turns itself visible as the pen reaches it
+     (Scribble.astro). Should the script never arrive, it all shows itself after a while. */
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .done :global(.done__hand) {
+      visibility: hidden;
+      animation: done-shown 0s calc(var(--duration-1597) * 5) forwards;
+    }
+
+    .done [data-done-reveal] {
+      opacity: 0;
+      animation: done-shown 0s calc(var(--duration-1597) * 5) forwards;
+    }
+  }
+
+  @keyframes done-shown {
+    to {
+      visibility: visible;
+      opacity: 1;
+    }
+  }
+
+  /* A button, so it isn't one more line of text, but a quiet one: an outline in ink. It keeps a blue
+     edge when it fills lime on the lime. */
   .done__back {
     --mark-border: var(--logo-blue);
     display: inline-flex;
     align-items: center;
-    height: var(--space-8);
-    padding-inline: var(--space-3);
-    border: var(--border-hairline) solid var(--logo-blue);
+    height: var(--tap-min);
+    padding-inline: var(--space-2);
+    border: var(--border-hairline) solid var(--color-fg);
     border-radius: var(--radius);
-    background: var(--logo-blue);
-    color: var(--mono-0);
   }
 </style>

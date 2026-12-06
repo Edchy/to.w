@@ -84,3 +84,6 @@ Samarbeten skipped `pointerdown` on `a`, and its headings are links most of a ca
 
 ## A page's own rule against Base's: right in dev, lost in the build
 The thank-you page set `.page`'s background from its own stylesheet with a selector as strong as Base.astro's (2026-12-06). The dev server loaded the page's styles last, so the lime showed; the build put Base's last, so it didn't, and only the dev server had been looked at. When a page changes something Base styles, change the token the rule reads (`--color-bg`), not the property, and look at the built site (`npm run build`, `npm run serve:dist`) before saying a style works.
+
+## What an animation will bring in shows first, then vanishes
+The thank-you page's HTML has the handwritten word and its lines whole (for no script and for less motion); the script that clears them before writing runs after the first paint, so they showed, went and came back (2026-12-06). Hide what will animate in CSS, where it will animate: `@media (prefers-reduced-motion: no-preference) and (scripting: enabled)`, with a late CSS fallback that shows it should the script never arrive. Then animate with `fromTo`, since `from` reads the hidden state as its end.
