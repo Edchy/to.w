@@ -2,6 +2,7 @@
 import { getImage } from "astro:assets";
 import { getProducts, isPurchasable } from "../lib/catalog";
 import { isOneSize, shop } from "../config/shop";
+import { CONTACT_EMAIL_HREF } from "../config/site";
 
 // The drawer's lookup table: what a cart line's id + size means on screen. Prices are display-only;
 // the checkout API reprices everything from the catalog.
@@ -35,6 +36,10 @@ const catalog = Object.fromEntries(
       </dl>
       <p class="t-label cart__error" role="alert" data-cart-error></p>
       <button class="cart__checkout t-label mark mark--box" type="button" data-cart-checkout>Till kassan</button>
+      <p class="t-label t-muted">
+        Hämta i Järna utan frakt: välj det i kassan. Utanför Sverige?
+        <a class="mark cart__terms" href={CONTACT_EMAIL_HREF}>Mejla mig</a>.
+      </p>
       <p class="t-label t-muted"><a class="mark cart__terms" href="/villkor/">Köpvillkor</a></p>
     </footer>
   </div>

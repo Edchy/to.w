@@ -68,8 +68,20 @@ export const POST: APIRoute = async ({ request, url }) => {
             fixed_amount: { amount: shop.shipping.amount * 100, currency: shop.currency },
           },
         },
+        {
+          shipping_rate_data: {
+            type: "fixed_amount",
+            display_name: shop.pickup.label,
+            fixed_amount: { amount: 0, currency: shop.currency },
+          },
+        },
       ],
       phone_number_collection: { enabled: true },
+      // Discount codes are made in Stripe's dashboard (a coupon, then a code for it).
+      allow_promotion_codes: true,
+      custom_fields: [
+        { key: "meddelande", label: { type: "custom", custom: "Meddelande till Tove" }, type: "text", optional: true },
+      ],
       custom_text: { submit: { message: `Genom att betala godkänner du [köpvillkoren](${url.origin}/villkor/).` } },
       success_url: `${url.origin}/kassa/tack/?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${url.origin}/kassa/avbruten/`,

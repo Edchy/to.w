@@ -34,14 +34,21 @@ const seller = {
 
     <h2 class="t-h3">Priser och betalning</h2>
     <p class="t-body">
-      Priserna är i svenska kronor, inklusive moms. Frakten kostar {formatPrice(shop.shipping.amount)} per beställning.
+      Priserna är i svenska kronor, inklusive moms. Frakten kostar {formatPrice(shop.shipping.amount)} per beställning;
+      hämtar du smycket hos mig i Järna kostar den inget.
       Betalningen sker hos Stripe; jag ser aldrig dina kortuppgifter. Ett kvitto skickas till din e-post.
     </p>
 
     <h2 class="t-h3">Leverans</h2>
     <p class="t-body">
-      Varje smycke görs för hand när du har beställt det. Det skickas inom två veckor, spårbart, till en adress i Sverige.
+      Varje smycke görs för hand när du har beställt det, och är unikt: det ser därför inte exakt ut som på bilderna.
+      Det skickas inom två veckor, spårbart, till en adress i Sverige.
       Blir det försenat hör jag av mig, och du kan då välja att häva köpet och få pengarna tillbaka.
+    </p>
+    <p class="t-body">
+      Väljer du att hämta smycket i Järna mejlar jag när det är klart, så bestämmer vi en tid.
+      Bor du utanför Sverige? Skriv till
+      <a class="mark terms__link" href={CONTACT_EMAIL_HREF}>{CONTACT_EMAIL}</a> så löser vi frakten.
     </p>
 
     <h2 class="t-h3">Ångerrätt</h2>

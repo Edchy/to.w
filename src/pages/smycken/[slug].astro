@@ -138,6 +138,7 @@ const facts = [
         ))}
       </dl>
       {p.body && <p class="t-hand-block ledger__note">{p.body}</p>}
+      <p class="t-label t-muted ledger__unique">Varje smycke görs för hand och är unikt. Det ser därför inte exakt ut som på bilderna.</p>
     </section>
 
   </main>
@@ -532,7 +533,8 @@ const facts = [
   }
 
   .ledger__list,
-  .ledger__note {
+  .ledger__note,
+  .ledger__unique {
     grid-column: 1 / -1;
   }
 
@@ -664,7 +666,8 @@ const facts = [
       grid-column: 3 / span 6;
     }
 
-    .ledger__list {
+    .ledger__list,
+    .ledger__unique {
       grid-column: 3 / span 6;
     }
 
