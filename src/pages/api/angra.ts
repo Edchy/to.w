@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
-import { RESEND_API_KEY } from "astro:env/server";
 import { CONTACT_EMAIL } from "../../config/site";
 import { buyerMail, sellerMail } from "../../lib/regretMail";
+import { canSend, send } from "../../lib/mail";
 
 export const prerender = false;
 
@@ -12,20 +12,8 @@ const clean = (value: unknown, max: number) => (typeof value === "string" ? valu
 
 /**
  * The withdrawal function (distansavtalslagen 2 kap. 10 a §): the buyer has confirmed that they withdraw.
- * Tove gets the message; the buyer gets a receipt stating when it came in. Both sent through Resend from
- * an address on the domain that only sends: a reply goes to the other party (reply_to).
+ * The buyer gets a receipt stating when it came in, Tove the message (lib/regretMail.ts).
  */
-const FROM = "Tove Wätte <butik@tovewatte.se>";
-
-async function send(mail: { to: string; reply_to: string; subject: string; text: string; html: string }) {
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: FROM, ...mail }),
-  });
-  if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
-}
-
 export const POST: APIRoute = async ({ request, url }) => {
   let body: Record<string, unknown>;
   try {
@@ -42,7 +30,7 @@ export const POST: APIRoute = async ({ request, url }) => {
   if (!name || !order || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return json(400, { error: "Fyll i namn, e-post och kvittonummer (eller vad du köpte)." });
   }
-  if (!RESEND_API_KEY) {
+  if (!canSend()) {
     return json(500, { error: `Det gick inte att skicka härifrån just nu. Skriv till ${CONTACT_EMAIL} att du ångrar köpet.` });
   }
 

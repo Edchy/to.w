@@ -19,6 +19,8 @@ const productSchema = () =>
     body: z.string().optional(),
     /** Shown in the "Nytt" section. */
     nytt: z.boolean().optional(),
+    /** Sold out: can't be bought; its page offers a waitlist instead (api/vantelista). */
+    slutsald: z.boolean().optional(),
   });
 
 const jewelry = defineCollection({

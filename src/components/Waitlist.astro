@@ -1,0 +1,122 @@
+---
+// A sold-out piece's waitlist: an e-mail address, sent to Tove's Gmail (api/vantelista), with a
+// confirmation to the address. When the piece is back she writes to everyone on it.
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+---
+
+<form class="wait flow" id="vantelista" data-wait data-piece={slug} novalidate>
+  <p class="t-h3">Slutsåld</p>
+  <p class="t-body" data-wait-fill>Lämna din e-post så mejlar jag dig när det finns igen.</p>
+  <div class="wait__row" data-wait-fill>
+    <label class="wait__field">
+      <span class="visually-hidden">Din e-post</span>
+      <input class="t-body" name="email" type="email" autocomplete="email" placeholder="Din e-post" required maxlength="200" />
+    </label>
+    <!-- For bots only: hidden from people and from screen readers. -->
+    <label class="wait__trap" aria-hidden="true">Webbplats <input name="website" tabindex="-1" autocomplete="off" /></label>
+    <button class="wait__btn t-label mark mark--box" type="submit">Meddela mig</button>
+  </div>
+  <p class="t-label t-muted" data-wait-fill>Jag använder adressen bara till det här.</p>
+  <p class="t-body" data-wait-done hidden>Tack! Du står på väntelistan. En bekräftelse är på väg till din e-post.</p>
+  <p class="t-body wait__error" role="alert" data-wait-error></p>
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>("[data-wait]").forEach((form) => {
+    const btn = form.querySelector<HTMLButtonElement>("button")!;
+    const error = form.querySelector<HTMLElement>("[data-wait-error]")!;
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      error.textContent = "";
+      const email = form.querySelector<HTMLInputElement>('[name="email"]')!;
+      if (!email.checkValidity()) {
+        error.textContent = "Skriv en e-postadress.";
+        email.focus();
+        return;
+      }
+      const label = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Skickar…";
+      try {
+        const res = await fetch("/api/vantelista/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...Object.fromEntries(new FormData(form)), piece: form.dataset.piece }),
+        });
+        const body = await res.json();
+        if (!res.ok) throw new Error(body.error);
+        form.querySelectorAll<HTMLElement>("[data-wait-fill]").forEach((el) => (el.hidden = true));
+        form.querySelector<HTMLElement>("[data-wait-done]")!.hidden = false;
+      } catch (e) {
+        error.textContent = e instanceof Error && e.message ? e.message : "Det gick inte att skicka. Försök igen.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = label;
+      }
+    });
+  });
+</script>
+
+<style>
+  .wait {
+    padding-block-start: var(--space-2);
+    border-block-start: var(--border-hairline) solid var(--color-rule);
+  }
+
+  .wait__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .wait__field {
+    flex: 1 1 14rem;
+  }
+
+  .wait__field input {
+    width: 100%;
+    height: var(--space-8);
+    padding-inline: var(--space-2);
+    border: var(--border-hairline) solid var(--color-rule-strong);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+  }
+
+  .wait__field input:focus-visible {
+    outline: var(--border-hairline) solid var(--color-focus);
+    border-color: var(--color-focus);
+  }
+
+  /* Off the screen, not display: none, which some bots skip. */
+  .wait__trap {
+    position: absolute;
+    left: -100vw;
+  }
+
+  .wait__btn {
+    height: var(--space-8);
+    padding-inline: var(--space-3);
+    border-radius: var(--radius);
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
+
+  .wait__btn:disabled {
+    background: var(--color-fg-muted);
+    cursor: progress;
+  }
+
+  .wait__error {
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius);
+    background: var(--bg-tomato);
+    color: var(--color-fg);
+  }
+
+  .wait__error:empty {
+    display: none;
+  }
+</style>

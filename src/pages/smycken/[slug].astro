@@ -7,6 +7,7 @@
 // exhibition is a grid, two photos a row; a tap on one opens them all full screen, to swipe through.
 import Base from "../../layouts/Base.astro";
 import SizePicker from "../../components/SizePicker.astro";
+import Waitlist from "../../components/Waitlist.astro";
 import { getLabProducts, type LabProduct } from "../../lib/data";
 import { getProducts, isPurchasable } from "../../lib/catalog";
 import { morphName } from "../../lib/colours";
@@ -85,6 +86,8 @@ const facts = [
               <button class="buy__btn t-label mark mark--box" type="submit">Lägg i varukorgen</button>
             </div>
           </form>
+        ) : p.soldOut ? (
+          <Waitlist slug={p.slug} />
         ) : (
           <div class="buy__row">
             <p class="t-h3 t-num">{p.price}</p>
