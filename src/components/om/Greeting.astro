@@ -23,9 +23,14 @@ import { greeting } from "../../data/om";
     font-weight: var(--weight-display);
   }
 
+  /* Each line rises from behind its own edge (overflow hidden). The edge is lowered by a descender's
+     depth, and the line given that much back, so the j's tail isn't cut and the lines don't move. */
   .greeting__line {
+    --descender: 0.25em;
     display: block;
     overflow: hidden;
+    padding-block-end: var(--descender);
+    margin-block-end: calc(var(--descender) * -1);
   }
 
   .greeting__line > span {

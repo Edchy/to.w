@@ -53,4 +53,4 @@ export async function getProducts(): Promise<Product[]> {
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
-export const isPurchasable = (product: Product) => typeof product.price === "number" && product.price > 0;
+export const isPurchasable = (product: Product) => typeof product.price === "number" && product.price > 0 && !product.slutsald;

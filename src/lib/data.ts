@@ -24,6 +24,8 @@ export type LabProduct = {
   year: string;
   /** Flagged as new ("nytt" in the data): shown under Nyheter. */
   isNew: boolean;
+  /** Sold out ("slutsald" in the data): "Slutsåld" where the price is, a waitlist on its page. */
+  soldOut: boolean;
 };
 
 const clean = (value?: string) => (value && value.trim() !== "tba" ? value.trim() : "");
@@ -40,7 +42,7 @@ export async function getLabProducts(width = 1200): Promise<LabProduct[]> {
           slug: p.slug,
           title: p.title,
           kind: p.kind ?? "",
-          price: p.price ? formatPrice(p.price) : "Pris kommer",
+          price: p.slutsald ? "Slutsåld" : p.price ? formatPrice(p.price) : "Pris kommer",
           src: first.src,
           width: Number(first.attributes.width),
           height: Number(first.attributes.height),
@@ -57,6 +59,7 @@ export async function getLabProducts(width = 1200): Promise<LabProduct[]> {
           technique: clean(p.technique),
           design: clean(p.design),
           sizes: p.sizes,
+          soldOut: Boolean(p.slutsald),
           year: p.date.slice(0, 4),
           isNew: Boolean(p.nytt),
         };

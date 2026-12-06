@@ -23,7 +23,7 @@ type Item = {
   people: { name: string; href: string }[];
   parts: Part[];
   /** The piece the card sells: its price (from the catalog) and the cart button. */
-  buy?: { price: string; note?: string; piece: string };
+  buy?: { price: string; note?: string; piece: string; soldOut?: boolean };
   more?: { label: string; href: string };
   media: Media[];
 };
@@ -45,7 +45,9 @@ const items: Item[] = [
     words: current.title.map((w) => ({ text: w.replaceAll("*", ""), italic: w.startsWith("*") })),
     people: [current.partner],
     parts: split(current.story, [current.partner]),
-    buy: { price: formatPrice(piece.price), note: current.priceNote, piece: piece.slug },
+    buy: piece.slutsald
+      ? { price: "Slutsåld", piece: piece.slug, soldOut: true }
+      : { price: formatPrice(piece.price), note: current.priceNote, piece: piece.slug },
     media: current.photos,
   },
   ...history.map((c) => ({
@@ -161,7 +163,11 @@ const NEXT = icon("M2 8h12M9 3l5 5-5 5");
               {item.buy && (
                 <div class="sam__buy">
                   <p><span class="t-h3 t-num">{item.buy.price}</span>{item.buy.note && <span class="sam__quiet"> {item.buy.note}</span>}</p>
-                  <button class="sam__btn t-body mark mark--box" type="button" data-add-piece={item.buy.piece}>Lägg i varukorgen</button>
+                  {item.buy.soldOut ? (
+                    <a class="sam__btn t-body mark mark--box" href={`/smycken/${item.buy.piece}/#vantelista`}>Väntelista</a>
+                  ) : (
+                    <button class="sam__btn t-body mark mark--box" type="button" data-add-piece={item.buy.piece}>Lägg i varukorgen</button>
+                  )}
                 </div>
               )}
               {item.more && <a class="t-label sam__more mark tap" href={item.more.href} target="_blank" rel="noopener noreferrer">{item.more.label}</a>}
