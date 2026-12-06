@@ -105,6 +105,7 @@ import { T, W } from "../lib/wordmark";
   import { gsap } from "../lib/motion";
   import { canRun } from "../lib/webgl";
   import { stampPen } from "../lib/stamp";
+  import { heroSeen, markHeroSeen, RESTAMP } from "../lib/heroSeen";
 
   const hero = document.querySelector<HTMLElement>("[data-hero]")!;
   const backdrop = document.querySelector<HTMLElement>("[data-backdrop]")!;
@@ -143,18 +144,25 @@ import { T, W } from "../lib/wordmark";
     const drawStamp = stampPen(stampEl);
     const scribbleEl = hero.querySelector<SVGSVGElement>(".hero__scribble");
     const pen = { words: 0, stamp: 0 };
-    const play = gsap.timeline({ delay: 0.377 });
-    // In the drawing's units: from about a letter's width out.
-    play.from("[data-logo-t]", { x: -700, opacity: 0, duration: 0.987, ease: "expo.out" }, 0);
-    play.from("[data-logo-w]", { x: 700, opacity: 0, duration: 0.987, ease: "expo.out" }, 0);
-    if (scribbleEl)
-      play.to(pen, {
-        words: 1,
-        duration: 1.597,
-        ease: "none",
-        onUpdate: () => scribbleEl.dispatchEvent(new CustomEvent("scribble:progress", { detail: pen.words })),
-      }, 0.61);
-    play.to(pen, { stamp: 1, duration: 4.181, ease: "none", onUpdate: () => drawStamp(pen.stamp) }, ">0.233");
+    // Seen before in this tab: the mark and the words stand, and the hallmark is struck again, quickly.
+    if (heroSeen) {
+      drawStamp(0);
+      document.fonts.ready.then(() => scribbleEl?.dispatchEvent(new CustomEvent("scribble:progress", { detail: 1 })));
+      gsap.to(pen, { stamp: 1, duration: RESTAMP, delay: 0.377, ease: "none", onUpdate: () => drawStamp(pen.stamp) });
+    } else {
+      const play = gsap.timeline({ delay: 0.377, onComplete: markHeroSeen });
+      // In the drawing's units: from about a letter's width out.
+      play.from("[data-logo-t]", { x: -700, opacity: 0, duration: 0.987, ease: "expo.out" }, 0);
+      play.from("[data-logo-w]", { x: 700, opacity: 0, duration: 0.987, ease: "expo.out" }, 0);
+      if (scribbleEl)
+        play.to(pen, {
+          words: 1,
+          duration: 1.597,
+          ease: "none",
+          onUpdate: () => scribbleEl.dispatchEvent(new CustomEvent("scribble:progress", { detail: pen.words })),
+        }, 0.61);
+      play.to(pen, { stamp: 1, duration: 4.181, ease: "none", onUpdate: () => drawStamp(pen.stamp) }, ">0.233");
+    }
 
     // A press on the ring: its dot jumps almost to the top of the screen and falls back, bouncing.
     const dot = hero.querySelector<SVGCircleElement>("[data-logo-dot]")!;
