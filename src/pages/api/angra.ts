@@ -70,7 +70,11 @@ export const POST: APIRoute = async ({ request }) => {
     });
   } catch (error) {
     console.error("[angra]", error);
-    return json(502, { error: `Det gick inte att skicka. Försök igen, eller skriv till ${CONTACT_EMAIL} att du ångrar köpet.` });
+    // detail: Resend's own answer (never the key), for whoever looks at the response when it fails.
+    return json(502, {
+      error: `Det gick inte att skicka. Försök igen, eller skriv till ${CONTACT_EMAIL} att du ångrar köpet.`,
+      detail: error instanceof Error ? error.message.slice(0, 300) : "",
+    });
   }
   return json(200, { ok: true, received });
 };
