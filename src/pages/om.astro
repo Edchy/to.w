@@ -1,80 +1,192 @@
 ---
-// Om: the greeting; then the portrait beside her story, a paragraph at a time.
+// Om: the greeting, big; then her story in colours. Each paragraph is a chapter a screen tall, with
+// a ground of its own from the room's palette that floods in as you reach it (ochre, tomato, pink,
+// lime), while the portrait stays beside them (on a wide screen), cut into the room's shapes, changing
+// with each: arch, circle, blob, arch. The last chapter, on lime, is signed by hand in blue, the pen
+// held by the scroll. Without motion the grounds still turn; the signature is simply there.
 import "lenis/dist/lenis.css";
 import { Image } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import Greeting from "../components/om/Greeting.astro";
+import Scribble from "../components/Scribble.astro";
 import { CONTACT_EMAIL_HREF } from "../config/site";
 import { intro, casting, recycled, closing } from "../data/om";
 import portrait from "../assets/img/om/portrait.avif";
+
+const chapters = [
+  { text: intro, ground: "ochre", shape: "arch" },
+  { text: casting, ground: "tomato", shape: "circle" },
+  { text: recycled, ground: "pink", shape: "blob" },
+];
 ---
 
 <Base title="Om" description="Om Tove Wätte: handgjorda smycken i återvunnet silver, från Järna.">
-  <main class="spreads">
+  <main class="om">
     <Greeting />
 
-    <section class="container spreads__list">
-      <div class="spread">
-        <figure class="spread__photo photo-reveal">
-          <Image class="photo" src={portrait} alt="Tove Wätte håller händerna framför ansiktet och bär flera silverringar." widths={[600, 1200]} sizes="(min-width: 768px) 40vw, 100vw" />
-        </figure>
-        <div class="spread__text">
-          <p class="t-lead">{intro}</p>
-          <p class="t-lead">{casting}</p>
-          <p class="t-lead">{recycled}</p>
-          <p class="t-lead">{closing.before}<a class="mark" href={CONTACT_EMAIL_HREF}>{closing.link}</a>{closing.after}</p>
+    <section class="story container" data-story data-ground="ochre" data-shape="arch">
+      <figure class="story__photo">
+        <Image src={portrait} alt="Tove Wätte håller händerna framför ansiktet och bär flera silverringar." widths={[600, 1200]} sizes="(min-width: 768px) 40vw, 100vw" />
+      </figure>
+      <div class="story__chapters">
+        {chapters.map((c) => (
+          <div class="story__chapter" data-chapter={c.ground} data-chapter-shape={c.shape}>
+            <p class="story__text">{c.text}</p>
+          </div>
+        ))}
+        <div class="story__chapter" data-chapter="lime" data-chapter-shape="arch">
+          <p class="story__text">{closing.before}<a href={CONTACT_EMAIL_HREF}>{closing.link}</a>{closing.after}</p>
+          <Scribble text="Tove" word="tove" class="story__sign" />
         </div>
       </div>
     </section>
   </main>
 </Base>
 
+<script>
+  import { gsap, ScrollTrigger, reduced } from "../lib/motion";
+
+  // The ground and the portrait's shape follow the chapter in the middle of the screen.
+  const story = document.querySelector<HTMLElement>("[data-story]")!;
+  document.querySelectorAll<HTMLElement>("[data-chapter]").forEach((chapter) => {
+    ScrollTrigger.create({
+      trigger: chapter,
+      start: "top 55%",
+      end: "bottom 55%",
+      onToggle: (self) => {
+        if (!self.isActive) return;
+        story.dataset.ground = chapter.dataset.chapter;
+        story.dataset.shape = chapter.dataset.chapterShape;
+      },
+    });
+  });
+
+  // The signature: the scroll holds the pen, from when it comes up the screen until it is well up.
+  if (!reduced) {
+    const hand = document.querySelector(".story__sign")!;
+    const pen = { p: 0 };
+    gsap.to(pen, {
+      p: 1,
+      ease: "none",
+      onUpdate: () => hand.dispatchEvent(new CustomEvent("scribble:progress", { detail: pen.p })),
+      scrollTrigger: { trigger: hand, start: "top 85%", end: "top 45%", scrub: true },
+    });
+  }
+</script>
+
 <style>
-  .spreads {
+  .om {
     padding-block: var(--space-13) var(--space-21);
   }
 
-  .spreads__list {
-    padding-block-start: var(--space-21);
-  }
-
-  .spread {
+  /* The ground, and the ink to read on it: black on ochre, tomato and pink; the logo's blue on lime
+     (as on the front page's banner). */
+  .story {
+    --story-bg: var(--bg-ochre);
+    --story-fg: var(--mono-6);
     display: grid;
     grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
     column-gap: var(--gutter);
-    row-gap: var(--space-8);
-    align-items: start;
+    margin-block-start: var(--space-13);
+    background: var(--story-bg);
+    color: var(--story-fg);
+    transition:
+      background-color var(--duration-987) var(--ease-out),
+      color var(--duration-987) var(--ease-out);
   }
 
-  :where(.spread > *) {
+  .story[data-ground="tomato"] {
+    --story-bg: var(--bg-tomato);
+  }
+
+  .story[data-ground="pink"] {
+    --story-bg: var(--bg-pink);
+  }
+
+  .story[data-ground="lime"] {
+    --story-bg: var(--bg-lime);
+    --story-fg: var(--logo-blue);
+  }
+
+  /* The portrait in the room's shapes (as Samarbeten's photos): the corners move from one to the next. */
+  .story__photo {
     grid-column: 1 / -1;
+    margin-block-start: var(--space-8);
+    overflow: hidden;
+    aspect-ratio: 1 / 1.2;
+    border-radius: 50% 50% 0 0 / 38% 38% 0 0;
+    transition: border-radius var(--duration-987) var(--ease-out);
   }
 
-  .spread__photo img {
+  .story[data-shape="circle"] .story__photo {
+    border-radius: var(--radius-round);
+  }
+
+  .story[data-shape="blob"] .story__photo {
+    border-radius: 63% 37% 54% 46% / 55% 48% 52% 45%;
+  }
+
+  .story__photo img {
     display: block;
     width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 5;
+    height: 100%;
     object-fit: cover;
   }
 
-  .spread__text {
-    display: grid;
-    row-gap: var(--space-5);
+  .story__chapters {
+    grid-column: 1 / -1;
   }
 
-  .spread__text a {
+  /* A chapter a screen tall (most of one on a phone), its words in the middle of it. */
+  .story__chapter {
+    display: grid;
+    align-content: center;
+    gap: var(--space-5);
+    min-height: 80svh;
+    padding-block: var(--space-8);
+  }
+
+  .story__text {
+    font-size: var(--type-2);
+    line-height: round(up, calc(var(--type-2) * var(--leading-text)), var(--baseline));
+    max-width: var(--measure);
+  }
+
+  .story__text a {
     text-decoration: underline;
     text-underline-offset: var(--space-1);
   }
 
+  /* Her signature, big, in the ink of its ground, a little askew. */
+  .story :global(.story__sign) {
+    height: var(--space-13);
+    rotate: -4deg;
+  }
+
   @media (min-width: 768px) {
-    .spread__photo {
-      grid-column: 1 / span 5;
+    /* The portrait stays in the middle of the screen beside the chapters as they go by. */
+    .story__photo {
+      grid-column: 2 / span 4;
+      grid-row: 1;
+      position: sticky;
+      top: calc(50svh - min(30svh, 20vw));
+      align-self: start;
+      width: auto;
+      max-height: 60svh;
+      margin-block: var(--space-13);
     }
 
-    .spread__text {
+    .story__chapters {
       grid-column: 7 / span 5;
+      grid-row: 1;
+    }
+
+    .story__chapter {
+      min-height: 100svh;
+    }
+
+    .story :global(.story__sign) {
+      height: var(--space-21);
     }
   }
 </style>
