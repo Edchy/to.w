@@ -17,6 +17,9 @@ const json = (status: number, body: Record<string, unknown>) =>
  * The browser only says WHAT it wants (id, size, quantity); names and prices come from the catalog here.
  */
 export const POST: APIRoute = async ({ request, url }) => {
+  // The arrow back on Stripe's page leads to the page the visitor came from; the cart is still in their browser.
+  const referer = request.headers.get("referer") ?? "";
+  const back = URL.canParse(referer) && new URL(referer).origin === url.origin ? new URL(referer).pathname : "/smycken/";
   let lines: RequestLine[];
   try {
     const body = await request.json();
@@ -85,7 +88,7 @@ export const POST: APIRoute = async ({ request, url }) => {
         submit: { message: `Genom att betala godkänner du [köpvillkoren](${url.origin}/villkor/).` },
       },
       success_url: `${url.origin}/kassa/tack/?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${url.origin}/kassa/avbruten/`,
+      cancel_url: `${url.origin}${back}`,
     });
     return json(200, { url: session.url });
   } catch (error) {
