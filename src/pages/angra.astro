@@ -19,12 +19,13 @@ import { CONTACT_EMAIL, CONTACT_EMAIL_HREF, SELLER } from "../config/site";
           <input class="t-body" name="name" autocomplete="name" required maxlength="200" />
         </label>
         <label class="regret__field">
-          <span class="t-label t-muted">E-post (dit mottagningsbeviset skickas)</span>
+          <span class="t-label t-muted">Din e-post (samma som när du handlade)</span>
           <input class="t-body" name="email" type="email" autocomplete="email" required maxlength="200" />
         </label>
         <label class="regret__field">
-          <span class="t-label t-muted">Vilken beställning? Kvittonumret, eller vad du köpte och när</span>
-          <textarea class="t-body" name="order" rows="3" required maxlength="1000"></textarea>
+          <span class="t-label t-muted">Kvittonummer</span>
+          <input class="t-body" name="order" required maxlength="1000" aria-describedby="order-hint" />
+          <span class="t-label t-muted" id="order-hint">Står överst i kvittot du fick på mejlen. Hittar du det inte, skriv vad du köpte.</span>
         </label>
         <!-- For bots only: hidden from people and from screen readers. -->
         <label class="regret__trap" aria-hidden="true">Webbplats <input name="website" tabindex="-1" autocomplete="off" /></label>
@@ -33,8 +34,7 @@ import { CONTACT_EMAIL, CONTACT_EMAIL_HREF, SELLER } from "../config/site";
 
       <!-- 2. The explicit confirmation, so no one withdraws by mistake. -->
       <div class="flow" data-step="confirm" hidden>
-        <p class="t-body">Du ångrar köpet för <strong data-show="name"></strong>:</p>
-        <p class="t-body regret__order" data-show="order"></p>
+        <p class="t-body">Du, <strong data-show="name"></strong>, ångrar köpet: <strong data-show="order"></strong>.</p>
         <p class="t-body">Mottagningsbeviset skickas till <strong data-show="email"></strong>.</p>
         <div class="regret__actions">
           <button class="regret__btn t-label mark mark--box" type="button" data-send>Bekräfta: jag ångrar köpet</button>
@@ -114,8 +114,7 @@ import { CONTACT_EMAIL, CONTACT_EMAIL_HREF, SELLER } from "../config/site";
     gap: var(--space-1);
   }
 
-  .regret__field input,
-  .regret__field textarea {
+  .regret__field input {
     width: 100%;
     min-height: var(--tap-min);
     padding: var(--space-1) var(--space-2);
@@ -124,11 +123,7 @@ import { CONTACT_EMAIL, CONTACT_EMAIL_HREF, SELLER } from "../config/site";
     background: var(--color-bg);
   }
 
-  .regret__field textarea {
-    resize: vertical;
-  }
-
-  .regret__field :focus-visible {
+  .regret__field input:focus-visible {
     outline: var(--border-hairline) solid var(--color-focus);
     border-color: var(--color-focus);
   }
@@ -163,10 +158,6 @@ import { CONTACT_EMAIL, CONTACT_EMAIL_HREF, SELLER } from "../config/site";
   .regret__link {
     text-decoration: underline;
     text-underline-offset: 0.2em;
-  }
-
-  .regret__order {
-    white-space: pre-line;
   }
 
   .regret__error:empty {
