@@ -1,16 +1,9 @@
 ---
-// The shop's terms: who sells, delivery, the 14 days to change your mind, faults. Linked from the
-// footer, the cart and Stripe's payment page.
+// The shop's terms: who sells, ordering, delivery, the 14 days to change your mind (and the page to do it,
+// /angra/), faults, personal data. Linked from the footer, the cart and Stripe's payment page.
 import Base from "../layouts/Base.astro";
-import { CONTACT_EMAIL, CONTACT_EMAIL_HREF } from "../config/site";
+import { CONTACT_EMAIL, CONTACT_EMAIL_HREF, SELLER as seller } from "../config/site";
 import { formatPrice, shop } from "../config/shop";
-
-const seller = {
-  name: "Tove Wätte",
-  orgNumber: "871110-0266",
-  vatNumber: "SE871110026601",
-  address: "Östra Kallforsvägen 10A, 153 38 Järna",
-};
 ---
 
 <Base title="Köpvillkor" description="Köpvillkor för smycken av Tove Wätte: leverans, ångerrätt, reklamation och kontakt.">
@@ -26,11 +19,23 @@ const seller = {
       <dd>{seller.address}</dd>
       <dt class="t-label t-muted">E-post</dt>
       <dd><a class="mark terms__link" href={CONTACT_EMAIL_HREF}>{CONTACT_EMAIL}</a></dd>
+      {seller.phone && (
+        <>
+          <dt class="t-label t-muted">Telefon</dt>
+          <dd class="t-num">{seller.phone}</dd>
+        </>
+      )}
       <dt class="t-label t-muted">Org.nr</dt>
       <dd class="t-num">{seller.orgNumber}</dd>
       <dt class="t-label t-muted">Momsreg.nr</dt>
       <dd class="t-num">{seller.vatNumber}</dd>
     </dl>
+
+    <h2 class="t-h3">Beställning</h2>
+    <p class="t-body">
+      När du har betalat får du ett kvitto till din e-post. Det är din orderbekräftelse: där står vad du köpt, vad det
+      kostade och vart smycket ska. Stämmer något inte, skriv till mig direkt.
+    </p>
 
     <h2 class="t-h3">Priser och betalning</h2>
     <p class="t-body">
@@ -51,11 +56,12 @@ const seller = {
       <a class="mark terms__link" href={CONTACT_EMAIL_HREF}>{CONTACT_EMAIL}</a> så löser vi frakten.
     </p>
 
-    <h2 class="t-h3">Ångerrätt</h2>
+    <h2 class="t-h3" id="angerratt">Ångerrätt</h2>
     <p class="t-body">
-      Du har rätt att ångra ditt köp inom 14 dagar från den dag du tog emot smycket, utan att ange något skäl. Skriv till
-      <a class="mark terms__link" href={CONTACT_EMAIL_HREF}>{CONTACT_EMAIL}</a> och berätta att du ångrar dig; du kan också använda
-      <a class="mark terms__link" href="https://www.konsumentverket.se">Konsumentverkets ångerblankett</a>.
+      Du har rätt att ångra ditt köp inom 14 dagar från den dag du tog emot smycket, utan att ange något skäl. Det enklaste
+      är sidan <a class="mark terms__link" href="/angra/">Ångra ett köp</a>, som också finns längst ner på varje sida: du får
+      ett mottagningsbevis till din e-post direkt. Du kan också skriva till
+      <a class="mark terms__link" href={CONTACT_EMAIL_HREF}>{CONTACT_EMAIL}</a> eller använda ångerblanketten här nedanför.
     </p>
     <p class="t-body">
       Skicka sedan tillbaka smycket inom 14 dagar, oanvänt och väl förpackat. Du betalar returfrakten. Jag betalar tillbaka
@@ -65,6 +71,15 @@ const seller = {
     <p class="t-body">
       Ångerrätten gäller inte smycken som görs efter dina egna önskemål, till exempel med gravyr, i egen design eller efter egna mått.
     </p>
+    <details class="terms__form">
+      <summary class="t-label mark">Ångerblankett</summary>
+      <div class="t-body flow">
+        <p>Fyll i och skicka den här blanketten bara om du vill frånträda avtalet.</p>
+        <p>Till {seller.name}, {seller.address}, {CONTACT_EMAIL}:</p>
+        <p>Jag meddelar härmed att jag frånträder mitt avtal om köp av följande varor: …</p>
+        <p>Beställdes den / mottogs den: …<br />Konsumentens namn: …<br />Konsumentens adress: …<br />Konsumentens namnteckning (endast om formuläret skickas i pappersform): …<br />Datum: …</p>
+      </div>
+    </details>
 
     <h2 class="t-h3">Om något är fel</h2>
     <p class="t-body">
@@ -73,13 +88,28 @@ const seller = {
     </p>
     <p class="t-body">
       Kommer vi inte överens kan du vända dig till
-      <a class="mark terms__link" href="https://www.arn.se">Allmänna reklamationsnämnden</a>.
+      <a class="mark terms__link" href="https://www.arn.se">Allmänna reklamationsnämnden</a>, och jag följer deras
+      beslut. Svensk lag gäller för köpet.
     </p>
 
     <h2 class="t-h3">Dina uppgifter</h2>
     <p class="t-body">
-      Namn, adress, e-post och telefonnummer som du anger i kassan används bara för att skicka din beställning och höra av
-      mig om den, och sparas så länge bokföringslagen kräver. Betalningen hanteras av Stripe.
+      Jag ansvarar för dina personuppgifter. När du handlar sparar jag namn, adress, e-post och telefonnummer, vad du
+      köpt och vad du betalat. Ångrar du ett köp sparar jag det du skriver på den sidan. Jag använder uppgifterna bara för
+      att göra och skicka ditt smycke och höra av mig om beställningen, och sparar dem så länge bokföringslagen kräver,
+      sju år.
+    </p>
+    <p class="t-body">
+      De går bara till dem som behövs för köpet: Stripe tar betalningen, fraktbolaget får adressen, Google (Gmail) för
+      min e-post och Netlify, där sidan ligger. Jag säljer dem aldrig och skickar inga nyhetsbrev.
+    </p>
+    <p class="t-body">
+      Du har rätt att få veta vilka uppgifter jag har om dig, och att få dem rättade eller raderade, utom det jag måste
+      spara för bokföringen. Skriv till mig. Tycker du att jag hanterar dem fel kan du vända dig till
+      <a class="mark terms__link" href="https://www.imy.se">Integritetsskyddsmyndigheten</a>.
+    </p>
+    <p class="t-body">
+      Sidan har inga kakor för statistik eller reklam. Varukorgen sparas bara i din egen webbläsare.
     </p>
   </main>
 </Base>
@@ -111,6 +141,16 @@ const seller = {
     .terms__seller dd {
       margin-block-end: var(--space-2);
     }
+  }
+
+  .terms__form summary {
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .terms__form > div {
+    margin-block-start: var(--space-2);
   }
 
   .terms__link {
