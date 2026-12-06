@@ -426,8 +426,12 @@ const NEXT = icon("M2 8h12M9 3l5 5-5 5");
     position: relative;
     overflow: hidden;
     order: -1;
-    /* Wide and low on a phone (the golden rectangle), so the card isn't taller than it must be. */
-    aspect-ratio: 1 / var(--phi-major);
+    /* Lower on a phone (three quarters as tall as wide), so the card isn't taller than it must be.
+       The photos' places were drawn for an area 0.9 as tall as wide: in this lower one they are that
+       much smaller (--sam-fit), or the tall ones (the arch) would lose their tops to the area's edge. */
+    --sam-area: 0.75;
+    aspect-ratio: 1 / var(--sam-area);
+    --sam-fit: calc(var(--sam-area) / 0.9);
   }
 
   /* The text: the heading big at the top, the story under it, the price and the button at the foot. */
@@ -540,7 +544,7 @@ const NEXT = icon("M2 8h12M9 3l5 5-5 5");
     position: absolute;
     left: calc(var(--x) * 1%);
     top: calc(var(--y, 0) * 1%);
-    width: calc(var(--w) * 1%);
+    width: calc(var(--w) * 1% * var(--sam-fit, 1));
     overflow: hidden;
     will-change: translate;
   }
@@ -656,6 +660,7 @@ const NEXT = icon("M2 8h12M9 3l5 5-5 5");
     .sam__photos {
       order: 0;
       aspect-ratio: auto;
+      --sam-fit: 1;
     }
 
     .sam__text {
