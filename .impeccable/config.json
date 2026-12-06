@@ -1,0 +1,35 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "src/components/Header.astro"
+        ],
+        "createdAt": "2026-12-05T22:50:17.249Z",
+        "reason": "Claude triage: the menu's hover-photo img has no src by design; lib/hoverPhoto.ts sets it when a link is hovered and it is hidden until then"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "src/components/Footer.astro"
+        ],
+        "createdAt": "2026-12-05T22:53:48.302Z",
+        "reason": "Claude triage: the footer's hover-photo img has no src by design; lib/hoverPhoto.ts sets it when a link is hovered and it is hidden until then"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "src/components/CartDrawer.astro"
+        ],
+        "createdAt": "2026-12-05T22:53:48.323Z",
+        "reason": "Claude triage: the img is inside a <template> for a cart line; the script sets its src from the item's thumbnail when the line is cloned"
+      }
+    ]
+  }
+}
