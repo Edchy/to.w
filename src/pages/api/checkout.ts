@@ -3,6 +3,7 @@ import Stripe from "stripe";
 import { STRIPE_SECRET_KEY } from "astro:env/server";
 import { getProducts, isPurchasable } from "../../lib/catalog";
 import { isOneSize, shop, sizeLabel } from "../../config/shop";
+import { CONTACT_EMAIL } from "../../config/site";
 
 export const prerender = false;
 
@@ -79,10 +80,10 @@ export const POST: APIRoute = async ({ request, url }) => {
       phone_number_collection: { enabled: true },
       // Discount codes are made in Stripe's dashboard (a coupon, then a code for it).
       allow_promotion_codes: true,
-      custom_fields: [
-        { key: "meddelande", label: { type: "custom", custom: "Meddelande till Tove" }, type: "text", optional: true },
-      ],
-      custom_text: { submit: { message: `Genom att betala godkänner du [köpvillkoren](${url.origin}/villkor/).` } },
+      custom_text: {
+        shipping_address: { message: `Utanför Sverige? Skriv till ${CONTACT_EMAIL} så löser vi frakten.` },
+        submit: { message: `Genom att betala godkänner du [köpvillkoren](${url.origin}/villkor/).` },
+      },
       success_url: `${url.origin}/kassa/tack/?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${url.origin}/kassa/avbruten/`,
     });
