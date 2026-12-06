@@ -82,7 +82,9 @@ import { CONTACT_EMAIL, CONTACT_EMAIL_HREF, SELLER } from "../config/site";
   form.querySelector("[data-back]")!.addEventListener("click", () => step("fill"));
 
   send.addEventListener("click", async () => {
+    const label = send.textContent;
     send.disabled = true;
+    send.textContent = "Skickar…";
     error.textContent = "";
     try {
       const res = await fetch("/api/angra/", {
@@ -99,6 +101,7 @@ import { CONTACT_EMAIL, CONTACT_EMAIL_HREF, SELLER } from "../config/site";
       error.textContent = e instanceof Error && e.message ? e.message : "Det gick inte att skicka. Försök igen.";
     } finally {
       send.disabled = false;
+      send.textContent = label;
     }
   });
 </script>
@@ -158,6 +161,14 @@ import { CONTACT_EMAIL, CONTACT_EMAIL_HREF, SELLER } from "../config/site";
   .regret__link {
     text-decoration: underline;
     text-underline-offset: 0.2em;
+  }
+
+  /* Not sent: a box in tomato, so it can't be missed under the button. */
+  .regret__error {
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius);
+    background: var(--bg-tomato);
+    color: var(--color-fg);
   }
 
   .regret__error:empty {
