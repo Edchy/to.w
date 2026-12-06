@@ -87,3 +87,6 @@ The thank-you page set `.page`'s background from its own stylesheet with a selec
 
 ## What an animation will bring in shows first, then vanishes
 The thank-you page's HTML has the handwritten word and its lines whole (for no script and for less motion); the script that clears them before writing runs after the first paint, so they showed, went and came back (2026-12-06). Hide what will animate in CSS, where it will animate: `@media (prefers-reduced-motion: no-preference) and (scripting: enabled)`, with a late CSS fallback that shows it should the script never arrive. Then animate with `fromTo`, since `from` reads the hidden state as its end.
+
+## A worktree's `node_modules` link got committed, and a pull wiped the real folder
+A worktree with `node_modules` symlinked to the main checkout's, then `git add -A`: `.gitignore` had `node_modules/` (with the slash), which matches folders only, so the symlink was committed (PR #6, 2026-12-06). Pulling that into the main checkout replaced the real `node_modules` folder with the link (git treats ignored files as expendable), pointing at itself: nothing ran until `npm ci`. `.gitignore` now says `node_modules`, without the slash, so a link is ignored too. In a worktree, stage files by name, or check `git status` before `git add -A`.
