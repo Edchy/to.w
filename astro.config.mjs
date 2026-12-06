@@ -14,7 +14,13 @@ export default defineConfig({
   site: "https://tovewatte.se",
   trailingSlash: "always",
   // Read where the checkout runs, each time it runs: never written into the built files.
-  env: { schema: { STRIPE_SECRET_KEY: envField.string({ context: "server", access: "secret", optional: true }) } },
+  // RESEND_API_KEY: the withdrawal page (/angra/) sends its e-mails through Resend, from tovewatte.se.
+  env: {
+    schema: {
+      STRIPE_SECRET_KEY: envField.string({ context: "server", access: "secret", optional: true }),
+      RESEND_API_KEY: envField.string({ context: "server", access: "secret", optional: true }),
+    },
+  },
   integrations: [sitemap({ filter: (page) => !unlisted.some((path) => new URL(page).pathname.startsWith(path)) })],
   // Addresses of the site before this one, so old links and search results still land somewhere.
   redirects: {

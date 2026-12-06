@@ -10,6 +10,7 @@ import Scribble from "../../components/Scribble.astro";
     <!-- Sent or fetched: the order says which (api/order); until it has answered, and without it, sent. -->
     <p class="t-body" data-done-reveal data-sent>Ett kvitto är på väg till din e-post (kommer det inte, titta i skräpposten). Smycket skickas inom två veckor, spårbart.</p>
     <p class="t-body" data-done-reveal data-pickup hidden>Ett kvitto är på väg till din e-post (kommer det inte, titta i skräpposten). Smycket är klart inom två veckor. Då hör jag av mig, så bestämmer vi var i Järna du får det: hos mig, i ateljén, på ett kafé eller liknande, eller hemma hos dig om du bor nära och det går.</p>
+    <p class="t-body" data-done-reveal>Ångrar du dig har du 14 dagar på dig från att du fått smycket: <a class="mark done__link" href="/angra/">ångra köpet här</a>.</p>
     <p data-done-reveal><a class="done__back t-label mark mark--box" href="/smycken/">← Tillbaka till smyckena</a></p>
   </main>
 </Base>
@@ -96,6 +97,11 @@ import Scribble from "../../components/Scribble.astro";
 
   /* A button, so it isn't one more line of text, but a quiet one: an outline in ink. It keeps a blue
      edge when it fills lime on the lime. */
+  .done__link {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
   .done__back {
     --mark-border: var(--logo-blue);
     display: inline-flex;

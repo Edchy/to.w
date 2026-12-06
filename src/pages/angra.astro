@@ -1,0 +1,177 @@
+---
+// The withdrawal function the law asks for (distansavtalslagen 2 kap. 10 a §): name and order, then an
+// explicit confirmation, then a receipt by email (api/angra). Linked from the footer, the terms and the
+// thank-you page.
+import Base from "../layouts/Base.astro";
+import { CONTACT_EMAIL, CONTACT_EMAIL_HREF, SELLER } from "../config/site";
+---
+
+<Base title="Ångra ett köp" description="Ångra ett köp av ett smycke från Tove Wätte inom 14 dagar.">
+  <main class="container regret flow">
+    <h1 class="t-title">Ångra ett köp</h1>
+    <p class="t-lead">Du har 14 dagar på dig från att du fick smycket. Du behöver inte säga varför.</p>
+
+    <form class="regret__form flow" data-regret>
+      <!-- 1. Who and which order. -->
+      <div class="flow" data-step="fill">
+        <label class="regret__field">
+          <span class="t-label t-muted">Ditt namn</span>
+          <input class="t-body" name="name" autocomplete="name" required maxlength="200" />
+        </label>
+        <label class="regret__field">
+          <span class="t-label t-muted">Din e-post (samma som när du handlade)</span>
+          <input class="t-body" name="email" type="email" autocomplete="email" required maxlength="200" />
+        </label>
+        <label class="regret__field">
+          <span class="t-label t-muted">Kvittonummer</span>
+          <input class="t-body" name="order" required maxlength="1000" aria-describedby="order-hint" />
+          <span class="t-label t-muted" id="order-hint">Står överst i kvittot du fick på mejlen. Hittar du det inte, skriv vad du köpte.</span>
+        </label>
+        <!-- For bots only: hidden from people and from screen readers. -->
+        <label class="regret__trap" aria-hidden="true">Webbplats <input name="website" tabindex="-1" autocomplete="off" /></label>
+        <button class="regret__btn t-label mark mark--box" type="submit">Fortsätt</button>
+      </div>
+
+      <!-- 2. The explicit confirmation, so no one withdraws by mistake. -->
+      <div class="flow" data-step="confirm" hidden>
+        <p class="t-body">Du, <strong data-show="name"></strong>, ångrar köpet: <strong data-show="order"></strong>.</p>
+        <p class="t-body">Mottagningsbeviset skickas till <strong data-show="email"></strong>.</p>
+        <div class="regret__actions">
+          <button class="regret__btn t-label mark mark--box" type="button" data-send>Bekräfta: jag ångrar köpet</button>
+          <button class="t-label mark regret__back" type="button" data-back>Ändra</button>
+        </div>
+      </div>
+
+      <p class="t-body regret__error" data-error role="alert"></p>
+    </form>
+
+    <!-- 3. Received. -->
+    <div class="flow" data-step="done" hidden>
+      <p class="t-body">Tack, jag har tagit emot att du ångrar köpet (<span data-show="received"></span>). Ett mottagningsbevis är på väg till din e-post. Kommer det inte, titta i skräpposten.</p>
+      <p class="t-body">Skicka tillbaka smycket inom 14 dagar, väl förpackat, till {SELLER.name}, {SELLER.address}. Du får tillbaka pengarna inom 14 dagar, när smycket har kommit fram.</p>
+    </div>
+
+    <p class="t-body t-muted">
+      Hellre mejl? Skriv till <a class="mark regret__link" href={CONTACT_EMAIL_HREF}>{CONTACT_EMAIL}</a> att du ångrar köpet.
+      Mer om ångerrätten står i <a class="mark regret__link" href="/villkor/#angerratt">köpvillkoren</a>.
+    </p>
+  </main>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("[data-regret]")!;
+  const step = (name: string) =>
+    document.querySelectorAll<HTMLElement>("[data-step]").forEach((el) => (el.hidden = el.dataset.step !== name));
+  const show = (key: string, value: string) =>
+    document.querySelectorAll<HTMLElement>(`[data-show="${key}"]`).forEach((el) => (el.textContent = value));
+  const error = form.querySelector<HTMLElement>("[data-error]")!;
+  const send = form.querySelector<HTMLButtonElement>("[data-send]")!;
+  const fields = () => Object.fromEntries(new FormData(form)) as Record<string, string>;
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const { name, email, order } = fields();
+    show("name", name.trim());
+    show("email", email.trim());
+    show("order", order.trim());
+    error.textContent = "";
+    step("confirm");
+    send.focus();
+  });
+
+  form.querySelector("[data-back]")!.addEventListener("click", () => step("fill"));
+
+  send.addEventListener("click", async () => {
+    const label = send.textContent;
+    send.disabled = true;
+    send.textContent = "Skickar…";
+    error.textContent = "";
+    try {
+      const res = await fetch("/api/angra/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(fields()),
+      });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error);
+      show("received", body.received ?? "");
+      form.hidden = true;
+      step("done");
+    } catch (e) {
+      error.textContent = e instanceof Error && e.message ? e.message : "Det gick inte att skicka. Försök igen.";
+    } finally {
+      send.disabled = false;
+      send.textContent = label;
+    }
+  });
+</script>
+
+<style>
+  .regret {
+    padding-block: var(--space-21);
+    max-width: var(--measure);
+  }
+
+  .regret__field {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .regret__field input {
+    width: 100%;
+    min-height: var(--tap-min);
+    padding: var(--space-1) var(--space-2);
+    border: var(--border-hairline) solid var(--color-rule-strong);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+  }
+
+  .regret__field input:focus-visible {
+    outline: var(--border-hairline) solid var(--color-focus);
+    border-color: var(--color-focus);
+  }
+
+  /* Off the screen, not display: none, which some bots skip. */
+  .regret__trap {
+    position: absolute;
+    left: -100vw;
+  }
+
+  .regret__btn {
+    height: var(--space-8);
+    padding-inline: var(--space-3);
+    border-radius: var(--radius);
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
+
+  .regret__btn:disabled {
+    background: var(--color-fg-muted);
+    cursor: progress;
+  }
+
+  .regret__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .regret__back,
+  .regret__link {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  /* Not sent: a box in tomato, so it can't be missed under the button. */
+  .regret__error {
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius);
+    background: var(--bg-tomato);
+    color: var(--color-fg);
+  }
+
+  .regret__error:empty {
+    display: none;
+  }
+</style>
