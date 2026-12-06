@@ -9,6 +9,7 @@ import { gsap, ScrollTrigger, pointer, lenis } from "../lib/motion";
 import { tokenColor } from "../lib/gl";
 import { engrave, texel } from "../lib/engrave";
 import { stampPen } from "../lib/stamp";
+import { heroSeen, markHeroSeen, RESTAMP } from "../lib/heroSeen";
 
 const canvas = document.querySelector<HTMLCanvasElement>("[data-ring-canvas]")!;
 const hero = document.querySelector<HTMLElement>("[data-hero]")!;
@@ -266,8 +267,16 @@ function start() {
     if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
     else scrollTo(0, y);
     ScrollTrigger.refresh();
+    markHeroSeen();
   };
-  ScrollTrigger.create({
+  // Seen before in this tab: no pin, the mark stands finished and the hallmark is struck again.
+  if (heroSeen) {
+    done = true;
+    state.p = 1;
+    const strike = { p: 0 };
+    drawStamp(0);
+    gsap.to(strike, { p: 1, duration: RESTAMP, delay: 0.377, ease: "none", onUpdate: () => drawStamp(strike.p) });
+  } else ScrollTrigger.create({
     trigger: hero,
     start: "top top",
     // The intro sets the ring down first; the scribble is written after it sits.
@@ -508,7 +517,7 @@ function start() {
         // The words (and, with the hallmark, a beat and the hallmark).
         const wordEnd = stampEl ? 0.48 : 1;
         scribbleEl.dispatchEvent(new CustomEvent("scribble:progress", { detail: Math.min(1, w / wordEnd) }));
-        if (stampEl) drawStamp(gsap.utils.clamp(0, 1, (w - 0.53) / 0.47));
+        if (stampEl && !heroSeen) drawStamp(gsap.utils.clamp(0, 1, (w - 0.53) / 0.47));
       }
       // It sits over the ring's layer: out of the way while the ring is in the hand.
       scribbleEl.style.opacity = String(1 - l);
