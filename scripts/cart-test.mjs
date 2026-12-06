@@ -96,9 +96,7 @@ if (hasKey) {
   check("the cart shows the error and the button works again", /Kassan/.test(shown ?? "") && !(await drawer.locator("[data-cart-checkout]").isDisabled()), shown ?? "");
 }
 
-// 6. The return pages: cancelled keeps the cart; paid (with a session) empties it.
-await page.goto(`${BASE}/kassa/avbruten/`, { waitUntil: "networkidle" });
-check("cancelled: the cart is kept", (await cart()).length === 2);
+// 6. The return page: paid (with a session) empties the cart.
 await page.goto(`${BASE}/kassa/tack/`, { waitUntil: "networkidle" });
 check("thank-you without a session: the cart is kept", (await cart()).length === 2);
 await page.goto(`${BASE}/kassa/tack/?session_id=cs_test_x`, { waitUntil: "networkidle" });

@@ -7,7 +7,9 @@ import Scribble from "../../components/Scribble.astro";
   <main class="container done flow">
     <h1><Scribble text="Tack!" word="tack" class="done__hand" /></h1>
     <p class="t-lead" data-done-reveal>Nu tänds lågan i verkstan. Ditt smycke görs för hand, bara till dig.</p>
-    <p class="t-body" data-done-reveal>Ett kvitto är på väg till din e-post. Smycket packas för hand och skickas så snart det är färdigt.</p>
+    <!-- Sent or fetched: the order says which (api/order); until it has answered, and without it, sent. -->
+    <p class="t-body" data-done-reveal data-sent>Ett kvitto är på väg till din e-post. Smycket skickas inom två veckor, spårbart.</p>
+    <p class="t-body" data-done-reveal data-pickup hidden>Ett kvitto är på väg till din e-post. Smycket är klart inom två veckor. Jag mejlar dig då, så bestämmer vi en tid för att hämta det.</p>
     <p class="t-body" data-done-reveal><a class="mark" href="/smycken/">← Tillbaka till smyckena</a></p>
   </main>
 </Base>
@@ -16,7 +18,17 @@ import Scribble from "../../components/Scribble.astro";
   import { clear } from "../../scripts/cart";
   import { gsap, dur, reduced } from "../../lib/motion";
   // Paid: the cart is done. Only when Stripe sent the visitor here with a session.
-  if (new URLSearchParams(location.search).has("session_id")) clear();
+  const session = new URLSearchParams(location.search).get("session_id");
+  if (session) {
+    clear();
+    fetch(`/api/order/?session_id=${encodeURIComponent(session)}`)
+      .then((res) => res.json())
+      .then((order) => {
+        document.querySelector<HTMLElement>("[data-sent]")!.hidden = order.pickup === true;
+        document.querySelector<HTMLElement>("[data-pickup]")!.hidden = order.pickup !== true;
+      })
+      .catch(() => {}); // the text for a sent order stays
+  }
 
   // The pen writes "Tack!", then the lines under it arrive one by one. Without motion it is simply there.
   if (!reduced) {
@@ -41,14 +53,18 @@ import Scribble from "../../components/Scribble.astro";
 </script>
 
 <style>
+  /* The one page in colour: the lime of the pay button the visitor just pressed. */
+  :global(.page:has(.done)) {
+    background: var(--bg-lime);
+  }
+
   .done {
     padding-block: var(--space-21);
     max-width: var(--measure);
   }
 
-  /* The hand is 36 units tall: as tall as two lines of the title it stands in for. */
+  /* Her hand, as big as the page's width allows. */
   .done :global(.done__hand) {
-    height: var(--space-13);
-    color: var(--logo-blue);
+    height: clamp(var(--space-13), 26vw, var(--space-34));
   }
 </style>
