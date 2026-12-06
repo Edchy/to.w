@@ -35,9 +35,9 @@ export const history: PastCollab[] = [
     text: "En tunn ring med en knut högst upp, designad för {Barndiabetesfonden}. Alla intäkter går till forskning om typ 1-diabetes. Projektet ligger mig varmt om hjärtat som mamma till en typ etta.",
     media: [
       { src: typEttHand, alt: "Knutringen på en hand." },
-      { src: typEttStripes, alt: "En hand med knutringen mot en randig bakgrund." },
-      { src: typEttPaper, alt: "Knutringen liggande på ett ljust papper." },
       { src: typEttKnot, alt: "Knutringen på nära håll, knuten framåt, mot en gråblå bakgrund." },
+      { src: typEttPaper, alt: "Knutringen liggande på ett ljust papper." },
+      { src: typEttStripes, alt: "En hand med knutringen mot en randig bakgrund." },
     ],
   },
   {

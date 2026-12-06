@@ -66,10 +66,12 @@ const items: Item[] = [
 // (lime, but not on lime).
 // Each ink reads at least 4.5:1 on its ground (small text and the button too): lime on cobalt 5.9,
 // black on tomato 5.0 and on ochre 8.6, blue on lime 5.1.
+// Where the ink is black, the title and who it was made with take a colour (big text, at least 3:1):
+// white on tomato 3.8, cobalt on ochre 3.6.
 const GROUNDS = [
   { ground: "--bg-cobalt", ink: "--bg-lime", hover: "--mono-0" },
-  { ground: "--bg-tomato", ink: "--mono-6", hover: "--bg-lime" },
-  { ground: "--bg-ochre", ink: "--mono-6", hover: "--bg-lime" },
+  { ground: "--bg-tomato", ink: "--mono-6", title: "--mono-0", hover: "--bg-lime" },
+  { ground: "--bg-ochre", ink: "--mono-6", title: "--bg-cobalt", hover: "--bg-lime" },
   { ground: "--bg-lime", ink: "--logo-blue", hover: "--bg-tomato" },
 ];
 
@@ -115,7 +117,7 @@ const NEXT = icon("M2 8h12M9 3l5 5-5 5");
         return (
           <article
             class="sam__card"
-            style={`--ground: var(${g.ground}); --ink: var(${g.ink}); --mark-hover: var(${g.hover})`}
+            style={`--ground: var(${g.ground}); --ink: var(${g.ink}); --title-ink: var(${g.title ?? g.ink}); --mark-hover: var(${g.hover})`}
             aria-label={`${i + 1} av ${items.length}: ${item.words?.map((w) => w.text).join(" ") ?? item.people.map((who) => who.name).join(", ")}`}
             inert={i > 0}
             data-card
@@ -190,9 +192,9 @@ const NEXT = icon("M2 8h12M9 3l5 5-5 5");
   </div>
 
   <div class="sam__steps container">
-    <button class="sam__arrow t-lead mark tap" type="button" data-step="-1" aria-label="Föregående samarbete" set:html={PREV} />
+    <button class="sam__arrow mark tap" type="button" data-step="-1" aria-label="Föregående samarbete" aria-keyshortcuts="ArrowLeft"><kbd class="key" set:html={PREV} /></button>
     <p class="t-label t-num" aria-live="polite"><span data-count>1</span> / {items.length}</p>
-    <button class="sam__arrow t-lead mark tap" type="button" data-step="1" aria-label="Nästa samarbete" set:html={NEXT} />
+    <button class="sam__arrow mark tap" type="button" data-step="1" aria-label="Nästa samarbete" aria-keyshortcuts="ArrowRight"><kbd class="key" set:html={NEXT} /></button>
   </div>
 </section>
 
@@ -330,6 +332,19 @@ const NEXT = icon("M2 8h12M9 3l5 5-5 5");
     section.querySelectorAll<HTMLButtonElement>("[data-step]").forEach((b) =>
       b.addEventListener("click", () => go(target + Number(b.dataset.step))),
     );
+
+    // ← and → turn the ring too, while it is on the screen (its middle in view), and not while typing,
+    // in a video or with the menu or the cart open.
+    addEventListener("keydown", (e) => {
+      if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      if ((e.target as HTMLElement).closest("input, textarea, select, video, [contenteditable]")) return;
+      if (document.querySelector("dialog[open]")) return;
+      const r = scene.getBoundingClientRect();
+      const mid = r.top + r.height / 2;
+      if (mid < 0 || mid > innerHeight) return;
+      e.preventDefault();
+      go(target + (e.key === "ArrowRight" ? 1 : -1));
+    });
 
     // Drag (or swipe) turns the ring; a click beside the front card brings that side's card round.
     let startX = 0;
@@ -469,6 +484,7 @@ const NEXT = icon("M2 8h12M9 3l5 5-5 5");
   .sam__head {
     display: grid;
     gap: var(--space-1);
+    color: var(--title-ink);
   }
 
   /* Who it was made with: the display serif, between the title and the text in size (sized by the
@@ -615,7 +631,7 @@ const NEXT = icon("M2 8h12M9 3l5 5-5 5");
     display: none;
   }
 
-  /* "← 1 / 4 →", centred under the ring. */
+  /* "← 1 / 4 →", centred under the ring: the arrows are keys, as ← and → turn it. */
   .sam__steps {
     display: flex;
     justify-content: center;
@@ -624,19 +640,13 @@ const NEXT = icon("M2 8h12M9 3l5 5-5 5");
     margin-block-start: var(--space-3);
   }
 
-  /* Plain black arrows: no frame, a little dimmer until pointed at. */
   .sam__arrow {
-    width: var(--space-5);
-    height: var(--space-5);
-    padding: calc(var(--space-1) * 1.5);
-    color: var(--color-fg);
-    opacity: 0.6;
-    transition: opacity var(--duration-144) var(--ease-out);
+    padding: var(--space-1);
   }
 
-  .sam__arrow:hover,
-  .sam__arrow:focus-visible {
-    opacity: 1;
+  /* The drawn arrow, small in its key. */
+  .sam__arrow :global(svg) {
+    width: var(--space-2);
   }
 
   /* From 768: the text on the left, the photos big on the right; at least 16:10, taller if the text
