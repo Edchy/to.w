@@ -1,7 +1,7 @@
 ---
 import { getImage } from "astro:assets";
 import { getProducts, isPurchasable } from "../lib/catalog";
-import { isOneSize, shop } from "../config/shop";
+import { isOneSize } from "../config/shop";
 
 // The drawer's lookup table: what a cart line's id + size means on screen. Prices are display-only;
 // the checkout API reprices everything from the catalog.
@@ -28,10 +28,10 @@ const catalog = Object.fromEntries(
 
     <footer class="cart__foot" data-cart-foot>
       <dl class="cart__sum">
-        <dt class="t-label t-muted">Frakt</dt>
-        <dd class="t-label t-num">{shop.shipping.amount === 0 ? "Ingår" : `${shop.shipping.amount} kr`}</dd>
-        <dt class="t-label">Totalt</dt>
+        <dt class="t-label">Summa</dt>
         <dd class="t-h3 t-num" data-cart-total></dd>
+        <dt class="t-label t-muted">Frakt</dt>
+        <dd class="t-label t-muted">Väljs i kassan</dd>
       </dl>
       <p class="t-label cart__error" role="alert" data-cart-error></p>
       <button class="cart__checkout t-label mark mark--box" type="button" data-cart-checkout>Till kassan</button>
@@ -96,7 +96,7 @@ const catalog = Object.fromEntries(
         return node;
       }),
     );
-    const sum = lines.reduce((s, l) => s + catalog[l.id].price * l.qty, 0) + shop.shipping.amount;
+    const sum = lines.reduce((s, l) => s + catalog[l.id].price * l.qty, 0);
     total.textContent = formatPrice(sum);
     empty.hidden = lines.length > 0;
     foot.hidden = lines.length === 0;

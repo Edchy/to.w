@@ -5,6 +5,8 @@ export const shop = {
   shipToCountries: ["SE"] as const,
   /** One flat, tracked option. Set amount to 0 for free shipping. Whole kronor. */
   shipping: { label: "Spårbar frakt inom Sverige", amount: 56 },
+  /** Fetching it from her instead, free: the second delivery choice on Stripe's page. */
+  pickup: { label: "Hämta i Järna (jag mejlar när smycket är klart)" },
   /** Most of one piece in one size per order — every piece is made by hand. */
   maxQuantity: 5,
 };
