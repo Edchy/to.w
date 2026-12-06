@@ -93,7 +93,10 @@ import { T, W } from "../lib/wordmark";
         <circle class="hero__strike hero__wink" cx="0.35" cy="-0.27" r="0.065" data-strike="0" data-slide="-0.431" />
         <g class="hero__strike" data-strike="3">
           <path class="hero__mouth" d="M-0.43,0.19 Q0,0.63 0.43,0.19" />
-          <path class="hero__mouth-in" id="hero-mouth" d="M-0.43,0.19 Q0,0.63 0.43,0.19" />
+          <path class="hero__mouth-in" d="M-0.43,0.19 Q0,0.63 0.43,0.19" />
+          <!-- The text's own line: the mouth lowered by half the digits' height, so the text's foot sits
+               there and its middle on the mouth. Not dominant-baseline: Safari ignores it on a textPath. -->
+          <path id="hero-mouth" d="M-0.43,0.265 Q0,0.705 0.43,0.265" fill="none" stroke="none" />
           <text><textPath href="#hero-mouth" startOffset="50%">S925</textPath></text>
         </g>
       </g>
@@ -460,7 +463,6 @@ import { T, W } from "../lib/wordmark";
     font-size: 0.21px;
     letter-spacing: 0.06em;
     text-anchor: middle;
-    dominant-baseline: central;
   }
 
   .hero__stamp[data-variant="streck"] .hero__paint {
