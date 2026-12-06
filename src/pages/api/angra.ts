@@ -1,6 +1,5 @@
 import type { APIRoute } from "astro";
-import nodemailer from "nodemailer";
-import { SMTP_PASS, SMTP_USER } from "astro:env/server";
+import { RESEND_API_KEY } from "astro:env/server";
 import { CONTACT_EMAIL, SELLER } from "../../config/site";
 
 export const prerender = false;
@@ -12,8 +11,20 @@ const clean = (value: unknown, max: number) => (typeof value === "string" ? valu
 
 /**
  * The withdrawal function (distansavtalslagen 2 kap. 10 a §): the buyer has confirmed that they withdraw.
- * Tove gets the message; the buyer gets a receipt stating when it came in. Both from her Gmail.
+ * Tove gets the message; the buyer gets a receipt stating when it came in. Both sent through Resend from
+ * an address on the domain that only sends: a reply goes to the other party (reply_to).
  */
+const FROM = "Tove Wätte <butik@tovewatte.se>";
+
+async function send(mail: { to: string; reply_to: string; subject: string; text: string }) {
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: FROM, ...mail }),
+  });
+  if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
+}
+
 export const POST: APIRoute = async ({ request }) => {
   let body: Record<string, unknown>;
   try {
@@ -30,26 +41,22 @@ export const POST: APIRoute = async ({ request }) => {
   if (!name || !order || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return json(400, { error: "Fyll i namn, e-post och kvittonummer (eller vad du köpte)." });
   }
-  if (!SMTP_USER || !SMTP_PASS) {
+  if (!RESEND_API_KEY) {
     return json(500, { error: `Det gick inte att skicka härifrån just nu. Skriv till ${CONTACT_EMAIL} att du ångrar köpet.` });
   }
 
   const received = new Date().toLocaleString("sv-SE", { timeZone: "Europe/Stockholm", dateStyle: "long", timeStyle: "short" });
-  const from = `"${SELLER.name}" <${SMTP_USER}>`;
-  const mail = nodemailer.createTransport({ service: "gmail", auth: { user: SMTP_USER, pass: SMTP_PASS } });
 
   try {
-    await mail.sendMail({
-      from,
+    await send({
       to: CONTACT_EMAIL,
-      replyTo: email,
+      reply_to: email,
       subject: `Ångrat köp: ${name}`,
       text: `${name} (${email}) ångrar sitt köp.\n\nKvittonummer eller vad som köptes:\n${order}\n\nMottaget ${received}.\nSvara på det här mejlet så går svaret till ${name}.`,
     });
-    await mail.sendMail({
-      from,
+    await send({
       to: email,
-      replyTo: CONTACT_EMAIL,
+      reply_to: CONTACT_EMAIL,
       subject: "Mottagningsbevis: du har ångrat ditt köp",
       text: [
         `Hej ${name},`,
