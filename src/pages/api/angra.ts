@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { RESEND_API_KEY } from "astro:env/server";
-import { CONTACT_EMAIL, SELLER } from "../../config/site";
+import { CONTACT_EMAIL } from "../../config/site";
+import { buyerMail, sellerMail } from "../../lib/regretMail";
 
 export const prerender = false;
 
@@ -16,7 +17,7 @@ const clean = (value: unknown, max: number) => (typeof value === "string" ? valu
  */
 const FROM = "Tove Wätte <butik@tovewatte.se>";
 
-async function send(mail: { to: string; reply_to: string; subject: string; text: string }) {
+async function send(mail: { to: string; reply_to: string; subject: string; text: string; html: string }) {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
@@ -25,7 +26,7 @@ async function send(mail: { to: string; reply_to: string; subject: string; text:
   if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
 }
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, url }) => {
   let body: Record<string, unknown>;
   try {
     body = await request.json();
@@ -47,27 +48,11 @@ export const POST: APIRoute = async ({ request }) => {
 
   const received = new Date().toLocaleString("sv-SE", { timeZone: "Europe/Stockholm", dateStyle: "long", timeStyle: "short" });
 
+  // The buyer's receipt first: it is the one the law asks for.
+  const regret = { name, email, order, received, origin: url.origin };
   try {
-    await send({
-      to: CONTACT_EMAIL,
-      reply_to: email,
-      subject: `Ångrat köp: ${name}`,
-      text: `${name} (${email}) ångrar sitt köp.\n\nKvittonummer eller vad som köptes:\n${order}\n\nMottaget ${received}.\nSvara på det här mejlet så går svaret till ${name}.`,
-    });
-    await send({
-      to: email,
-      reply_to: CONTACT_EMAIL,
-      subject: "Mottagningsbevis: du har ångrat ditt köp",
-      text: [
-        `Hej ${name},`,
-        `Jag har tagit emot att du ångrar ditt köp. Mottaget ${received}.`,
-        `Det gäller: ${order}`,
-        `Skicka tillbaka smycket inom 14 dagar, väl förpackat, till:\n${SELLER.name}\n${SELLER.address.replace(", ", "\n")}\n\nReturfrakten betalar du.`,
-        "Hämtade du smycket i Järna kan du lämna tillbaka det där också. Svara på mejlet så bestämmer vi var.",
-        "Du får tillbaka pengarna inom 14 dagar, när smycket har kommit fram. Har du frågor, svara på det här mejlet.",
-        `${SELLER.name}`,
-      ].join("\n\n"),
-    });
+    await send({ to: email, reply_to: CONTACT_EMAIL, ...buyerMail(regret) });
+    await send({ to: CONTACT_EMAIL, reply_to: email, ...sellerMail(regret) });
   } catch (error) {
     console.error("[angra]", error);
     // detail: Resend's own answer (never the key), for whoever looks at the response when it fails.
