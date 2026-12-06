@@ -26,7 +26,8 @@ import peak from "../assets/img/instagram/peak.jpg";
 import fingers from "../assets/img/instagram/DSC_7933.avif";
 import water from "../assets/img/instagram/DSC_8013.avif";
 import palm from "../assets/img/instagram/DSC_8015.avif";
-import ringHands from "../assets/img/hero/hands.webp";
+import railing from "../assets/img/instagram/railing.jpg";
+import can from "../assets/img/instagram/can.jpg";
 import bird from "../assets/img/illustrations/bird.webp";
 import { INSTAGRAM_HREF } from "../config/site";
 
@@ -36,8 +37,12 @@ const { fade = "both" } = Astro.props;
 // The dark ones (night, dusk, black grounds) always lie under what is on the table: over the words
 // they would read as a black hole in them.
 const dark = [flower, moon, workbench, forest, rings, hands, dusk, water, palm];
+// The phone's still grid: these six, in this order, two a row. Four with her silver in them, two of
+// her world; dark and light by turns, like a chessboard.
+const grid = [flower, peak, can, workbench, trattoria, palm];
 const posts = await Promise.all(
-  [flower, moon, workbench, trattoria, forest, rings, blur, valley, hands, sheep, dusk, branch, ringHands, field, peak, fingers, water, palm].map(async (src) => ({
+  [flower, moon, workbench, trattoria, forest, rings, blur, valley, hands, sheep, dusk, branch, field, peak, fingers, water, palm, railing, can].map(async (src) => ({
+    grid: grid.indexOf(src),
     src: (await getImage({ src, width: 700 })).src,
     width: src.width,
     height: src.height,
@@ -55,8 +60,9 @@ const photos = [...posts.slice(0, 5), drawing, ...posts.slice(5)];
     {photos.map((p) => (
       <li
         class:list={["ltable__item", { "is-cut": "cut" in p }]}
-        style={"cut" in p ? `--src: url(${p.src})` : undefined}
+        style={"cut" in p ? `--src: url(${p.src})` : "grid" in p && p.grid >= 0 ? `--grid: ${p.grid}` : undefined}
         data-item
+        data-grid={"grid" in p && p.grid >= 0 ? "" : undefined}
         data-under={"dark" in p && p.dark ? "" : undefined}
         data-w={p.width}
         data-h={p.height}
@@ -380,8 +386,8 @@ const photos = [...posts.slice(0, 5), drawing, ...posts.slice(5)];
     pointer-events: auto;
   }
 
-  /* Phone: no table. What lies on it first, then six photos (not the drawing) in a still grid, two
-     a row, square. */
+  /* Phone: no table. What lies on it first, then the six photos picked for it (data-grid, in that
+     order) in a still grid, two a row, square. */
   @media (max-width: 767px) {
     .ltable {
       display: grid;
@@ -409,7 +415,11 @@ const photos = [...posts.slice(0, 5), drawing, ...posts.slice(5)];
       will-change: auto;
     }
 
-    .ltable__item:is(.is-cut, :nth-child(n + 8)) {
+    .ltable__item {
+      order: var(--grid);
+    }
+
+    .ltable__item:not([data-grid]) {
       display: none;
     }
   }
