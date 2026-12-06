@@ -6,7 +6,7 @@ import Scribble from "../../components/Scribble.astro";
 <Base title="Tack för din beställning" noindex>
   <main class="container done flow">
     <h1><Scribble text="Tack!" word="tack" class="done__hand" /></h1>
-    <p class="t-lead" data-done-reveal>Nu tänds lågan i verkstan. Ditt smycke görs för hand, bara till dig.</p>
+    <p class="t-lead" data-done-reveal>Nu tänds lågan i verkstan. Jag sätter igång med ditt smycke.</p>
     <!-- Sent or fetched: the order says which (api/order); until it has answered, and without it, sent. -->
     <p class="t-body" data-done-reveal data-sent>Ett kvitto är på väg till din e-post. Smycket skickas inom två veckor, spårbart.</p>
     <p class="t-body" data-done-reveal data-pickup hidden>Ett kvitto är på väg till din e-post. Smycket är klart inom två veckor. Jag mejlar dig då, så bestämmer vi en tid för att hämta det.</p>
@@ -53,9 +53,11 @@ import Scribble from "../../components/Scribble.astro";
 </script>
 
 <style>
-  /* The one page in colour: the lime of the pay button the visitor just pressed. */
+  /* The one page in colour: the lime of the pay button the visitor just pressed. The page's ground is
+     var(--color-bg) (Base.astro); its colour is changed here, not its background, since a second
+     background rule only wins when its file happens to come last. */
   :global(.page:has(.done)) {
-    background: var(--bg-lime);
+    --color-bg: var(--bg-lime);
   }
 
   .done {
