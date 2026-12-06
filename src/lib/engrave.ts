@@ -21,8 +21,8 @@ const FROM = 38;
 const POEM_X = 740;
 const BASELINE = 143;
 
-// The poem, and its author signed after it.
-export const POEM = "Nog finns det mål och mening i vår färd – men det är vägen, som är mödan värd. — Karin Boye";
+// The poem (Karin Boye's; she is named in the lines spoken while the ring is held, scripts/ring.ts).
+export const POEM = "Nog finns det mål och mening i vår färd – men det är vägen, som är mödan värd.";
 const HALLMARK = "S925 O·";
 
 /** The two maps, rebuilt: [normal, occlusion–roughness (+ the inscription's mask in blue)]. */

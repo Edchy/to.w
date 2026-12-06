@@ -35,9 +35,10 @@ const LINES: [number, string, "a" | "b"][] = [
   [6.6, "Wait… There are markings.", "b"],
   [8.6, "It's some form of Swedish. I can't read it.", "b"],
   [11, "There are few who can.", "a"],
-  [13.2, "In the common tongue it says…", "a"],
-  [15.2, "The finished thing is not the point.", "a"],
-  [17.8, "The making is. Enjoy every bit of it.", "a"],
+  [13.2, "The language is that of Karin Boye, which I will absolutely utter here.", "a"],
+  [16.8, "In the common tongue it says…", "a"],
+  [18.8, "Nothing worth making is made in a hurry.", "a"],
+  [21.6, "So stay a while. The making is the good part.", "a"],
 ];
 const REVEAL_AT = 5;
 const REVEAL_FOR = 6;
@@ -80,7 +81,7 @@ const stampEl = hero.querySelector<SVGSVGElement>("[data-stamp]");
 const drawStamp = stampPen(stampEl);
 // Pinned scroll, in % of the screen: the sequence (longer with the intro), then a short stretch to write.
 const PIN = intro ? 180 : 120;
-const PEN = scribbleEl && sequence !== "reduce" ? (stampEl ? 88 : 60) : 0;
+const PEN = scribbleEl && sequence !== "reduce" ? (stampEl ? 116 : 60) : 0;
 const WRITE = PEN / (PIN + PEN);
 
 const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
@@ -505,9 +506,9 @@ function start() {
       if (w !== written) {
         written = w;
         // The words (and, with the hallmark, a beat and the hallmark).
-        const wordEnd = stampEl ? 0.64 : 1;
+        const wordEnd = stampEl ? 0.48 : 1;
         scribbleEl.dispatchEvent(new CustomEvent("scribble:progress", { detail: Math.min(1, w / wordEnd) }));
-        if (stampEl) drawStamp(gsap.utils.clamp(0, 1, (w - 0.7) / 0.3));
+        if (stampEl) drawStamp(gsap.utils.clamp(0, 1, (w - 0.53) / 0.47));
       }
       // It sits over the ring's layer: out of the way while the ring is in the hand.
       scribbleEl.style.opacity = String(1 - l);

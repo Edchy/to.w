@@ -61,7 +61,7 @@ import { T, W } from "../lib/wordmark";
 <div class="backdrop" data-backdrop data-intro={intro ? "" : undefined} aria-hidden="true"></div>
 <canvas class="ring-canvas" data-ring-canvas aria-hidden="true"></canvas>
 <!-- In the hand: a nod to the One Ring's inscription coming up in the fire ("It's some form of
-     Elvish"), line by line as the letters appear. The poem's author is engraved with it. -->
+     Elvish"), line by line as the letters appear. The poem's author is named in the lines. -->
 <p class="credit" data-credit>
   <span class="credit__line" data-credit-line></span>
 </p>
@@ -85,12 +85,13 @@ import { T, W } from "../lib/wordmark";
   {stamp && (
     <svg class="hero__stamp" viewBox="-1 -1 2 2" aria-hidden="true" data-stamp>
       <path class="hero__paint" d={paint} />
-      <!-- The marks make a face, a little askew: her mark's ring and dot are the eyes (one open, one
-           a wink), the fineness in its frame, bent, the smile. Three punches, one after another. -->
+      <!-- The marks make a face, a little askew. Her mark is struck first, whole, as in the logo (O·:
+           the dot 0.431 to the left of its place, beside the ring with the logo's gap between them); after a beat its dot slides out to be the
+           other eye (one open, one a wink); then the fineness in its frame, bent, is the smile. -->
       <g transform="rotate(-7)">
-        <circle class="hero__strike hero__eye" cx="-0.33" cy="-0.27" r="0.13" data-strike />
-        <circle class="hero__strike hero__wink" cx="0.35" cy="-0.27" r="0.065" data-strike />
-        <g class="hero__strike" data-strike>
+        <circle class="hero__strike hero__eye" cx="-0.33" cy="-0.27" r="0.13" data-strike="0" />
+        <circle class="hero__strike hero__wink" cx="0.35" cy="-0.27" r="0.065" data-strike="0" data-slide="-0.431" />
+        <g class="hero__strike" data-strike="3">
           <path class="hero__mouth" d="M-0.43,0.19 Q0,0.63 0.43,0.19" />
           <path class="hero__mouth-in" id="hero-mouth" d="M-0.43,0.19 Q0,0.63 0.43,0.19" />
           <text><textPath href="#hero-mouth" startOffset="50%">S925</textPath></text>
@@ -153,7 +154,7 @@ import { T, W } from "../lib/wordmark";
         ease: "none",
         onUpdate: () => scribbleEl.dispatchEvent(new CustomEvent("scribble:progress", { detail: pen.words })),
       }, 0.61);
-    play.to(pen, { stamp: 1, duration: 1.597, ease: "none", onUpdate: () => drawStamp(pen.stamp) }, ">0.233");
+    play.to(pen, { stamp: 1, duration: 4.181, ease: "none", onUpdate: () => drawStamp(pen.stamp) }, ">0.233");
 
     // A press on the ring: its dot jumps almost to the top of the screen and falls back, bouncing.
     const dot = hero.querySelector<SVGCircleElement>("[data-logo-dot]")!;
