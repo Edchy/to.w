@@ -57,7 +57,6 @@ import { T, W } from "../lib/wordmark";
 <!-- Until the ring is built and the wordmark measured, the page waits behind plain paper (a small
      dot breathes if it takes a moment), so the first thing seen is the mark as it is meant to be. -->
 <div class="curtain" data-curtain data-tone={tone} aria-hidden="true"><span class="curtain__dot"></span></div>
-<noscript><style>.curtain { display: none; }</style></noscript>
 <div class="backdrop" data-backdrop data-intro={intro ? "" : undefined} aria-hidden="true"></div>
 <canvas class="ring-canvas" data-ring-canvas aria-hidden="true"></canvas>
 <!-- In the hand: a nod to the One Ring's inscription coming up in the fire ("It's some form of
@@ -259,6 +258,14 @@ import { T, W } from "../lib/wordmark";
 
   .curtain[data-tone="blue"] {
     color: var(--logo-blue);
+  }
+
+  /* Without script nothing would lift it: no curtain at all. (A <noscript> style did this, but its
+     .curtain lost to this scoped one, and the hero stayed paper.) */
+  @media (scripting: none) {
+    .curtain {
+      display: none;
+    }
   }
 
   .curtain:global(.is-up) {
