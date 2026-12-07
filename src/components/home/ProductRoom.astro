@@ -36,13 +36,16 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
 
   <div class="proom__list" data-proom-list>
     <p class="section-eyebrow t-label"><a class="mark tap" href="/smycken/">Smycken</a></p>
-    <ol role="list" class="proom__row">
-      {posters.map((p, i) => (
-        <li>
-          <Poster {...p} {...pieceColours(i)} />
-        </li>
-      ))}
-    </ol>
+    <div>
+      <ol role="list" class="proom__row" data-proom-row>
+        {posters.map((p, i) => (
+          <li>
+            <Poster {...p} {...pieceColours(i)} />
+          </li>
+        ))}
+      </ol>
+      <p class="proom__count t-label t-num" aria-live="polite"><span data-proom-count>1</span> / {posters.length}</p>
+    </div>
   </div>
 
   <div class="proom__track" style={`height: ${walk}`} data-proom-track hidden>
@@ -70,6 +73,23 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
   // The room (scripts/productRoom.ts, and three.js with it) is fetched only where it runs; elsewhere
   // the row of posters stays.
   if (canRun && !matchMedia("(max-width: 767px)").matches) import("../../scripts/productRoom");
+
+  // The row's "1 / 7": the piece snapped to at the left (the last one once the row is at its end).
+  const row = document.querySelector<HTMLElement>("[data-proom-row]");
+  const count = document.querySelector<HTMLElement>("[data-proom-count]");
+  if (row && count) {
+    const items = [...row.children] as HTMLElement[];
+    row.addEventListener(
+      "scroll",
+      () => {
+        const end = row.scrollLeft >= row.scrollWidth - row.clientWidth - 1;
+        const step = items.length > 1 ? items[1].offsetLeft - items[0].offsetLeft : 1;
+        const i = end ? items.length - 1 : Math.round(row.scrollLeft / step);
+        count.textContent = String(i + 1);
+      },
+      { passive: true },
+    );
+  }
 </script>
 
 <style>
@@ -95,6 +115,12 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
 
   .proom__row li {
     scroll-snap-align: start;
+  }
+
+  /* "1 / 7", centred under the row, as under Samarbeten. */
+  .proom__count {
+    margin-block-start: var(--space-3);
+    text-align: center;
   }
 
   /* Without a pointer to hover with (a phone), the posters are always in their colours here: the

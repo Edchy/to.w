@@ -650,6 +650,13 @@ const NEXT = icon("M2 8h12M9 3l5 5-5 5");
     padding: var(--space-1);
   }
 
+  /* On a phone the cards are swiped, so only the count stays. */
+  @media (max-width: 767px) {
+    .sam__arrow {
+      display: none;
+    }
+  }
+
   /* The drawn arrow, small in its key. */
   .sam__arrow :global(svg) {
     width: var(--space-2);
