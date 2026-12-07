@@ -35,7 +35,7 @@ const links = await Promise.all(
         <nav aria-label="Sidfot">
           <ul role="list" class="footer__bordwords">
             {links.map(({ href, label, photo }) => (
-              <li><a class="mark mark--lime" href={href} data-photo={photo} data-on-table>{href === INSTAGRAM_HREF ? "Instagram" : label}</a></li>
+              <li><a class="mark mark--lime" href={href} data-photo={photo} data-on-table aria-current={here.startsWith(href) ? "page" : undefined}>{href === INSTAGRAM_HREF ? "Instagram" : label}</a></li>
             ))}
           </ul>
         </nav>
@@ -133,6 +133,13 @@ const links = await Promise.all(
 
   .footer__bordwords a:hover {
     z-index: calc(var(--z-content) + 1);
+  }
+
+  /* The page you're on, underlined as in the menu. */
+  .footer__bordwords a[aria-current="page"] {
+    text-decoration: underline;
+    text-decoration-thickness: var(--border-hairline);
+    text-underline-offset: 0.12em;
   }
 
   .footer__bordfoot {
