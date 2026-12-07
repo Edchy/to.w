@@ -27,7 +27,6 @@ import fingers from "../assets/img/instagram/DSC_7933.avif";
 import water from "../assets/img/instagram/DSC_8013.avif";
 import palm from "../assets/img/instagram/DSC_8015.avif";
 import railing from "../assets/img/instagram/railing.jpg";
-import can from "../assets/img/instagram/can.jpg";
 import bird from "../assets/img/illustrations/bird.webp";
 import { INSTAGRAM_HREF } from "../config/site";
 
@@ -39,9 +38,9 @@ const { fade = "both" } = Astro.props;
 const dark = [flower, moon, workbench, forest, rings, hands, dusk, water, palm];
 // The phone's still grid: these six, in this order, two a row. Four with her silver in them, two of
 // her world; dark and light by turns, like a chessboard.
-const grid = [flower, peak, can, workbench, trattoria, palm];
+const grid = [flower, peak, railing, workbench, trattoria, palm];
 const posts = await Promise.all(
-  [flower, moon, workbench, trattoria, forest, rings, blur, valley, hands, sheep, dusk, branch, field, peak, fingers, water, palm, railing, can].map(async (src) => ({
+  [flower, moon, workbench, trattoria, forest, rings, blur, valley, hands, sheep, dusk, branch, field, peak, fingers, water, palm, railing].map(async (src) => ({
     grid: grid.indexOf(src),
     src: (await getImage({ src, width: 700 })).src,
     width: src.width,
