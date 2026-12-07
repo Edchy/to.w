@@ -13,6 +13,9 @@ const unlisted = ["/kassa/", "/penna/"];
 export default defineConfig({
   site: "https://tovewatte.se",
   trailingSlash: "always",
+  // Astro 7's default ("jsx") drops the space between inline elements on separate lines; the pages
+  // were written with it, so keep Astro 6's compression.
+  compressHTML: true,
   // Read where the checkout runs, each time it runs: never written into the built files.
   // RESEND_API_KEY: the withdrawal page (/angra/) sends its e-mails through Resend, from tovewatte.se.
   env: {
