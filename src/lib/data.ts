@@ -7,6 +7,8 @@ export type LabProduct = {
   title: string;
   kind: string;
   price: string;
+  /** The price in kronor; undefined while it is not set. */
+  priceAmount?: number;
   /** Optimised image, used both as <img> fallback and as WebGL texture. */
   src: string;
   width: number;
@@ -43,6 +45,7 @@ export async function getLabProducts(width = 1200): Promise<LabProduct[]> {
           title: p.title,
           kind: p.kind ?? "",
           price: p.slutsald ? "Slutsåld" : p.price ? formatPrice(p.price) : "Pris kommer",
+          priceAmount: p.price || undefined,
           src: first.src,
           width: Number(first.attributes.width),
           height: Number(first.attributes.height),

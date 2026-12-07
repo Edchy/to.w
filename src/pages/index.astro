@@ -10,11 +10,23 @@ import ProductRoom from "../components/home/ProductRoom.astro";
 import Eget from "../components/home/Eget.astro";
 import Insta from "../components/home/Insta.astro";
 import { getLabProducts } from "../lib/data";
+import { INSTAGRAM_HREF } from "../config/site";
 
 const products = await getLabProducts(1400);
+// For search engines: who the site is.
+const organisation = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "TO·W",
+  alternateName: "Tove Wätte",
+  url: Astro.site!.href,
+  logo: new URL("/apple-touch-icon.png", Astro.site).href,
+  sameAs: [INSTAGRAM_HREF],
+};
 ---
 
 <Base flush footerTable>
+  <script type="application/ld+json" set:html={JSON.stringify(organisation)} />
   <main>
     <RingMark sequence="gather" tone="blue" scribble={"ringar & hängen\ni återvunnet silver"} stamp />
 

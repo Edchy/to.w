@@ -93,6 +93,11 @@ const catalog = Object.fromEntries(
         if (item.thumb) img.src = item.thumb;
         else img.remove();
         node.querySelector("[data-title]")!.textContent = item.title;
+        // Which piece each button is for, to a screen reader ("Ta bort bark").
+        const which = item.oneSize ? item.title : `${item.title}, ${sizeLabel(line.size).toLowerCase()}`;
+        node.querySelector("[data-dec]")!.setAttribute("aria-label", `Minska antal ${which}`);
+        node.querySelector("[data-inc]")!.setAttribute("aria-label", `Öka antal ${which}`);
+        node.querySelector("[data-remove]")!.setAttribute("aria-label", `Ta bort ${which}`);
         node.querySelector("[data-size]")!.textContent = item.oneSize ? "" : sizeLabel(line.size);
         node.querySelector("[data-qty]")!.textContent = String(line.qty);
         node.querySelector("[data-price]")!.textContent = formatPrice(item.price * line.qty);

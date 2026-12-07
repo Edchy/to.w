@@ -5,6 +5,7 @@
 // each, opening like a shutter), the whole description and the facts as a ledger with her note in her
 // hand. A bar offers the size picker again once the buy block has scrolled away. On a phone the
 // exhibition is a grid, two photos a row; a tap on one opens them all full screen, to swipe through.
+import { getImage } from "astro:assets";
 import Base from "../../layouts/Base.astro";
 import SizePicker from "../../components/SizePicker.astro";
 import Waitlist from "../../components/Waitlist.astro";
@@ -16,16 +17,23 @@ import { short } from "../../lib/text";
 export async function getStaticPaths() {
   const products = await getLabProducts(1600);
   const catalog = await getProducts();
-  return products.map((product) => ({
-    params: { slug: product.slug },
-    props: {
-      product,
-      buyable: isPurchasable(catalog.find((c) => c.slug === product.slug)!),
-    },
-  }));
+  return Promise.all(
+    products.map(async (product) => {
+      const piece = catalog.find((c) => c.slug === product.slug)!;
+      return {
+        params: { slug: product.slug },
+        props: {
+          product,
+          buyable: isPurchasable(piece),
+          // A shared link's picture: the main photo as a JPEG, which every app that previews links shows.
+          shareImage: (await getImage({ src: piece.images[0], width: 1200, format: "jpg" })).src,
+        },
+      };
+    }),
+  );
 }
 
-const { product: p, buyable } = Astro.props as { product: LabProduct; buyable: boolean };
+const { product: p, buyable, shareImage } = Astro.props as { product: LabProduct; buyable: boolean; shareImage: string };
 const [hero, ...rest] = p.photos;
 // The rest of the photos as an exhibition: compositions in turn, each taking one photo or two (a pair
 // needs two; with one left it becomes a wide one).
@@ -48,6 +56,27 @@ const more = p.description && lead !== p.description ? p.description : "";
 // A size has to be picked only when there are several (SizePicker has a single one already chosen).
 const pickSize = p.sizes.filter((size) => !Number.isNaN(Number(size))).length > 1;
 
+// Made to order: there is no stock, only "sold out" (slutsald).
+const productData = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: p.title,
+  description: p.description || undefined,
+  image: p.photos.map((photo) => new URL(photo.src, Astro.site).href),
+  url: new URL(Astro.url.pathname, Astro.site).href,
+  brand: { "@type": "Brand", name: "TO·W" },
+  material: p.material || undefined,
+  ...(p.priceAmount && {
+    offers: {
+      "@type": "Offer",
+      price: p.priceAmount,
+      priceCurrency: "SEK",
+      availability: p.soldOut ? "https://schema.org/SoldOut" : "https://schema.org/MadeToOrder",
+      url: new URL(Astro.url.pathname, Astro.site).href,
+    },
+  }),
+};
+
 const facts = [
   ["Typ", p.kind],
   ["Material", p.material],
@@ -56,7 +85,9 @@ const facts = [
 ].filter(([, v]) => v);
 ---
 
-<Base title={p.title} description={lead || `${p.title}, handgjort smycke i återvunnet silver av Tove Wätte.`} flush>
+<Base title={`${p.title}, ${p.kind} i återvunnet silver`} description={lead || `${p.title}, handgjort smycke i återvunnet silver av Tove Wätte.`} image={shareImage} flush>
+  <!-- For search engines: the piece, its price and that it is made to order (or sold out). -->
+  <script type="application/ld+json" set:html={JSON.stringify(productData)} />
   <main class="mono">
     <!-- Opening: the golden split. The name crosses the seam; it morphs from the title of the poster
          clicked on Smycken (and back). -->
