@@ -521,20 +521,31 @@ import { T, W } from "../lib/wordmark";
     display: inline-block;
   }
 
-  /* With motion the O is the ring, so the letter itself is invisible. Push starts as "T·W": its space
+  /* With motion the O is the ring, so the letter itself is invisible (with script: without it the
+     letters stand as they are). The selectors are wrapped whole in :global(): written
+     .hero:not(:global(.is-static)) they came out invalid and never applied (see gotchas.md). Push starts as "T·W": its space
      is closed (a negative margin, roughly one O wide until the script measures it). Gather starts as
      "O·": the T and W wait off to the sides. */
-  @media (prefers-reduced-motion: no-preference) {
-    .hero:not(:global(.is-static)) .hero__o {
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    :global(.hero:not(.is-static)) .hero__o {
       color: transparent;
     }
 
-    .hero[data-sequence="push"]:not(:global(.is-static)) .hero__o {
+    :global(.hero[data-sequence="push"]:not(.is-static)) .hero__o {
       margin-inline-end: -0.8em;
     }
 
-    .hero[data-sequence="gather"]:not(:global(.is-static)) :is(.hero__t, .hero__w) {
+    :global(.hero[data-sequence="gather"]:not(.is-static)) :is(.hero__t, .hero__w) {
       opacity: 0;
+    }
+  }
+
+  /* Where the 3D ring will come (scripts/ring.ts: a wider screen, with motion), the O's slot is opened
+     from the start by what ring.ts measures (Instrument Serif's O, 0.1395em a side), so nothing moves
+     when the script sets it: that was the desktop front page's layout shift. One-off, a font metric. */
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    :global(.hero:not(.is-static)) .hero__o {
+      padding-inline: 0.1395em;
     }
   }
 </style>

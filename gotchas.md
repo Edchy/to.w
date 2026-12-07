@@ -96,3 +96,4 @@ An `<svg>` with no width or height is 300×150 until a script sizes and moves it
 
 ## A render that changes the store before its listener is attached
 The cart drawer's first `render()` removed stale lines (each removal fires `cart:change`), but `onChange(render)` was attached only after that call, so the drawer stayed empty until the next change (2026-12-07). A render that writes to the store has to render from what it wrote, in the same call, rather than wait for the change event.
+  Found again in RingMark (2026-12-07): the hero's start state (`.hero:not(:global(.is-static))`) had never applied, so the O was a letter and T and W showed until the ring's script arrived, and the desktop front page shifted (CLS 0.12). Grep for `:not(:global(` after writing scoped CSS.
