@@ -4,5 +4,11 @@
   "price": 400,
   "sizes": ["one size"],
   "description": "Månhänget är tillverkad av spill som blivit över efter andra smycken. Silvret smälts ner för att sen bankas och slipas och tillslut bli ett nytt smycke. Obs. Hänget säljs utan kedja",
-  "date": "2026-04-19"
+  "body": "",
+  "material": "",
+  "technique": "",
+  "design": "",
+  "date": "2026-04-19",
+  "nytt": false,
+  "slutsald": false
 }

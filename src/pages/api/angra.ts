@@ -43,11 +43,7 @@ export const POST: APIRoute = async ({ request, url }) => {
     await send({ to: CONTACT_EMAIL, reply_to: email, ...sellerMail(regret) });
   } catch (error) {
     console.error("[angra]", error);
-    // detail: Resend's own answer (never the key), for whoever looks at the response when it fails.
-    return json(502, {
-      error: `Det gick inte att skicka. Försök igen, eller skriv till ${CONTACT_EMAIL} att du ångrar köpet.`,
-      detail: error instanceof Error ? error.message.slice(0, 300) : "",
-    });
+    return json(502, { error: `Det gick inte att skicka. Försök igen, eller skriv till ${CONTACT_EMAIL} att du ångrar köpet.` });
   }
   return json(200, { ok: true, received });
 };

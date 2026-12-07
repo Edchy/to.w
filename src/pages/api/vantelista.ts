@@ -35,10 +35,7 @@ export const POST: APIRoute = async ({ request, url }) => {
     await send({ to: email, reply_to: CONTACT_EMAIL, ...signupMail(signup) });
   } catch (error) {
     console.error("[vantelista]", error);
-    return json(502, {
-      error: `Det gick inte att skicka. Försök igen, eller skriv till ${CONTACT_EMAIL}.`,
-      detail: error instanceof Error ? error.message.slice(0, 300) : "",
-    });
+    return json(502, { error: `Det gick inte att skicka. Försök igen, eller skriv till ${CONTACT_EMAIL}.` });
   }
   return json(200, { ok: true });
 };

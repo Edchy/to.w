@@ -46,8 +46,9 @@ const { slug } = Astro.props;
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ ...Object.fromEntries(new FormData(form)), piece: form.dataset.piece }),
         });
-        const body = await res.json();
-        if (!res.ok) throw new Error(body.error);
+        // Not JSON when Netlify's rate limit (netlify/edge-functions/mail-limit.ts) answers.
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(res.status === 429 ? "För många försök på kort tid. Vänta några minuter och försök igen." : body.error);
         form.querySelectorAll<HTMLElement>("[data-wait-fill]").forEach((el) => (el.hidden = true));
         form.querySelector<HTMLElement>("[data-wait-done]")!.hidden = false;
       } catch (e) {

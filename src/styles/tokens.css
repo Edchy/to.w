@@ -88,7 +88,6 @@
 
   --weight-regular: 400;
   --weight-medium: 500;
-  --weight-semibold: 600;
   --weight-display: 400;    /* Instrument Serif has one weight */
 
   --leading-display: 1;
@@ -165,7 +164,6 @@
   --split-minor: 38.197%;
 
   --border-hairline: 1px;
-  --radius-0: 0;
   --radius-round: 50%;
   --radius: var(--baseline);   /* 8px: the site's corner, on every button, card and photo (not on sections) */
   --radius-key: calc(var(--baseline) / 2);   /* 4px: a keyboard key's corner */
@@ -192,17 +190,12 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);   /* moves within the page */
   --ease-in: cubic-bezier(0.7, 0, 0.84, 0);        /* departures */
 
-  /* Stagger between items in a sequence */
-  --stagger: 55ms;
-
   /* ─────────────────────────────────────────────────────────
      7. LAYERS
   ───────────────────────────────────────────────────────── */
 
-  --z-canvas: 0;
   --z-content: 1;
   --z-header: 10;
-  --z-drawer: 20;
   --z-overlay: 30;
   --z-debug: 100;
 }

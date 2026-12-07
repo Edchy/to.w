@@ -43,7 +43,7 @@ export function sellerMail({ name, email, order, received, origin }: Regret): Ma
   const text = `${name} (${email}) ångrar sitt köp.\n\nKvittonummer eller vad som köptes:\n${order}\n\nMottaget ${received}.\nSvara på det här mejlet så går svaret till ${name}.`;
   const html = layout(
     origin,
-    `${name} ångrar sitt köp.`,
+    `${esc(name)} ångrar sitt köp.`,
     "Ett köp har ångrats",
     [
       facts([
