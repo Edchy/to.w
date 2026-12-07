@@ -10,7 +10,7 @@ const catalog = Object.fromEntries(
   await Promise.all(
     products.map(async (p) => {
       const thumb = p.images[0] ? await getImage({ src: p.images[0], width: 160, height: 160, fit: "cover" }) : undefined;
-      return [p.slug, { title: p.title, price: p.price!, oneSize: isOneSize(p.sizes), thumb: thumb?.src }] as const;
+      return [p.slug, { title: p.title, price: p.price!, oneSize: isOneSize(p.sizes), sizes: p.sizes, thumb: thumb?.src }] as const;
     }),
   ),
 );
@@ -63,7 +63,7 @@ const catalog = Object.fromEntries(
   import { onChange, onOpen, read, setQty } from "../scripts/cart";
   import { formatPrice, shop, sizeLabel } from "../config/shop";
 
-  type Entry = { title: string; price: number; oneSize: boolean; thumb?: string };
+  type Entry = { title: string; price: number; oneSize: boolean; sizes: string[]; thumb?: string };
   const catalog: Record<string, Entry> = JSON.parse(document.getElementById("cart-catalog")!.textContent!);
 
   const dialog = document.querySelector<HTMLDialogElement>("[data-cart]")!;
@@ -75,9 +75,16 @@ const catalog = Object.fromEntries(
   const error = dialog.querySelector("[data-cart-error]")!;
   const checkout = dialog.querySelector<HTMLButtonElement>("[data-cart-checkout]")!;
 
+  // A line the shop can no longer sell (the piece gone, sold out, without a price, or no longer made
+  // in that size) is taken out of the cart, not just hidden: the checkout would refuse the whole cart.
+  // The same test as the checkout API's.
+  const sellable = (l: { id: string; size: string }) => catalog[l.id]?.sizes.includes(l.size);
+
   function render() {
-    // Drop lines for pieces that no longer exist or have no price.
-    const lines = read().filter((l) => catalog[l.id]);
+    read()
+      .filter((l) => !sellable(l))
+      .forEach((l) => setQty(l.id, l.size, 0));
+    const lines = read();
     list.replaceChildren(
       ...lines.map((line) => {
         const item = catalog[line.id];

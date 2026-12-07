@@ -92,8 +92,9 @@ import { CONTACT_EMAIL, CONTACT_EMAIL_HREF, SELLER } from "../config/site";
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(fields()),
       });
-      const body = await res.json();
-      if (!res.ok) throw new Error(body.error);
+      // Not JSON when Netlify's rate limit (netlify/edge-functions/mail-limit.ts) answers.
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(res.status === 429 ? "För många försök på kort tid. Vänta några minuter och försök igen." : body.error);
       show("received", body.received ?? "");
       form.hidden = true;
       step("done");

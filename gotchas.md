@@ -90,3 +90,9 @@ The thank-you page's HTML has the handwritten word and its lines whole (for no s
 
 ## A worktree's `node_modules` link got committed, and a pull wiped the real folder
 A worktree with `node_modules` symlinked to the main checkout's, then `git add -A`: `.gitignore` had `node_modules/` (with the slash), which matches folders only, so the symlink was committed (PR #6, 2026-12-06). Pulling that into the main checkout replaced the real `node_modules` folder with the link (git treats ignored files as expendable), pointing at itself: nothing ran until `npm ci`. `.gitignore` now says `node_modules`, without the slash, so a link is ignored too. In a worktree, stage files by name, or check `git status` before `git add -A`.
+
+## An SVG placed by script shifts the page (CLS)
+An `<svg>` with no width or height is 300×150 until a script sizes and moves it. The hero's hallmark did that and was the phone front page's whole layout shift (0.367, "poor"). Give such an element `width: 0; height: 0` in CSS until the script sets them: a box with no area doesn't count as a shift.
+
+## A render that changes the store before its listener is attached
+The cart drawer's first `render()` removed stale lines (each removal fires `cart:change`), but `onChange(render)` was attached only after that call, so the drawer stayed empty until the next change (2026-12-07). A render that writes to the store has to render from what it wrote, in the same call, rather than wait for the change event.

@@ -7,8 +7,8 @@ import Footer from "../components/Footer.astro";
 // flush: the page starts under the header (a full-screen hero); otherwise it starts below it.
 // footerTable: the footer on the light table (the front page only); elsewhere it is calm.
 // description: for search results (about 160 characters at most); the front page's by default.
-// noindex: never in search results (the checkout's pages, 404). Until launch no page is: a build
-// shows itself to search engines only with INDEX_SITE=on (set it in Netlify when the site goes live).
+// noindex: never in search results (the checkout's pages, 404). A build shows itself to search
+// engines only with INDEX_SITE=on (set in Netlify for the live site; previews and local builds stay hidden).
 type Props = {
   title?: string;
   description?: string;

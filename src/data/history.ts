@@ -46,7 +46,7 @@ export const history: PastCollab[] = [
     heading: "Gaza & {Viktor}",
     people: [{ name: "Viktor Telegin", href: "https://www.instagram.com/vtelegin" }],
     text: "Ett halsband graverat i återvunnet sterling silver, gjort tillsammans med {Viktor Telegin}. 20 exemplar, och alla intäkter gick till Rädda Barnen och deras arbete för barn i Gaza.",
-    more: { label: "Se reel ↗", href: "https://www.instagram.com/reel/DRMmx_ODFXL/" },
+    more: { label: "Se reel", href: "https://www.instagram.com/reel/DRMmx_ODFXL/" },
     media: [
       { video: gazaReel, poster: gazaPoster, alt: "Viktor Telegin berättar om halsbandet." },
       { src: gazaNecklace, alt: "Gaza-halsbandet: ett graverat hänge på en silverkedja." },
