@@ -170,7 +170,7 @@ const NEXT = icon("M2 8h12M9 3l5 5-5 5");
                   )}
                 </div>
               )}
-              {item.more && <a class="t-label sam__more mark tap" href={item.more.href} target="_blank" rel="noopener noreferrer">{item.more.label}</a>}
+              {item.more && <a class="t-label sam__more mark tap" href={item.more.href} target="_blank" rel="noopener noreferrer">{item.more.label}<span class="sam__out" set:html={OUT} /></a>}
             </div>
 
             <div class="sam__photos">
@@ -648,6 +648,13 @@ const NEXT = icon("M2 8h12M9 3l5 5-5 5");
 
   .sam__arrow {
     padding: var(--space-1);
+  }
+
+  /* On a phone the cards are swiped, so only the count stays. */
+  @media (max-width: 767px) {
+    .sam__arrow {
+      display: none;
+    }
   }
 
   /* The drawn arrow, small in its key. */

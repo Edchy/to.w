@@ -16,6 +16,8 @@ const links = await Promise.all(
     { href: INSTAGRAM_HREF, label: "Instagram", external: true },
   ].map(async (link) => ({ ...link, photo: link.href === path ? undefined : await pagePhoto(link.href) })),
 );
+// The arrow out to Instagram, drawn as in Samarbeten: as a character a phone shows it as an emoji.
+const OUT = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" /></svg>';
 // The mark is the logo drawn in place (lib/wordmark.ts): Instrument Serif's T and W, the ring as the O
 // and the font's dot, in the text's own line, so it sits where the words "TO·W" in the serif did.
 ---
@@ -53,7 +55,7 @@ const links = await Promise.all(
       {links.map(({ href, label, photo, external }) => (
         <li>
           <a class="menu__link mark" href={href} data-photo={photo} aria-current={path.startsWith(href) ? "page" : undefined}>
-            <span class="menu__word">{label}</span>{external && <span class="menu__out" aria-hidden="true">↗</span>}
+            <span class="menu__word">{label}</span>{external && <span class="menu__out" aria-hidden="true" set:html={OUT} />}
           </a>
         </li>
       ))}
@@ -339,7 +341,17 @@ const links = await Promise.all(
   /* Beside the word, centred on it (at the line's top it reached up into the row above). */
   .menu__out {
     font-size: var(--size-h2);
-    line-height: var(--lh-h2);
+    width: 0.5em;
+  }
+
+  .menu__out :global(svg) {
+    display: block;
+    width: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   /* Each word rises into place, one after another. */

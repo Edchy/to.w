@@ -4,8 +4,11 @@
   "price": 950,
   "sizes": ["17", "18", "19", "20"],
   "description": "Teddy är helt handgjord och gjuten av återvunnet sterling silver. Den runda plattan är borstad men går även att få helt blank.",
+  "body": "",
   "material": "Återvunnet sterling silver (925)",
+  "technique": "",
   "design": "Rund platta, ca 7 × 7 mm, borstad eller blank",
   "date": "2026-10-10",
-  "nytt": true
+  "nytt": true,
+  "slutsald": false
 }

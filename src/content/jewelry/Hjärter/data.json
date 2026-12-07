@@ -4,7 +4,11 @@
   "price": 1200,
   "sizes": ["17", "18", "19", "20"],
   "description": "Skulpterad för hand i vax och gjuten i 100% återvunnet sterling silver (925). Ringen har en mjukt markerad hjärtform upptill, medan formen smalnar av mot fingerleden för en bekväm passform.",
+  "body": "",
   "material": "Återvunnet sterling silver (925)",
+  "technique": "",
   "design": "Mjukt formad hjärtform upptill",
-  "date": "2026-04-19"
+  "date": "2026-04-19",
+  "nytt": false,
+  "slutsald": false
 }

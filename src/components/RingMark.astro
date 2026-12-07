@@ -57,7 +57,6 @@ import { T, W } from "../lib/wordmark";
 <!-- Until the ring is built and the wordmark measured, the page waits behind plain paper (a small
      dot breathes if it takes a moment), so the first thing seen is the mark as it is meant to be. -->
 <div class="curtain" data-curtain data-tone={tone} aria-hidden="true"><span class="curtain__dot"></span></div>
-<noscript><style>.curtain { display: none; }</style></noscript>
 <div class="backdrop" data-backdrop data-intro={intro ? "" : undefined} aria-hidden="true"></div>
 <canvas class="ring-canvas" data-ring-canvas aria-hidden="true"></canvas>
 <!-- In the hand: a nod to the One Ring's inscription coming up in the fire ("It's some form of
@@ -261,6 +260,14 @@ import { T, W } from "../lib/wordmark";
     color: var(--logo-blue);
   }
 
+  /* Without script nothing would lift it: no curtain at all. (A <noscript> style did this, but its
+     .curtain lost to this scoped one, and the hero stayed paper.) */
+  @media (scripting: none) {
+    .curtain {
+      display: none;
+    }
+  }
+
   .curtain:global(.is-up) {
     opacity: 0;
     visibility: hidden;
@@ -392,8 +399,12 @@ import { T, W } from "../lib/wordmark";
 
   /* The hallmark: placed on the ring by the script, behind the ring's canvas (the ring's rim passes
      over the paint, as if the marks were inside it). */
+  /* No size until the script has seated it (an SVG's default 300×150 box, then moved, was the phone
+     front page's layout shift). */
   .hero__stamp {
     position: absolute;
+    width: 0;
+    height: 0;
     z-index: calc(var(--z-content) - 1);
     overflow: visible;
     fill: none;
@@ -517,20 +528,31 @@ import { T, W } from "../lib/wordmark";
     display: inline-block;
   }
 
-  /* With motion the O is the ring, so the letter itself is invisible. Push starts as "T·W": its space
+  /* With motion the O is the ring, so the letter itself is invisible (with script: without it the
+     letters stand as they are). The selectors are wrapped whole in :global(): written
+     .hero:not(:global(.is-static)) they came out invalid and never applied (see gotchas.md). Push starts as "T·W": its space
      is closed (a negative margin, roughly one O wide until the script measures it). Gather starts as
      "O·": the T and W wait off to the sides. */
-  @media (prefers-reduced-motion: no-preference) {
-    .hero:not(:global(.is-static)) .hero__o {
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    :global(.hero:not(.is-static)) .hero__o {
       color: transparent;
     }
 
-    .hero[data-sequence="push"]:not(:global(.is-static)) .hero__o {
+    :global(.hero[data-sequence="push"]:not(.is-static)) .hero__o {
       margin-inline-end: -0.8em;
     }
 
-    .hero[data-sequence="gather"]:not(:global(.is-static)) :is(.hero__t, .hero__w) {
+    :global(.hero[data-sequence="gather"]:not(.is-static)) :is(.hero__t, .hero__w) {
       opacity: 0;
+    }
+  }
+
+  /* Where the 3D ring will come (scripts/ring.ts: a wider screen, with motion), the O's slot is opened
+     from the start by what ring.ts measures (Instrument Serif's O, 0.1395em a side), so nothing moves
+     when the script sets it: that was the desktop front page's layout shift. One-off, a font metric. */
+  @media (min-width: 768px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    :global(.hero:not(.is-static)) .hero__o {
+      padding-inline: 0.1395em;
     }
   }
 </style>

@@ -4,7 +4,11 @@
   "price": 950,
   "sizes": ["17", "18", "19", "20"],
   "description": "Dagg är en liten silverring, först skapad för lillfingret men fin på vilket finger som helst. Helt handgjord och gjuten av återvunnet sterling silver.",
+  "body": "",
   "material": "Återvunnet sterling silver (925)",
+  "technique": "",
+  "design": "",
   "date": "2026-10-10",
-  "nytt": true
+  "nytt": true,
+  "slutsald": false
 }

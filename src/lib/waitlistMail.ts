@@ -28,7 +28,7 @@ export function waitlistMail({ email, title, received, origin }: Signup): Mail {
   const text = `${email} vill veta när ${title} finns igen.\n\nMottaget ${received}.\n\nSök på "${waitlistSubject(title)}" i Gmail för att hitta alla på listan.`;
   const html = layout(
     origin,
-    `${email} väntar på ${title}.`,
+    `${esc(email)} väntar på ${esc(title)}.`,
     "Någon väntar",
     [
       facts([

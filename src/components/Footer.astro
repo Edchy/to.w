@@ -12,6 +12,7 @@ const { table = false } = Astro.props;
 // On the light table, or plain.
 const Wrap = table ? LightTable : "div";
 const wrapProps = table ? { fade: "bottom" as const } : {};
+const OUT = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5 4H12v6.5" /></svg>';
 
 // The page you're on doesn't bring its photo; nor does any word on the light table (the front page),
 // where the photos already lie: it would be too loud.
@@ -21,7 +22,7 @@ const links = await Promise.all(
     { href: "/smycken/", label: "Smycken" },
     { href: "/workshop/", label: "Workshop" },
     { href: "/om/", label: "Lite om mig" },
-    { href: INSTAGRAM_HREF, label: "Instagram ↗" },
+    { href: INSTAGRAM_HREF, label: "Instagram" },
   ].map(async (link) => ({ ...link, photo: table || link.href === here ? undefined : await pagePhoto(link.href) })),
 );
 ---
@@ -35,7 +36,7 @@ const links = await Promise.all(
         <nav aria-label="Sidfot">
           <ul role="list" class="footer__bordwords">
             {links.map(({ href, label, photo }) => (
-              <li><a class="mark mark--lime" href={href} data-photo={photo} data-on-table>{href === INSTAGRAM_HREF ? "Instagram" : label}</a></li>
+              <li><a class="mark mark--lime" href={href} data-photo={photo} data-on-table aria-current={here.startsWith(href) ? "page" : undefined}>{label}</a></li>
             ))}
           </ul>
         </nav>
@@ -45,7 +46,7 @@ const links = await Promise.all(
             <span>© {new Date().getFullYear()} Tove Wätte</span>
             <span><a class="mark" href="/villkor/" data-on-table>Köpvillkor</a></span>
             <span><a class="mark" href="/angra/" data-on-table>Ångra köp</a></span>
-            <span>Site by <a class="mark" href="https://thinksmall.studio" data-on-table>thinksmall.studio ↗</a></span>
+            <span>Site by <a class="mark" href="https://thinksmall.studio" data-on-table>thinksmall.studio<span class="footer__out" set:html={OUT} /></a></span>
           </span>
         </p>
       </div>
@@ -135,6 +136,13 @@ const links = await Promise.all(
     z-index: calc(var(--z-content) + 1);
   }
 
+  /* The page you're on, underlined as in the menu. */
+  .footer__bordwords a[aria-current="page"] {
+    text-decoration: underline;
+    text-decoration-thickness: var(--border-hairline);
+    text-underline-offset: 0.12em;
+  }
+
   .footer__bordfoot {
     display: flex;
     flex-wrap: wrap;
@@ -155,6 +163,24 @@ const links = await Promise.all(
   .footer__credits a {
     text-decoration: underline;
     text-underline-offset: 0.2em;
+  }
+
+  /* The arrow out, drawn (the character ↗ a phone shows as an emoji), as in the menu and Samarbeten. */
+  .footer__out {
+    display: inline-block;
+    margin-inline-start: 0.15em;
+    width: 0.75em;
+    vertical-align: baseline;
+  }
+
+  .footer__out :global(svg) {
+    display: block;
+    width: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   /* A button like the site's others (Eget's ways), filled: white on blue (6.8:1; pink was 3.3). */

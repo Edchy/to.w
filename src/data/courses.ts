@@ -18,7 +18,7 @@ export type Course = {
   /** Listed in the facts panel; each one is its own option in the signup form. */
   dates: CourseDate[];
   price: string;
-  /** Number of places per occasion. Display strings are derived from this — see `spotsLabel` / `spotsWord`. */
+  /** Number of places per occasion. Display strings are derived from this — see `spotsLabel`. */
   spots: number;
   /** Where the next occasion is held. Leave out while no dates are planned: the place varies. */
   place?: string;
@@ -48,16 +48,6 @@ export const courses: Course[] = [
     ],
   },
 ];
-
-/** Every open occasion across all courses, paired with its course — for the teaser and the form. */
-export const openOccasions = courses.flatMap((course) =>
-  course.dates.filter((date) => date.open).map((date) => ({ course, date })),
-);
-
-const SWEDISH_NUMBERS = ["noll", "en", "två", "tre", "fyra", "fem", "sex", "sju", "åtta", "nio", "tio"];
-
-/** Spelled-out count for running prose: "de fem platserna". Falls back to digits above ten. */
-export const spotsWord = (spots: number) => SWEDISH_NUMBERS[spots] ?? String(spots);
 
 /**
  * Spot count for display: "Max 5 deltagare".
