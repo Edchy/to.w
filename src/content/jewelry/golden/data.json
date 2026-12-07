@@ -4,6 +4,11 @@
   "price": 500,
   "sizes": ["17", "18", "19", "20"],
   "description": "Tunn ring i återvunnet sterling silver och 18k guld. Ringen är handgjord av 1,5 mm bred silvertråd med inslag av smält guld.",
+  "body": "",
   "material": " Återvunnet sterling silver (925) samt återvunnet 18k guld",
-  "date": "2026-04-16"
+  "technique": "",
+  "design": "",
+  "date": "2026-04-16",
+  "nytt": false,
+  "slutsald": false
 }
