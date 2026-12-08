@@ -10,6 +10,9 @@ import { tokenColor } from "../lib/gl";
 import { engrave, texel } from "../lib/engrave";
 import { stampPen } from "../lib/stamp";
 import { heroSeen, markHeroSeen, RESTAMP } from "../lib/heroSeen";
+// Imported for its URL: the build gives it a hashed name, so a browser keeps it for good and fetches it
+// again only when the model changes. Its textures are WebP (EXT_texture_webp), a third of the JPEGs.
+import ringModel from "../assets/models/band-ring-mono.glb?url";
 
 const canvas = document.querySelector<HTMLCanvasElement>("[data-ring-canvas]")!;
 const hero = document.querySelector<HTMLElement>("[data-hero]")!;
@@ -141,7 +144,7 @@ const engraveFaces = Promise.all([
   document.fonts.load(`italic 88px "Instrument Serif"`),
   document.fonts.load(`600 56px "Geist Mono Variable"`),
 ]);
-loader.load("/models/band-ring-mono.glb", async (gltf) => {
+loader.load(ringModel, async (gltf) => {
   await engraveFaces;
   const ring = gltf.scene;
   ring.traverse((child) => {
