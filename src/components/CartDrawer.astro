@@ -10,7 +10,7 @@ const catalog = Object.fromEntries(
   await Promise.all(
     products.map(async (p) => {
       const thumb = p.images[0] ? await getImage({ src: p.images[0], width: 160, height: 160, fit: "cover" }) : undefined;
-      return [p.slug, { title: p.title, price: p.price!, oneSize: isOneSize(p.sizes), sizes: p.sizes, thumb: thumb?.src }] as const;
+      return [p.slug, { title: p.title, price: p.price!, oneSize: isOneSize(p.sizes), sizes: p.sizes, chain: p.chain, thumb: thumb?.src }] as const;
     }),
   ),
 );
@@ -60,10 +60,10 @@ const catalog = Object.fromEntries(
 <script is:inline type="application/json" id="cart-catalog" set:html={JSON.stringify(catalog)} />
 
 <script>
-  import { onChange, onOpen, read, setQty } from "../scripts/cart";
+  import { onChange, onOpen, read, setQty, type CartLine } from "../scripts/cart";
   import { formatPrice, shop, sizeLabel } from "../config/shop";
 
-  type Entry = { title: string; price: number; oneSize: boolean; sizes: string[]; thumb?: string };
+  type Entry = { title: string; price: number; oneSize: boolean; sizes: string[]; chain?: { price: number; label: string }; thumb?: string };
   const catalog: Record<string, Entry> = JSON.parse(document.getElementById("cart-catalog")!.textContent!);
 
   const dialog = document.querySelector<HTMLDialogElement>("[data-cart]")!;
@@ -76,39 +76,47 @@ const catalog = Object.fromEntries(
   const checkout = dialog.querySelector<HTMLButtonElement>("[data-cart-checkout]")!;
 
   // A line the shop can no longer sell (the piece gone, sold out, without a price, or no longer made
-  // in that size) is taken out of the cart, not just hidden: the checkout would refuse the whole cart.
-  // The same test as the checkout API's.
-  const sellable = (l: { id: string; size: string }) => catalog[l.id]?.sizes.includes(l.size);
+  // in that size, or no longer with a chain) is taken out of the cart, not just hidden: the checkout
+  // would refuse the whole cart. The same test as the checkout API's.
+  const sellable = (l: CartLine) => catalog[l.id]?.sizes.includes(l.size) && (!l.chain || Boolean(catalog[l.id].chain));
+  // A line's price for one: the piece, and its chain if it comes with one.
+  const each = (l: CartLine) => catalog[l.id].price + (l.chain ? catalog[l.id].chain!.price : 0);
 
   function render() {
     read()
       .filter((l) => !sellable(l))
-      .forEach((l) => setQty(l.id, l.size, 0));
+      .forEach((l) => setQty(l.id, l.size, 0, Boolean(l.chain)));
     const lines = read();
     list.replaceChildren(
       ...lines.map((line) => {
         const item = catalog[line.id];
+        const chain = Boolean(line.chain);
+        // Under the name: the size, and the chain (or that it comes without one, where it could have).
+        const details = [
+          item.oneSize ? "" : sizeLabel(line.size),
+          item.chain ? (chain ? `Med ${item.chain.label}` : "Utan kedja") : "",
+        ].filter(Boolean);
         const node = template.content.firstElementChild!.cloneNode(true) as HTMLElement;
         const img = node.querySelector("img")!;
         if (item.thumb) img.src = item.thumb;
         else img.remove();
         node.querySelector("[data-title]")!.textContent = item.title;
         // Which piece each button is for, to a screen reader ("Ta bort bark").
-        const which = item.oneSize ? item.title : `${item.title}, ${sizeLabel(line.size).toLowerCase()}`;
+        const which = [item.title, ...details.map((d) => d.toLowerCase())].join(", ");
         node.querySelector("[data-dec]")!.setAttribute("aria-label", `Minska antal ${which}`);
         node.querySelector("[data-inc]")!.setAttribute("aria-label", `Öka antal ${which}`);
         node.querySelector("[data-remove]")!.setAttribute("aria-label", `Ta bort ${which}`);
-        node.querySelector("[data-size]")!.textContent = item.oneSize ? "" : sizeLabel(line.size);
+        node.querySelector("[data-size]")!.textContent = details.join(", ");
         node.querySelector("[data-qty]")!.textContent = String(line.qty);
-        node.querySelector("[data-price]")!.textContent = formatPrice(item.price * line.qty);
+        node.querySelector("[data-price]")!.textContent = formatPrice(each(line) * line.qty);
         node.querySelector<HTMLButtonElement>("[data-inc]")!.disabled = line.qty >= shop.maxQuantity;
-        node.querySelector("[data-dec]")!.addEventListener("click", () => setQty(line.id, line.size, line.qty - 1));
-        node.querySelector("[data-inc]")!.addEventListener("click", () => setQty(line.id, line.size, line.qty + 1));
-        node.querySelector("[data-remove]")!.addEventListener("click", () => setQty(line.id, line.size, 0));
+        node.querySelector("[data-dec]")!.addEventListener("click", () => setQty(line.id, line.size, line.qty - 1, chain));
+        node.querySelector("[data-inc]")!.addEventListener("click", () => setQty(line.id, line.size, line.qty + 1, chain));
+        node.querySelector("[data-remove]")!.addEventListener("click", () => setQty(line.id, line.size, 0, chain));
         return node;
       }),
     );
-    const sum = lines.reduce((s, l) => s + catalog[l.id].price * l.qty, 0);
+    const sum = lines.reduce((s, l) => s + each(l) * l.qty, 0);
     total.textContent = formatPrice(sum);
     empty.hidden = lines.length > 0;
     foot.hidden = lines.length === 0;

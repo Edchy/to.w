@@ -1,5 +1,5 @@
 // The cart and the checkout, end to end up to Stripe (npm run dev, then npm run test:cart).
-// In the browser: add (with a size, and one-size from the campaign card), change the number, the cap,
+// In the browser: add (with a size, and a pendant with its chain), change the number, the cap,
 // remove, the count in the header, a reload, two tabs, the checkout's return pages. On the server: the
 // checkout API refuses anything it shouldn't take. With STRIPE_SECRET_KEY (a test key) in .env, "Till
 // kassan" must end on Stripe's checkout; without one, it must say the checkout isn't set up.
@@ -54,13 +54,19 @@ const total = await drawer.innerText();
 check("the sum is 4 × 950 kr, shipping not counted (chosen in the checkout)", /3\s?800 kr/.test(total), total.replace(/\s+/g, " ").slice(-80));
 await drawer.locator("[data-cart-close]").click();
 
-// 3. The necklace from the front page's campaign card (one size).
-await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
-await page.locator("[data-add-piece]").click({ force: true });
+// 3. A pendant (one size), with its chain: the price shown is the two together.
+await page.goto(`${BASE}/smycken/m%C3%A5ne/`, { waitUntil: "networkidle" });
+const shown = () => page.locator(".buy [data-price]").textContent();
+check("the pendant shows its own price first", /^400\s?kr$/.test((await shown())?.trim() ?? ""), await shown());
+await page.locator('input[name="chain"][value="1"]').check({ force: true });
+check("with the chain the price shown is both", /^600\s?kr$/.test((await shown())?.trim() ?? ""), await shown());
+await page.locator(".buy__btn").click();
 await page.waitForTimeout(400);
 const both = await cart();
-check("the campaign card adds the necklace", both.some((l) => l.id === "chronic-but-iconic" && l.size === "one size"), JSON.stringify(both));
+check("the pendant is added with its chain", both.some((l) => l.id === "måne" && l.size === "one size" && l.chain === true), JSON.stringify(both));
+check("the cart prices it with the chain", /600\s?kr/i.test(await drawer.innerText()));
 check("the header counts 5", (await headerCount())?.trim() === "5");
+await drawer.locator("[data-cart-close]").click();
 
 // 4. Kept over a reload, and seen in a second tab.
 await page.reload({ waitUntil: "networkidle" });
@@ -84,7 +90,7 @@ const [response] = await Promise.all([
   drawer.locator("[data-cart-checkout]").click(),
 ]);
 const sent = JSON.parse(response.request().postData() ?? "{}");
-check("the browser sends only id, size and number", sent.items?.every((i) => Object.keys(i).sort().join() === "id,qty,size"), JSON.stringify(sent));
+check("the browser sends only id, size, number (and the chain)", sent.items?.every((i) => ["id,qty,size", "chain,id,qty,size"].includes(Object.keys(i).sort().join())), JSON.stringify(sent));
 if (hasKey) {
   await page.waitForURL(/checkout\.stripe\.com/, { timeout: 15000 }).catch(() => {});
   check("Till kassan ends on Stripe's checkout", page.url().includes("checkout.stripe.com"), page.url());
@@ -110,6 +116,7 @@ const refused = [
   ["a piece that doesn't exist", { items: [{ id: "finns-inte", size: "17", qty: 1 }] }],
   ["a size the piece doesn't come in", { items: [{ id: "berg", size: "99", qty: 1 }] }],
   ["a ring with no size", { items: [{ id: "berg", qty: 1 }] }],
+  ["a chain with a piece that has none", { items: [{ id: "berg", size: "17", qty: 1, chain: true }] }],
   ["0 of something", { items: [{ id: "berg", size: "17", qty: 0 }] }],
   ["6 of something (over the cap)", { items: [{ id: "berg", size: "17", qty: 6 }] }],
   ["1.5 of something", { items: [{ id: "berg", size: "17", qty: 1.5 }] }],

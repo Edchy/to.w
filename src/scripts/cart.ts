@@ -1,7 +1,8 @@
 import { shop } from "../config/shop";
 
-/** One cart row: a piece in one size. Names and prices are looked up, never stored. */
-export type CartLine = { id: string; size: string; qty: number };
+/** One cart row: a piece in one size, with its chain or without. Names and prices are looked up,
+ *  never stored. */
+export type CartLine = { id: string; size: string; qty: number; chain?: boolean };
 
 const KEY = "tw-cart-v1";
 const CHANGE = "cart:change";
@@ -23,17 +24,19 @@ function write(lines: CartLine[]) {
 
 const clamp = (qty: number) => Math.max(0, Math.min(shop.maxQuantity, Math.round(qty)));
 
-export function setQty(id: string, size: string, qty: number) {
+const same = (l: CartLine, id: string, size: string, chain: boolean) => l.id === id && l.size === size && Boolean(l.chain) === chain;
+
+export function setQty(id: string, size: string, qty: number, chain = false) {
   const lines = read();
-  const line = lines.find((l) => l.id === id && l.size === size);
+  const line = lines.find((l) => same(l, id, size, chain));
   if (line) line.qty = clamp(qty);
-  else if (qty > 0) lines.push({ id, size, qty: clamp(qty) });
+  else if (qty > 0) lines.push({ id, size, qty: clamp(qty), ...(chain && { chain }) });
   write(lines.filter((l) => l.qty > 0));
 }
 
-export function add(id: string, size: string) {
-  const current = read().find((l) => l.id === id && l.size === size)?.qty ?? 0;
-  setQty(id, size, current + 1);
+export function add(id: string, size: string, chain = false) {
+  const current = read().find((l) => same(l, id, size, chain))?.qty ?? 0;
+  setQty(id, size, current + 1, chain);
 }
 
 export const clear = () => write([]);

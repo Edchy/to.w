@@ -23,6 +23,8 @@ export type LabProduct = {
   technique: string;
   design: string;
   sizes: string[];
+  /** A chain that can be bought with it (a pendant), from the data. */
+  chain?: { price: number; label: string };
   year: string;
   /** Flagged as new ("nytt" in the data): shown under Nyheter. */
   isNew: boolean;
@@ -62,6 +64,7 @@ export async function getLabProducts(width = 1200): Promise<LabProduct[]> {
           technique: clean(p.technique),
           design: clean(p.design),
           sizes: p.sizes,
+          chain: p.chain,
           soldOut: Boolean(p.slutsald),
           year: p.date.slice(0, 4),
           isNew: Boolean(p.nytt),
