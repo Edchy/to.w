@@ -36,4 +36,15 @@ export function hoverPhoto(root: HTMLElement, img: HTMLImageElement) {
     });
     link.addEventListener("pointerleave", () => img.classList.remove("is-on"));
   });
+
+  // Fetched ahead, once the page has loaded (with a mouse only): fetched on hover, a photo came a
+  // moment after its word was hovered. They are small (8–24 KB) and the browser keeps them.
+  if (!matchMedia("(hover: hover)").matches) return;
+  const warm = () =>
+    root.querySelectorAll<HTMLAnchorElement>("[data-photo]").forEach((link) => {
+      new Image().src = link.dataset.photo!;
+    });
+  const idle = () => ("requestIdleCallback" in window ? requestIdleCallback(warm) : setTimeout(warm, 200));
+  if (document.readyState === "complete") idle();
+  else addEventListener("load", idle, { once: true });
 }
