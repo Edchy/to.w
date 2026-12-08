@@ -71,8 +71,21 @@ const walk = `${Math.max(2, pieces.length) * 50}svh`;
   import { canRun } from "../../lib/webgl";
 
   // The room (scripts/productRoom.ts, and three.js with it) is fetched only where it runs; elsewhere
-  // the row of posters stays.
-  if (canRun && !matchMedia("(max-width: 767px)").matches) import("../../scripts/productRoom");
+  // the row of posters stays. And only once the room is a screen away (or already passed, as on a
+  // reload further down): it lies below the hero, so the first view doesn't wait for it. It swaps
+  // the row for the taller room off screen, so nothing in view moves.
+  const room = document.querySelector<HTMLElement>("[data-proom]");
+  // (Checked on scroll rather than by an IntersectionObserver: a reload's restored scroll can jump
+  // straight past the room, which an observer never reports.)
+  if (room && canRun && !matchMedia("(max-width: 767px)").matches) {
+    const near = () => {
+      if (room.getBoundingClientRect().top > 2 * innerHeight) return;
+      removeEventListener("scroll", near);
+      import("../../scripts/productRoom");
+    };
+    addEventListener("scroll", near, { passive: true });
+    near();
+  }
 
   // The row's "1 / 7": the piece snapped to at the left (the last one once the row is at its end).
   const row = document.querySelector<HTMLElement>("[data-proom-row]");
