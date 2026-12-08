@@ -7,7 +7,7 @@ import { CONTACT_EMAIL } from "../../config/site";
 
 export const prerender = false;
 
-type RequestLine = { id: unknown; size: unknown; qty: unknown };
+type RequestLine = { id: unknown; size: unknown; qty: unknown; chain?: unknown };
 
 const json = (status: number, body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -40,15 +40,19 @@ export const POST: APIRoute = async ({ request, url }) => {
       return json(400, { error: `Ogiltig storlek för ${product.title}.` });
     }
     if (!Number.isInteger(qty) || qty < 1 || qty > shop.maxQuantity) return json(400, { error: "Ogiltigt antal." });
+    // With its chain: only where the piece has one; its price, like the piece's, from the catalog.
+    const chain = line.chain === true ? product.chain : undefined;
+    if (line.chain === true && !chain) return json(400, { error: `${product.title} säljs utan kedja.` });
+    const name = [product.title, isOneSize(product.sizes) ? "" : sizeLabel(line.size), chain ? `med ${chain.label}` : ""].filter(Boolean).join(" — ");
 
     lineItems.push({
       quantity: qty,
       price_data: {
         currency: shop.currency,
-        unit_amount: product.price! * 100,
+        unit_amount: (product.price! + (chain?.price ?? 0)) * 100,
         product_data: {
-          name: isOneSize(product.sizes) ? product.title : `${product.title} — ${sizeLabel(line.size)}`,
-          metadata: { slug: product.slug, size: line.size },
+          name,
+          metadata: { slug: product.slug, size: line.size, chain: chain ? chain.label : "" },
         },
       },
     });

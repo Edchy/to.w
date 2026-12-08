@@ -3,11 +3,15 @@
   "kind": "hänge",
   "price": 400,
   "sizes": ["one size"],
-  "description": "Månhänget är tillverkad av spill som blivit över efter andra smycken. Silvret smälts ner för att sen bankas och slipas och tillslut bli ett nytt smycke. Obs. Hänget säljs utan kedja",
-  "body": "",
-  "material": "",
-  "technique": "",
-  "design": "",
+  "chain": {
+    "price": 200,
+    "label": "kedja 45 cm"
+  },
+  "description": "Ett litet månhänge i blankt, slipat silver. Det är format av silverbitar som blivit över från andra smycken, material som annars hade blivit liggande oanvänt. Jag har samlat ihop dem, smält ner dem och bankat ut silvret för hand. Och till sist har månformen slipats fram.\n\nEftersom varje hänge görs av återvunnet silver och formas för hand blir inget exakt likadant som det andra. Små variationer i form och yta är en del av charmen.\n\nKedja ingår inte. En passande kedja, 45 cm, kan läggas till för 200 kr.",
+  "body": "Gjord av det som blev över.",
+  "material": "Återvunnet sterling silver (925)",
+  "technique": "Nedsmält, utbankat och slipat för hand",
+  "design": "Ca 1,5 × 0,5 cm",
   "date": "2026-04-19",
   "nytt": false,
   "slutsald": false

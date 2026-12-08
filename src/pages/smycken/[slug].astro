@@ -50,8 +50,10 @@ for (let left = rest.map((photo, at) => ({ ...photo, at })), k = 0; left.length;
 }
 // The opening shows the description's first sentences (what fits a short screen); the whole of it, when
 // that was cut, comes again above the facts.
-const lead = p.description ? short(p.description) : "";
-const more = p.description && lead !== p.description ? p.description : "";
+// A blank line in the description starts a new paragraph; the opening takes from the first only.
+const paragraphs = p.description.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean);
+const lead = paragraphs[0] ? short(paragraphs[0]) : "";
+const more = paragraphs.length > 1 || lead !== paragraphs[0] ? paragraphs : [];
 
 // A size has to be picked only when there are several (SizePicker has a single one already chosen).
 const pickSize = p.sizes.filter((size) => !Number.isNaN(Number(size))).length > 1;
@@ -108,12 +110,19 @@ const facts = [
         <div class="open__buy">
         {lead && <p class="t-lead open__text">{lead}</p>}
         {buyable ? (
-          <form class="buy" data-buy data-id={p.slug} novalidate>
+          <form class="buy" data-buy data-id={p.slug} data-base-price={p.priceAmount} data-chain-price={p.chain?.price} novalidate>
             <SizePicker sizes={p.sizes} />
+            {p.chain && (
+              <fieldset class="chain">
+                <legend class="visually-hidden">Kedja</legend>
+                <label class="chain__opt t-label"><input type="radio" name="chain" value="" checked />Utan kedja</label>
+                <label class="chain__opt t-label"><input type="radio" name="chain" value="1" />Med {p.chain.label}</label>
+              </fieldset>
+            )}
             <!-- Asked for in her hand (and the rings hop) when "Lägg i varukorgen" is pressed with no size. -->
             <p class="buy__ask t-hand-block" role="alert" data-ask hidden>Vilken storlek? ↑</p>
             <div class="buy__row">
-              <p class="t-h3 t-num">{p.price}</p>
+              <p class="t-h3 t-num" data-price>{p.price}</p>
               <button class="buy__btn t-label mark mark--box" type="submit">Lägg i varukorgen</button>
             </div>
           </form>
@@ -157,7 +166,7 @@ const facts = [
 
     {more && (
       <section class="more container grid">
-        <p class="t-lead more__text">{more}</p>
+        <div class="more__text">{more.map((text) => <p class="t-lead">{text}</p>)}</div>
       </section>
     )}
 
@@ -180,7 +189,7 @@ const facts = [
   {buyable && (
     <div class="bar" data-bar hidden>
       <span class="t-label">{p.title}</span>
-      <span class="t-label t-num t-muted">{p.price}</span>
+      <span class="t-label t-num t-muted" data-price>{p.price}</span>
       {pickSize ? (
         <a class="t-label bar__btn mark mark--box tap" href="#top" data-bar-btn>Välj storlek ↑</a>
       ) : (
@@ -193,6 +202,7 @@ const facts = [
 <script>
   import { gsap, ScrollTrigger, reduced, lenis } from "../../lib/motion";
   import { add, open } from "../../scripts/cart";
+  import { formatPrice } from "../../config/shop";
 
   // Buy: into the cart, and the cart opens. Without a size: the rings hop, one after another, and she
   // asks which (instead of the browser's own warning).
@@ -211,12 +221,17 @@ const facts = [
       }
       return;
     }
-    add(form.dataset.id!, size);
+    add(form.dataset.id!, size, new FormData(form).get("chain") === "1");
     open();
   });
   form?.addEventListener("change", () => {
     if (ask) ask.hidden = true;
     sizes?.classList.remove("is-asking");
+    // With the chain the price shown is the piece's and the chain's together (here and in the bar).
+    if (form.dataset.chainPrice) {
+      const amount = Number(form.dataset.basePrice) + (new FormData(form).get("chain") === "1" ? Number(form.dataset.chainPrice) : 0);
+      document.querySelectorAll("[data-price]").forEach((el) => (el.textContent = formatPrice(amount)));
+    }
   });
 
   // A photo, tapped: all of them full screen, at that one; swipe between them. (Without script the link
@@ -549,6 +564,48 @@ const facts = [
     object-fit: contain;
   }
 
+  /* The chain, or none: two boxes on a line, the chosen one filled (as the sizes' chosen ring). */
+  .chain {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    border: 0;
+    padding: 0;
+  }
+
+  .chain__opt {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: var(--space-5);
+    padding-inline: var(--space-2);
+    border: var(--border-hairline) solid var(--color-rule-strong);
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+
+  .chain__opt:hover {
+    border-color: var(--color-fg);
+  }
+
+  .chain__opt input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .chain__opt:has(input:checked) {
+    border-color: var(--color-fg);
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
+
+  .chain__opt:has(input:focus-visible) {
+    outline: var(--border-hairline) solid var(--color-focus);
+    outline-offset: var(--space-1);
+  }
+
   /* ── The whole description, when the opening showed only its start ── */
   .more {
     padding-block: var(--space-13) 0;
@@ -556,6 +613,8 @@ const facts = [
 
   .more__text {
     grid-column: 1 / -1;
+    display: grid;
+    gap: var(--space-3);
     max-width: var(--measure);
   }
 

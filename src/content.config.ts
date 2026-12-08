@@ -10,6 +10,9 @@ const productSchema = () =>
     /** Leave out while the price is not set; pages then say "pris kommer". */
     price: z.number().optional(),
     sizes: z.array(z.string()),
+    /** A chain that can be bought with it (a pendant): its price in kronor and how it is named, e.g.
+     *  { "price": 200, "label": "kedja 45 cm" }. Left out where there is none. */
+    chain: z.object({ price: z.number(), label: z.string() }).optional(),
     description: z.string(),
     material: z.string(),
     technique: z.string(),
