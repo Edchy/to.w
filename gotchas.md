@@ -100,3 +100,7 @@ The cart drawer's first `render()` removed stale lines (each removal fires `cart
 
 ## A `<noscript><style>` loses to the component's scoped rule
 RingMark hid its curtain without script with `<noscript><style>.curtain { display: none }</style></noscript>`; Astro compiles the component's own rule to `.curtain[data-astro-cid-…]`, which is stronger, so without JavaScript the front page stayed blank paper (found 2026-12-07; it had been so since launch). Put no-script styles in the component's own `<style>` under `@media (scripting: none)`.
+
+## Testing lazy loading: JavaScript off, and the lab's distance
+Two traps found while slimming the desktop front page (2026-12-08). With JavaScript disabled Chrome turns `loading="lazy"` off, so every photo loads and a no-JS test says nothing about it. And Chrome starts a lazy image up to ~3000px below the screen on an unknown connection (localhost, Lighthouse) but ~1250px on 4G/wifi, so the light-table photos that load at once in the lab don't for a visitor.
+  Also: start something "when it nears the screen" with a scroll check, not only an IntersectionObserver. A reload's restored scroll can jump straight past the target, and the observer never reports it (ProductRoom).
