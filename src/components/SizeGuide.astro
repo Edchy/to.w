@@ -1,0 +1,168 @@
+---
+/**
+ * The ring size guide (from Tove's PDF): two ways to measure, a ring you have (a: its inside, edge to
+ * edge) or your finger (b: a string around it), and what each of this ring's sizes measures. A size is
+ * the inside diameter in millimetres (Swedish sizing); the string's length is its circumference, π × d,
+ * cut to one decimal as in the PDF (16 → 50,2 mm).
+ */
+type Props = { sizes: string[] };
+const { sizes } = Astro.props;
+const mm = (n: number) => `${n.toLocaleString("sv-SE")} mm`;
+const rows = sizes.map((size) => {
+  const d = Number(size);
+  return { size, a: mm(d), b: mm(Math.floor(Math.PI * d * 10) / 10) };
+});
+---
+
+<button class="guide__open t-label t-muted mark tap" type="button" data-guide-open>Storleksguide</button>
+
+<dialog class="guide" aria-labelledby="guide-title" data-guide data-lenis-prevent>
+  <div class="guide__head">
+    <h2 class="t-label" id="guide-title">Storleksguide</h2>
+    <button class="t-label mark tap" type="button" data-guide-close>Stäng</button>
+  </div>
+
+  <div class="guide__ways">
+    <figure class="guide__way">
+      <figcaption class="t-label">Metod 1: en ring du har</figcaption>
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <path d="M44 22 V12 Q44 8 48 8 H72 Q76 8 76 12 V22" />
+        <circle cx="60" cy="66" r="48" />
+        <circle cx="60" cy="66" r="34" />
+        <path class="guide__dash" d="M29 66 H91" />
+        <path d="M33 62 L27 66 L33 70 M87 62 L93 66 L87 70" />
+        <text x="60" y="58">a</text>
+      </svg>
+      <p class="t-body">Mät ringens insida från kant till kant med en linjal, i millimeter.</p>
+    </figure>
+    <figure class="guide__way">
+      <figcaption class="t-label">Metod 2: ditt finger</figcaption>
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <path d="M40 118 V36 Q40 12 60 12 Q80 12 80 36 V118" />
+        <ellipse class="guide__dash" cx="60" cy="66" rx="26" ry="7" />
+        <text x="98" y="70">b</text>
+      </svg>
+      <p class="t-body">Linda ett tunt snöre runt fingret och mät snöret med en linjal.</p>
+    </figure>
+  </div>
+
+  <table class="guide__table t-num">
+    <thead>
+      <tr><th class="t-label" scope="col">Storlek</th><th class="t-label" scope="col">a, insidan</th><th class="t-label" scope="col">b, snöret</th></tr>
+    </thead>
+    <tbody>
+      {rows.map(({ size, a, b }) => (
+        <tr><th class="t-body" scope="row">{size}</th><td class="t-body">{a}</td><td class="t-body">{b}</td></tr>
+      ))}
+    </tbody>
+  </table>
+
+  <p class="t-body">Hamnar du mitt emellan två storlekar? Välj den större.</p>
+</dialog>
+
+<script>
+  import { lenis } from "../lib/motion";
+
+  const guide = document.querySelector<HTMLDialogElement>("[data-guide]");
+  document.querySelector("[data-guide-open]")?.addEventListener("click", () => {
+    guide?.showModal();
+    lenis?.stop();
+  });
+  guide?.querySelector("[data-guide-close]")!.addEventListener("click", () => guide.close());
+  // A click on the backdrop closes it too.
+  guide?.addEventListener("click", (e) => e.target === guide && guide.close());
+  guide?.addEventListener("close", () => lenis?.start());
+</script>
+
+<style>
+  .guide__open {
+    justify-self: start;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .guide {
+    width: min(100% - 2 * var(--margin), var(--measure));
+    max-height: calc(100dvh - 2 * var(--margin));
+    /* In the middle of the screen (the reset takes the dialog's own margin away). */
+    margin: auto;
+    padding: var(--space-3);
+    border: var(--border-hairline) solid var(--color-rule-strong);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+    color: var(--color-fg);
+    overscroll-behavior: contain;
+  }
+
+  .guide[open] {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .guide::backdrop {
+    background: color-mix(in oklch, var(--mono-6) 24%, transparent); /* as the cart's */
+  }
+
+  .guide__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .guide__ways {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--space-34)), 1fr));
+    gap: var(--space-5);
+  }
+
+  .guide__way {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    text-align: center;
+  }
+
+  .guide__way svg {
+    width: var(--space-13);
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--border-hairline);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .guide__way svg * {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .guide__dash {
+    stroke-dasharray: 4 3;
+  }
+
+  .guide__way text {
+    fill: currentColor;
+    stroke: none;
+    font: inherit;
+    font-size: 14px;
+    text-anchor: middle;
+  }
+
+  .guide__table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .guide__table th,
+  .guide__table td {
+    padding-block: var(--space-1);
+    border-block-end: var(--border-hairline) solid var(--color-rule);
+    text-align: start;
+    font-weight: inherit;
+  }
+
+  .guide__table thead th {
+    color: var(--color-fg-muted);
+  }
+</style>
