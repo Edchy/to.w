@@ -111,6 +111,8 @@ const facts = [
         <p class="open__layer open__layer--light" aria-hidden="true">{p.title}</p>
       </div>
       <div class="open__panel" data-theme={colours.theme === "dark" ? "dark" : undefined}>
+        <!-- The colour runs on past the opening, in drips, onto the paper below. -->
+        <svg class="open__drip" viewBox="0 0 1000 160" aria-hidden="true"><path d="M0 0H1000V18H965C940.5 18 939 35.2 939 46A9 9 0 0 1 921 46C921 35.2 919.5 18 895 18H835C803.5 18 803 121.4 803 137A13 13 0 0 1 777 137C777 121.4 776.5 18 745 18H650C615 18 614 79.2 614 96A14 14 0 0 1 586 96C586 79.2 585 18 550 18H465C440.5 18 440 38 440 50A10 10 0 0 1 420 50C420 38 419.5 18 395 18H315C276.5 18 276 104.8 276 124A16 16 0 0 1 244 124C244 104.8 243.5 18 205 18H130C102 18 102 43.6 102 58A12 12 0 0 1 78 58C78 43.6 78 18 50 18H0Z" /></svg>
         <nav class="back" aria-label="Tillbaka">
           <a class="t-label mark tap" href="/smycken/">← Alla smycken</a>
         </nav>
@@ -366,6 +368,22 @@ const facts = [
 
   .open {
     background: var(--ground);
+  }
+
+  /* The drips hang from the panel's foot (the whole width on a phone, the panel's column beside the
+     photo), drawn to scale with its width; they fall into the room above the exhibition. */
+  .open__panel {
+    position: relative;
+  }
+
+  .open__drip {
+    position: absolute;
+    inset-block-start: calc(100% - var(--border-hairline)); /* overlap a hair: no seam between the two */
+    inset-inline: 0;
+    width: 100%;
+    height: auto;
+    fill: var(--ground);
+    pointer-events: none;
   }
 
   /* The photo runs off the top and left edges, a screen tall (Monografi), its side never wider than
