@@ -5,6 +5,8 @@
  * the inside diameter in millimetres (Swedish sizing); the string's length is its circumference, π × d,
  * cut to one decimal as in the PDF (16 → 50,2 mm).
  */
+import { sizeName } from "../config/shop";
+
 type Props = { sizes: string[] };
 const { sizes } = Astro.props;
 const mm = (n: number) => `${n.toLocaleString("sv-SE")} mm`;
@@ -52,7 +54,7 @@ const rows = sizes.map((size) => {
     </thead>
     <tbody>
       {rows.map(({ size, a, b }) => (
-        <tr><th class="t-body" scope="row">{size}</th><td class="t-body">{a}</td><td class="t-body">{b}</td></tr>
+        <tr><th class="t-body" scope="row">{sizeName(size)}</th><td class="t-body">{a}</td><td class="t-body">{b}</td></tr>
       ))}
     </tbody>
   </table>

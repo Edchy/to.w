@@ -16,4 +16,6 @@ export const formatPrice = (amount: number) => `${kr.format(amount)} kr`;
 
 /** "one size" in the data means no size choice. */
 export const isOneSize = (sizes: string[]) => sizes.length === 0 || (sizes.length === 1 && sizes[0] === "one size");
-export const sizeLabel = (size: string) => (size === "one size" ? "En storlek" : `Storlek ${size}`);
+/** A size as written in Swedish: "16.5" in the data reads "16,5". */
+export const sizeName = (size: string) => size.replace(".", ",");
+export const sizeLabel = (size: string) => (size === "one size" ? "En storlek" : `Storlek ${sizeName(size)}`);

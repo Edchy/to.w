@@ -5,6 +5,7 @@
  * A piece made in one size shows it already chosen. Under them, the size guide (SizeGuide.astro).
  */
 import SizeGuide from "./SizeGuide.astro";
+import { sizeName } from "../config/shop";
 
 type Props = { sizes: string[]; name?: string };
 const { sizes, name = "size" } = Astro.props;
@@ -19,7 +20,7 @@ const numeric = sizes.filter((s) => !Number.isNaN(Number(s)));
         <label class="size" style={`--d: ${size}; --i: ${i}`}>
           <input type="radio" name={name} value={size} required checked={numeric.length === 1} />
           <span class="size__ring" aria-hidden="true" />
-          <span class="t-label t-num size__n">{size}</span>
+          <span class="t-label t-num size__n">{sizeName(size)}</span>
         </label>
       ))}
     </div>
@@ -39,6 +40,7 @@ const numeric = sizes.filter((s) => !Number.isNaN(Number(s)));
 
   .sizes__row {
     display: flex;
+    flex-wrap: wrap;
     align-items: end;
     gap: var(--space-2);
   }
