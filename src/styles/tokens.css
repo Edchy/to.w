@@ -101,6 +101,8 @@
   --tracking-text: 0;
   --tracking-label: 0.08em;
   --tracking-wordmark: 0.03em;  /* T·W: Instrument Serif runs narrow; the mark is opened up a little */
+  --tracking-display-sans: -0.04em; /* Geist at display sizes (a piece's name, its haiku): set tight */
+  --tracking-tight: -0.02em;        /* Geist large (the facts' values): a touch closer */
 
   /* The handwriting face has a small x-height; one √φ step up makes it sit optically with Geist. */
   --hand-scale: 1.272;
@@ -143,6 +145,7 @@
   --color-focus: var(--mono-6);
   --color-selection-bg: var(--mono-6);
   --color-selection-fg: var(--mono-0);
+  --color-backdrop: color-mix(in oklch, var(--mono-6) 24%, transparent); /* behind a dialog (cart, size guide) */
 
   /* Photographs: monochrome at rest, colour on hover / focus / (touch) when in view */
   --photo-filter-rest: grayscale(1) contrast(1.08);
