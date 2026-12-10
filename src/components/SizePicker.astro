@@ -1,9 +1,13 @@
 ---
 /**
- * The ring size: every size a box in a fixed grid, four a row, the chosen one filled (as the chain's
- * boxes). Nothing moves when one is chosen. Under them the size guide (SizeGuide.astro) and, at the
- * other end of the same line, the slot the page puts its "which size?" in (so asking moves nothing).
- * Assumes Swedish sizing: the size number is the inner diameter in millimetres.
+ * The ring size as a dial: every size a ring drawn to scale on a strip that is swiped, dragged or
+ * scrolled sideways and snaps; the ring in the middle is the chosen one (it becomes a band, the
+ * others shrink and fade the further they are from it). A tap on a ring rolls it to the middle. The
+ * strip keeps its height, so nothing around it moves. The radios are the real choice (the form reads
+ * them; the keyboard's arrows move between them, and the dial follows).
+ * Until it is touched nothing is chosen: the page asks, and the rings hop.
+ * Under it the size guide (SizeGuide.astro) and, at the other end of that line, the slot the page
+ * puts its "which size?" in. Assumes Swedish sizing: the size number is the inner diameter in mm.
  * A piece made in one size shows it already chosen.
  */
 import SizeGuide from "./SizeGuide.astro";
@@ -15,15 +19,18 @@ const numeric = sizes.filter((s) => !Number.isNaN(Number(s)));
 ---
 
 {numeric.length > 0 ? (
-  <fieldset class="sizes" data-sizes>
+  <fieldset class="sizes" data-sizes style={`--d-max: ${numeric.at(-1)}`}>
     <legend class="visually-hidden">Storlek</legend>
-    <div class="sizes__grid">
-      {numeric.map((size, i) => (
-        <label class="size t-label t-num" style={`--i: ${i}`}>
-          <input type="radio" name={name} value={size} required checked={numeric.length === 1} />
-          {sizeName(size)}
-        </label>
-      ))}
+    <div class="sizes__dial">
+      <div class="sizes__strip" data-strip data-lenis-prevent-wheel>
+        {numeric.map((size, i) => (
+          <label class="size" style={`--d: ${size}; --i: ${i}`}>
+            <input class="visually-hidden" type="radio" name={name} value={size} required checked={numeric.length === 1} />
+            <span class="size__ring" aria-hidden="true" />
+            <span class="size__n t-label t-num">{sizeName(size)}</span>
+          </label>
+        ))}
+      </div>
     </div>
     <div class="sizes__foot">
       <SizeGuide sizes={numeric} />
@@ -34,50 +41,195 @@ const numeric = sizes.filter((s) => !Number.isNaN(Number(s)));
   <input type="hidden" name={name} value={sizes[0] ?? "one size"} />
 )}
 
+<script>
+  const quiet = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  document.querySelectorAll<HTMLElement>("[data-sizes]").forEach((root) => {
+    const strip = root.querySelector<HTMLElement>("[data-strip]")!;
+    const labels = [...strip.querySelectorAll<HTMLLabelElement>(".size")];
+    const radios = labels.map((l) => l.querySelector("input")!);
+    let touched = radios.some((r) => r.checked);
+    let drag: { x: number; left: number; moved: boolean } | null = null;
+
+    // The scroll position that puts a ring in the middle, and the ring nearest the middle now.
+    const centreOf = (el: HTMLElement) => el.offsetLeft + el.offsetWidth / 2 - strip.clientWidth / 2;
+    const nearest = () =>
+      labels.reduce((best, l, i) => (Math.abs(centreOf(l) - strip.scrollLeft) < Math.abs(centreOf(labels[best]) - strip.scrollLeft) ? i : best), 0);
+    const roll = (i: number, smooth = true) =>
+      strip.scrollTo({ left: centreOf(labels[i]), behavior: smooth && !quiet ? "smooth" : "instant" });
+
+    // Each ring's nearness to the middle (1 there, 0 two slots away and beyond): it sizes and fades it.
+    let ticking = 0;
+    const near = () => {
+      ticking = 0;
+      const mid = strip.scrollLeft + strip.clientWidth / 2;
+      for (const l of labels) {
+        const d = Math.abs(l.offsetLeft + l.offsetWidth / 2 - mid) / l.offsetWidth;
+        l.style.setProperty("--near", String(Math.max(0, 1 - d / 2)));
+      }
+    };
+
+    // The ring in the middle, once the strip has come to rest (after the visitor moved it), is chosen.
+    let rest = 0;
+    const settle = () => {
+      if (!touched || drag) return;
+      const best = nearest();
+      if (!radios[best].checked) {
+        radios[best].checked = true;
+        radios[best].dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      root.classList.add("is-chosen");
+    };
+    strip.addEventListener(
+      "scroll",
+      () => {
+        if (!ticking) ticking = requestAnimationFrame(near);
+        clearTimeout(rest);
+        rest = window.setTimeout(settle, 120);
+      },
+      { passive: true },
+    );
+
+    // Anything the visitor does to the strip counts as choosing.
+    const touch = () => (touched = true);
+    strip.addEventListener("wheel", touch, { passive: true });
+    strip.addEventListener("touchstart", touch, { passive: true });
+
+    // With a mouse: drag it (the snap waits until it is let go).
+    strip.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      touch();
+      drag = { x: e.clientX, left: strip.scrollLeft, moved: false };
+      strip.classList.add("is-dragging");
+    });
+    addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (Math.abs(dx) > 4) drag.moved = true;
+      strip.scrollLeft = drag.left - dx;
+    });
+    addEventListener("pointerup", () => {
+      if (!drag) return;
+      const moved = drag.moved;
+      drag = null;
+      strip.classList.remove("is-dragging");
+      if (moved) {
+        // A drag isn't a click on the ring it ended over; snap to the nearest from where it is.
+        strip.addEventListener("click", (e) => e.preventDefault(), { capture: true, once: true });
+        roll(nearest());
+      }
+    });
+
+    // A tap or a click on a ring, or the keyboard's arrows: that one, rolled to the middle.
+    radios.forEach((radio, i) =>
+      radio.addEventListener("change", () => {
+        touch();
+        root.classList.add("is-chosen");
+        roll(i);
+      }),
+    );
+
+    // Start in the middle of the sizes (or at the one already chosen), at rest, nothing picked.
+    const start = radios.findIndex((r) => r.checked);
+    roll(start >= 0 ? start : Math.floor((labels.length - 1) / 2), false);
+    near();
+    if (start >= 0) root.classList.add("is-chosen");
+    addEventListener("resize", () => {
+      const i = radios.findIndex((r) => r.checked);
+      roll(i >= 0 ? i : Math.floor((labels.length - 1) / 2), false);
+    });
+  });
+</script>
+
 <style>
   .sizes {
     border: 0;
     padding: 0;
+    min-width: 0;
     display: grid;
     gap: var(--space-2);
   }
 
-  .sizes__grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: var(--space-1);
+  /* The middle is marked by a short line under the strip. */
+  .sizes__dial {
+    position: relative;
+    padding-block-end: var(--space-2);
+  }
+
+  .sizes__dial::after {
+    content: "";
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 50%;
+    width: var(--border-hairline);
+    height: var(--space-1);
+    background: var(--color-fg);
+  }
+
+  /* The strip: as tall as the largest ring and its number; it scrolls sideways and snaps each ring to
+     the middle (half its width of room at each end, so the first and last can get there). The edges
+     fade out. */
+  .sizes__strip {
+    display: flex;
+    align-items: center;
+    contain: inline-size; /* its rings never widen the page: it is as wide as its place, and scrolls */
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-inline: calc(50% - var(--space-8) / 2);
+    mask-image: linear-gradient(to right, transparent, black 25%, black 75%, transparent);
+    cursor: grab;
+    touch-action: pan-x pan-y;
+  }
+
+  .sizes__strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* While dragged by a mouse the snap waits, or every pixel would jump to a ring. */
+  .sizes__strip:global(.is-dragging) {
+    scroll-snap-type: none;
+    cursor: grabbing;
+    user-select: none;
   }
 
   .size {
-    position: relative;
+    --near: 0;
+    position: relative; /* its hidden radio stays with it */
+    flex: 0 0 var(--space-8);
     display: grid;
+    /* The rings centred in a row as tall as the largest, so every number sits on one line under them. */
+    grid-template-rows: calc(var(--d-max) * var(--ring-scale) * 1.08) auto;
     place-items: center;
-    height: var(--space-5);
+    gap: var(--space-1);
+    scroll-snap-align: center;
+    cursor: pointer;
+  }
+
+  /* Drawn to scale; nearer the middle it grows to full size and comes forward. */
+  .size__ring {
+    width: calc(var(--d) * var(--ring-scale));
+    aspect-ratio: 1;
+    border-radius: var(--radius-round);
     border: var(--border-hairline) solid var(--color-fg);
-    border-radius: var(--radius);
-    cursor: pointer;
+    scale: calc(0.6 + 0.4 * var(--near));
+    opacity: calc(0.35 + 0.65 * var(--near));
     transition:
-      background-color var(--duration-144) var(--ease-out),
-      color var(--duration-144) var(--ease-out);
+      border-width var(--duration-233) var(--ease-out),
+      scale var(--duration-89) linear;
   }
 
-  .size input {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    cursor: pointer;
+  .size__n {
+    opacity: calc(0.35 + 0.65 * var(--near));
   }
 
-  .size:hover {
-    color: var(--mark-hover, var(--logo-blue));
+  /* Chosen: the ring in the middle becomes a band, like the ring itself. */
+  .sizes:global(.is-chosen) .size:has(input:checked) .size__ring {
+    border-width: var(--space-1);
   }
 
-  .size:has(input:checked) {
-    background: var(--color-fg);
-    color: var(--color-bg);
-  }
-
-  .size:has(input:focus-visible) {
+  .size:has(input:focus-visible) .size__ring {
     outline: var(--border-hairline) solid var(--color-focus);
     outline-offset: var(--space-1);
   }
@@ -91,9 +243,9 @@ const numeric = sizes.filter((s) => !Number.isNaN(Number(s)));
     min-height: var(--space-5);
   }
 
-  /* Asked to choose (no size picked): the boxes hop, one after another. */
+  /* Asked to choose (nothing picked): the rings hop, one after another. */
   @media (prefers-reduced-motion: no-preference) {
-    .sizes:global(.is-asking) .size {
+    .sizes:global(.is-asking) .size__ring {
       animation: hop var(--duration-610) var(--ease-out) calc(var(--i) * var(--duration-89) / 2);
     }
   }
