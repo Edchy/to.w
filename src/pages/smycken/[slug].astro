@@ -151,16 +151,16 @@ const facts = [
 
     {spreads.length > 0 && (
       <section class="show" aria-label="Fler bilder">
-        {spreads.map((spread) => (
+        {spreads.map((spread, s) => (
           <div class={`spread spread--${spread.kind} container grid`}>
             {spread.photos.map((photo, i) => (
               <figure class={`spread__photo spread__photo--${i}`} data-depth={i ? "0.08" : "-0.05"}>
                 <a class="spread__frame" href={photo.src} data-shutter data-view={photo.at} aria-label={`Bild ${photo.at + 1} av ${rest.length}, större`}>
                   <img class="photo" src={photo.src} srcset={photo.srcset} sizes="(min-width: 768px) 800px, 50vw" width={photo.width} height={photo.height} alt="" loading="lazy" />
                 </a>
-                {photo.at === 0 && p.body && <p class="spread__words">{p.body}</p>}
               </figure>
             ))}
+            {s === 0 && p.body && <p class="spread__words">{p.body}</p>}
           </div>
         ))}
       </section>
@@ -174,8 +174,8 @@ const facts = [
             <div class="spread__frame" data-shutter>
               <img class="photo" src={hero.src} srcset={hero.srcset} sizes="(min-width: 768px) 800px, 100vw" width={hero.width} height={hero.height} alt="" loading="lazy" />
             </div>
-            <p class="spread__words">{p.body}</p>
           </figure>
+          <p class="spread__words">{p.body}</p>
         </div>
       </section>
     )}
@@ -562,22 +562,18 @@ const facts = [
     margin: 0;
   }
 
-  /* Her line about the piece, big, over the first photo, in the piece's own colour (its poster's
-     ground): a splash of it among the grey photos. Over the photo's lower part, as wide as the photo. */
-  .spread__photo {
-    position: relative;
-  }
-
+  /* Her line about the piece, big, in the piece's own colour (its poster's ground): a splash of it
+     among the grey photos. Under the first photo, pulled up over its lower part, so it lies partly on
+     the photo and partly on the paper; it takes the room it needs, so nothing below is covered. */
   .spread__words {
-    position: absolute;
-    inset-inline: var(--space-3);
-    inset-block-end: var(--space-3);
-    max-width: min(100% - 2 * var(--space-3), var(--photo-max) - 2 * var(--space-3));
-    margin: 0;
+    position: relative;
+    z-index: var(--z-content);
+    grid-column: 1 / -1;
+    margin: calc(var(--lh-display) * -1.5) 0 0;
     font-family: var(--font-sans);
     font-weight: var(--weight-medium);
-    font-size: var(--size-title);
-    line-height: var(--lh-title);
+    font-size: var(--size-display);
+    line-height: var(--lh-display);
     letter-spacing: -0.04em; /* being tried, as the name (a token if it stays) */
     text-wrap: balance;
     color: var(--ground);
@@ -615,9 +611,14 @@ const facts = [
       margin-block-end: var(--gutter);
     }
 
-    /* The photo with her line is the whole width, so the line has room to be big. */
-    .spread__photo:has(.spread__words) {
+    /* The first photo and her line under it take the whole width, so the line has room to be big. */
+    .spread:first-child .spread__photo--0,
+    .spread__words {
       column-span: all;
+    }
+
+    .spread__words {
+      margin-block-end: var(--space-5);
     }
   }
 
@@ -836,6 +837,11 @@ const facts = [
        lower; a small one right of centre; one on the right. */
     .spread--wide .spread__photo {
       grid-column: 1 / span 8;
+    }
+
+    /* Wider: her line starts a third into the photo and runs on past its right edge. */
+    .spread__words {
+      grid-column: 4 / -1;
     }
 
     .spread--pair .spread__photo--0 {
