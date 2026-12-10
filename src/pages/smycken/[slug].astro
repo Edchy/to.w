@@ -111,8 +111,8 @@ const facts = [
         <p class="open__layer open__layer--light" aria-hidden="true">{p.title}</p>
       </div>
       <div class="open__panel" data-theme={colours.theme === "dark" ? "dark" : undefined}>
-        <!-- The colour runs on past the opening, in drips, onto the paper below. -->
-        <svg class="open__drip" viewBox="0 0 1000 230" aria-hidden="true"><path d="M0 0H1000H900C816 0 780 30 780 102V100A40 40 0 0 1 700 100V102C700 30 664 0 580 0H482C398 0 362 30 362 102V168A62 62 0 0 1 238 168V102C238 30 202 0 118 0H0Z" /></svg>
+        <!-- The colour sags past the opening onto the paper below, thick and slow, like melting wax. -->
+        <svg class="open__drip" viewBox="0 0 1000 260" aria-hidden="true"><path d="M0 0H1000C950 0 925 15 905 60C890 95 885 150 870 185C850 230 780 240 745 205C720 180 715 110 690 60C665 15 630 0 590 0H560C530 0 515 20 505 50C495 80 490 105 470 112C445 120 425 100 415 70C405 40 395 0 360 0H0Z" /></svg>
         <nav class="back" aria-label="Tillbaka">
           <a class="t-label mark tap" href="/smycken/">← Alla smycken</a>
         </nav>
@@ -377,18 +377,18 @@ const facts = [
   }
 
   /* Phone: the drips hang across the whole width, longer than the room above the photos: the opening
-     keeps their length free under it (the drawing's height is 23% of its width). */
+     keeps their length free under it (the drawing's height is 26% of its width). */
   @media (max-width: 767px) {
     .open {
-      margin-block-end: 23vw;
+      margin-block-end: 26vw;
     }
   }
 
   .open__drip {
     position: absolute;
     inset-block-start: calc(100% - var(--border-hairline)); /* overlap a hair: no seam between the two */
-    inset-inline: 0;
-    width: 100%;
+    inset-inline-end: 0; /* at the panel's outer end, clear of the text column below */
+    width: min(100%, var(--photo-max)); /* drawn no larger than at the photo's widest */
     height: auto;
     fill: var(--ground);
     pointer-events: none;
