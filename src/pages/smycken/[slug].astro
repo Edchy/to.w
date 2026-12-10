@@ -3,7 +3,7 @@
 // description and buy block on the right, the name crossing the seam (the piece's colour over the photo, its ink over
 // the paper). Then the rest of the photos as an exhibition (a composition
 // each, opening like a shutter), her line about the piece big over the first of them in its colour,
-// the whole description and the facts as a ledger. A bar offers the size picker again once the buy block has scrolled away. On a phone the
+// the whole description with the facts beside it on a card in its colours. A bar offers the size picker again once the buy block has scrolled away. On a phone the
 // exhibition is a grid, two photos a row; a tap on one opens them all full screen, to swipe through.
 import { getImage } from "astro:assets";
 import Base from "../../layouts/Base.astro";
@@ -195,23 +195,21 @@ const facts = [
       </dialog>
     )}
 
-    {more.length > 0 && (
-      <section class="more container grid">
-        <div class="more__text">{more.map((text) => <p class="t-lead">{text}</p>)}</div>
-      </section>
-    )}
-
-    <section class="ledger container grid">
-      <h2 class="visually-hidden">Fakta</h2>
-      <dl class="ledger__list">
-        {facts.map(([label, value]) => (
-          <div class="ledger__row">
-            <dt class="t-label t-muted">{label}</dt>
-            <dd class="t-body">{value}</dd>
-          </div>
-        ))}
-      </dl>
-      <p class="t-label t-muted ledger__unique">Varje smycke görs för hand. Det kan därför skilja sig något från bilderna.</p>
+    <!-- About the piece: the whole description, and beside it the facts on a card in its colours. -->
+    <section class="about container grid" aria-label="Om smycket">
+      {more.length > 0 && <div class="about__text">{more.map((text) => <p>{text}</p>)}</div>}
+      <aside class="about__card" data-card>
+        <h2 class="visually-hidden">Fakta</h2>
+        <dl class="about__facts">
+          {facts.map(([label, value]) => (
+            <div>
+              <dt class="t-label">{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <p class="t-label about__unique">Varje smycke görs för hand. Det kan därför skilja sig något från bilderna.</p>
+      </aside>
     </section>
 
   </main>
@@ -359,6 +357,17 @@ const facts = [
         scrollTrigger: { trigger: frame, start: "top 88%" },
       });
     });
+    // The facts' card swings in and settles, like a label laid down.
+    const card = document.querySelector("[data-card]");
+    if (card)
+      gsap.from(card, {
+        rotate: -4,
+        y: 48,
+        opacity: 0,
+        duration: dur("--duration-987"),
+        ease: "back.out(1.6)",
+        scrollTrigger: { trigger: card, start: "top 88%" },
+      });
     // Depth, on larger screens with a pointer only (phones keep it light): each photo drifts against
     // the scroll at its own speed.
     gsap.matchMedia().add("(min-width: 768px) and (hover: hover)", () => {
@@ -743,39 +752,62 @@ const facts = [
     outline-offset: var(--space-1);
   }
 
-  /* ── The whole description, when the opening showed only its start ── */
-  .more {
-    padding-block: var(--space-13) 0;
+  /* ── About the piece: the description, and the facts on a card in the piece's colours ── */
+  .about {
+    padding-block: var(--space-13);
+    row-gap: var(--space-8);
+    align-items: start;
   }
 
-  .more__text {
+  .about__text {
     grid-column: 1 / -1;
     display: grid;
     gap: var(--space-3);
     max-width: var(--measure);
+    font-size: var(--size-lead);
+    line-height: var(--lh-lead);
   }
 
-  /* ── Ledger ──────────────────────────────── */
-  .ledger {
-    padding-block: var(--space-13);
-    row-gap: var(--space-3);
-    border-block-start: var(--border-hairline) solid var(--color-fg);
+  .about__text p {
+    margin: 0;
   }
 
-  .ledger__list,
-  .ledger__unique {
+  /* The card: the opening's panel again, small (its ground, its ink), the facts two by two. */
+  .about__card {
     grid-column: 1 / -1;
-  }
-
-  .ledger__row {
     display: grid;
-    grid-template-columns: var(--space-13) 1fr;
-    gap: var(--gutter);
-    padding-block: var(--space-2);
-    border-block-end: var(--border-hairline) solid var(--color-rule);
+    gap: var(--space-5);
+    padding: var(--space-5);
+    border-radius: var(--radius);
+    background: var(--ground);
+    color: var(--ink);
   }
 
+  .about__facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: var(--space-5) var(--gutter);
+    margin: 0;
+  }
 
+  .about__facts dt {
+    margin-block-end: var(--space-1);
+  }
+
+  .about__facts dd {
+    margin: 0;
+    font-weight: var(--weight-medium);
+    font-size: var(--size-h3);
+    line-height: var(--lh-h3);
+    letter-spacing: -0.02em; /* Geist at this size, a touch closer (as the name; a token if it stays) */
+    text-wrap: balance;
+  }
+
+  .about__unique {
+    margin: 0;
+    padding-block-start: var(--space-3);
+    border-block-start: var(--border-hairline) solid var(--ink);
+  }
 
   /* ── Sticky bar ──────────────────────────── */
   .bar {
@@ -893,13 +925,13 @@ const facts = [
       margin-inline-start: auto;
     }
 
-    .more__text {
-      grid-column: 3 / span 6;
+    /* Wider: the description on the left, the card beside it on the right. */
+    .about__text {
+      grid-column: 1 / span 6;
     }
 
-    .ledger__list,
-    .ledger__unique {
-      grid-column: 3 / span 6;
+    .about__card {
+      grid-column: 8 / -1;
     }
 
   }
