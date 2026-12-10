@@ -1,6 +1,6 @@
 ---
 // A piece's page (from study 12, Monografi). Opening: the golden split, the photo on the left and the
-// description and buy block on the right, the name crossing the seam (white over the photo, ink over
+// description and buy block on the right, the name crossing the seam (the piece's colour over the photo, its ink over
 // the paper). Then the rest of the photos as an exhibition (a composition
 // each, opening like a shutter), her line about the piece big over the first of them in its colour,
 // the whole description and the facts as a ledger. A bar offers the size picker again once the buy block has scrolled away. On a phone the
@@ -8,6 +8,7 @@
 import { getImage } from "astro:assets";
 import Base from "../../layouts/Base.astro";
 import SizePicker from "../../components/SizePicker.astro";
+import Scribble from "../../components/Scribble.astro";
 import Waitlist from "../../components/Waitlist.astro";
 import { getLabProducts, type LabProduct } from "../../lib/data";
 import { getProducts, isPurchasable } from "../../lib/catalog";
@@ -105,7 +106,7 @@ const facts = [
       <figure class="open__image photo-reveal">
         <img class="photo" src={hero.src} srcset={hero.srcset} sizes="(min-width: 768px) 50vw, 100vw" width={hero.width} height={hero.height} alt={`${p.title}${p.kind ? `, ${p.kind}` : ""} i återvunnet silver`} fetchpriority="high" data-hero-img />
       </figure>
-      <!-- The name crosses the seam: white over the photo, ink over the paper. Two clipped layers, never a colour blend. -->
+      <!-- The name crosses the seam: the piece's colour over the photo, its ink over the panel. Two clipped layers, never a colour blend. -->
       <div class="open__name" data-name style={`view-transition-name: ${morphName(p.slug)}`}>
         <h1 class="open__layer open__layer--ink">{p.title}</h1>
         <p class="open__layer open__layer--light" aria-hidden="true">{p.title}</p>
@@ -124,7 +125,10 @@ const facts = [
             <SizePicker sizes={p.sizes}>
               <!-- Asked for in her hand (and the boxes hop) when "Lägg i varukorgen" is pressed with no
                    size; its place is kept, so nothing moves. -->
-              <p class="buy__ask" role="alert" data-ask></p>
+              <div class="buy__ask" data-ask>
+                <Scribble text="Vilken storlek?" word="storlek" class="buy__hand" />
+                <span class="visually-hidden" role="status" data-ask-say></span>
+              </div>
             </SizePicker>
             {p.chain && (
               <fieldset class="chain">
@@ -226,7 +230,7 @@ const facts = [
 </Base>
 
 <script>
-  import { gsap, ScrollTrigger, reduced, lenis } from "../../lib/motion";
+  import { gsap, ScrollTrigger, reduced, lenis, dur } from "../../lib/motion";
   import { add, open } from "../../scripts/cart";
   import { formatPrice } from "../../config/shop";
 
@@ -234,12 +238,32 @@ const facts = [
   // asks which (instead of the browser's own warning).
   const form = document.querySelector<HTMLFormElement>("[data-buy]");
   const ask = document.querySelector<HTMLElement>("[data-ask]");
+  // "Vilken storlek?" in her hand (written on /penna/): written out, stroke by stroke, each time she
+  // asks; gone once a size is chosen. Said aloud to a screen reader too.
+  const hand = ask?.querySelector("[data-scribble]");
+  const say = ask?.querySelector("[data-ask-say]");
+  const pen = { p: 0 };
+  const write = (on: boolean) => {
+    ask!.classList.toggle("is-on", on);
+    if (say) say.textContent = on ? "Vilken storlek?" : "";
+    if (!hand || reduced) return;
+    gsap.killTweensOf(pen);
+    pen.p = 0;
+    hand.dispatchEvent(new CustomEvent("scribble:progress", { detail: 0 }));
+    if (on)
+      gsap.to(pen, {
+        p: 1,
+        duration: dur("--duration-987"),
+        ease: "power1.inOut",
+        onUpdate: () => hand.dispatchEvent(new CustomEvent("scribble:progress", { detail: pen.p })),
+      });
+  };
   const sizes = form?.querySelector<HTMLElement>("[data-sizes]");
   form?.addEventListener("submit", (e) => {
     e.preventDefault();
     const size = new FormData(form).get("size");
     if (typeof size !== "string") {
-      if (ask) ask.textContent = "Vilken storlek? ↑";
+      if (ask) write(true);
       if (sizes) {
         sizes.classList.remove("is-asking");
         void sizes.offsetWidth; // restart the hop on every press
@@ -251,7 +275,7 @@ const facts = [
     open();
   });
   form?.addEventListener("change", () => {
-    if (ask) ask.textContent = "";
+    if (ask) write(false);
     sizes?.classList.remove("is-asking");
     // With the chain the price shown is the piece's and the chain's together (here and in the bar).
     if (form.dataset.chainPrice) {
@@ -297,7 +321,7 @@ const facts = [
     document.querySelector("[data-bar-add]")?.addEventListener("click", () => form.requestSubmit());
   }
 
-  // The name is white where it lies over the photo, blue everywhere else: both layers are cut along
+  // The name is in the piece's colour where it lies over the photo, its ink everywhere else: both layers are cut along
   // the photo's own right and bottom edges (measured), so a descender hanging below the photo turns
   // blue instead of vanishing. The polygons reach past the name's box (descenders, accents).
   const name = document.querySelector<HTMLElement>("[data-name]");
@@ -468,8 +492,9 @@ const facts = [
   }
 
   /* Phone: the seam is horizontal (photo above). */
+  /* Over the photo the name takes the piece's colour (the panel's ground), not white. */
   .open__layer--light {
-    color: var(--mono-0);
+    color: var(--ground);
     clip-path: var(--light, inset(0 0 calc(100% - var(--seam-y)) 0));
   }
 
@@ -497,22 +522,19 @@ const facts = [
     max-width: var(--measure);
   }
 
-  /* "Vilken storlek? ↑": her hand, ground on ink, so it stands out on any of the colours. Empty until
-     asked; its line is always there (SizePicker), so it moves nothing. */
+  /* "Vilken storlek?" in her hand, in the ink, written out when she asks. Out of sight until then; its
+     line is always there (SizePicker), so it moves nothing. */
   .buy__ask {
-    --hand-size: calc(var(--size-body) * var(--hand-scale));
-    margin: 0;
-    padding-inline: var(--space-1);
-    border-radius: var(--radius);
-    font-family: var(--font-hand);
-    font-size: var(--hand-size);
-    line-height: var(--lh-body);
-    background: var(--color-fg);
-    color: var(--color-bg);
+    visibility: hidden;
   }
 
-  .buy__ask:empty {
-    display: none;
+  .buy__ask:global(.is-on) {
+    visibility: visible;
+  }
+
+  .buy__ask :global(.buy__hand) {
+    height: var(--space-3);
+    width: auto;
   }
 
   .buy {
