@@ -11,12 +11,13 @@ import SizePicker from "../../components/SizePicker.astro";
 import Waitlist from "../../components/Waitlist.astro";
 import { getLabProducts, type LabProduct } from "../../lib/data";
 import { getProducts, isPurchasable } from "../../lib/catalog";
-import { morphName } from "../../lib/colours";
+import { inPosterOrder, morphName, pageColours } from "../../lib/colours";
 import { short } from "../../lib/text";
 
 export async function getStaticPaths() {
   const products = await getLabProducts(1600);
   const catalog = await getProducts();
+  const order = inPosterOrder(products).map((x) => x.slug);
   return Promise.all(
     products.map(async (product) => {
       const piece = catalog.find((c) => c.slug === product.slug)!;
@@ -25,6 +26,8 @@ export async function getStaticPaths() {
         props: {
           product,
           buyable: isPurchasable(piece),
+          // The same ground as its poster on Smycken.
+          colours: pageColours(order.indexOf(product.slug)),
           // A shared link's picture: the main photo as a JPEG, which every app that previews links shows.
           shareImage: (await getImage({ src: piece.images[0], width: 1200, format: "jpg" })).src,
         },
@@ -33,7 +36,12 @@ export async function getStaticPaths() {
   );
 }
 
-const { product: p, buyable, shareImage } = Astro.props as { product: LabProduct; buyable: boolean; shareImage: string };
+const { product: p, buyable, shareImage, colours } = Astro.props as {
+  product: LabProduct;
+  buyable: boolean;
+  shareImage: string;
+  colours: ReturnType<typeof pageColours>;
+};
 const [hero, ...rest] = p.photos;
 // The rest of the photos as an exhibition: compositions in turn, each taking one photo or two (a pair
 // needs two; with one left it becomes a wide one).
@@ -93,7 +101,7 @@ const facts = [
   <main class="mono">
     <!-- Opening: the golden split. The name crosses the seam; it morphs from the title of the poster
          clicked on Smycken (and back). -->
-    <section class="open">
+    <section class="open" style={colours.style}>
       <figure class="open__image photo-reveal">
         <img class="photo" src={hero.src} srcset={hero.srcset} sizes="(min-width: 768px) 50vw, 100vw" width={hero.width} height={hero.height} alt={`${p.title}${p.kind ? `, ${p.kind}` : ""} i återvunnet silver`} fetchpriority="high" data-hero-img />
       </figure>
@@ -102,7 +110,7 @@ const facts = [
         <h1 class="open__layer open__layer--ink">{p.title}</h1>
         <p class="open__layer open__layer--light" aria-hidden="true">{p.title}</p>
       </div>
-      <div class="open__panel">
+      <div class="open__panel" data-theme={colours.theme === "dark" ? "dark" : undefined}>
         <nav class="back" aria-label="Tillbaka">
           <a class="t-label mark tap" href="/smycken/">← Alla smycken</a>
         </nav>
@@ -111,7 +119,11 @@ const facts = [
         {lead && <p class="t-lead open__text">{lead}</p>}
         {buyable ? (
           <form class="buy" data-buy data-id={p.slug} data-base-price={p.priceAmount} data-chain-price={p.chain?.price} novalidate>
-            <SizePicker sizes={p.sizes} />
+            <SizePicker sizes={p.sizes}>
+              <!-- Asked for in her hand (and the boxes hop) when "Lägg i varukorgen" is pressed with no
+                   size; its place is kept, so nothing moves. -->
+              <p class="buy__ask" role="alert" data-ask></p>
+            </SizePicker>
             {p.chain && (
               <fieldset class="chain">
                 <legend class="visually-hidden">Kedja</legend>
@@ -119,8 +131,6 @@ const facts = [
                 <label class="chain__opt t-label"><input type="radio" name="chain" value="1" />Med {p.chain.label}</label>
               </fieldset>
             )}
-            <!-- Asked for in her hand (and the ring hops) when "Lägg i varukorgen" is pressed with no size. -->
-            <p class="buy__ask t-hand-block" role="alert" data-ask hidden>Vilken storlek? ↑</p>
             <div class="buy__row">
               <p class="t-h3 t-num" data-price>{p.price}</p>
               <button class="buy__btn t-label mark mark--box" type="submit">Lägg i varukorgen</button>
@@ -204,7 +214,7 @@ const facts = [
   import { add, open } from "../../scripts/cart";
   import { formatPrice } from "../../config/shop";
 
-  // Buy: into the cart, and the cart opens. Without a size: the ring hops and she
+  // Buy: into the cart, and the cart opens. Without a size: the boxes hop and she
   // asks which (instead of the browser's own warning).
   const form = document.querySelector<HTMLFormElement>("[data-buy]");
   const ask = document.querySelector<HTMLElement>("[data-ask]");
@@ -213,7 +223,7 @@ const facts = [
     e.preventDefault();
     const size = new FormData(form).get("size");
     if (typeof size !== "string") {
-      if (ask) ask.hidden = false;
+      if (ask) ask.textContent = "Vilken storlek? ↑";
       if (sizes) {
         sizes.classList.remove("is-asking");
         void sizes.offsetWidth; // restart the hop on every press
@@ -225,7 +235,7 @@ const facts = [
     open();
   });
   form?.addEventListener("change", () => {
-    if (ask) ask.hidden = true;
+    if (ask) ask.textContent = "";
     sizes?.classList.remove("is-asking");
     // With the chain the price shown is the piece's and the chain's together (here and in the bar).
     if (form.dataset.chainPrice) {
@@ -339,6 +349,25 @@ const facts = [
   }
 
   /* ── Opening ─────────────────────────────── */
+  /* In the piece's colours (its poster's ground, pageColours): the ground behind the panel and the
+     name, the ink for everything on it. Set on the panel too, which the header reads as dark on cobalt
+     (data-theme), so the dark theme's own colours don't win there. */
+  .open,
+  .open__panel {
+    --color-bg: var(--ground);
+    --color-fg: var(--ink);
+    --color-fg-secondary: var(--ink);
+    --color-fg-muted: var(--ink);
+    --color-rule: var(--ink);
+    --color-rule-strong: var(--ink);
+    --color-focus: var(--ink);
+    color: var(--ink);
+  }
+
+  .open {
+    background: var(--ground);
+  }
+
   /* The photo runs off the top and left edges, a screen tall (Monografi), its side never wider than
      it can carry (--photo-max). The page starts under the see-through header. */
   /* Phone: a column a screen tall, the photo taking what the name, the description and the buy block
@@ -383,9 +412,9 @@ const facts = [
     display: grid;
     font-size: var(--size-display);
     line-height: var(--lh-display);
-    letter-spacing: var(--tracking-display);
-    font-family: var(--font-display);
-    font-weight: var(--weight-display);
+    font-family: var(--font-sans);
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.04em; /* being tried: Geist set tight at this size (a token if it stays) */
     pointer-events: none;
   }
 
@@ -405,7 +434,7 @@ const facts = [
   }
 
   .open__layer--ink {
-    color: var(--mono-6);
+    color: var(--title-ink);
     clip-path: var(--ink, inset(var(--seam-y) 0 0 0));
   }
 
@@ -428,8 +457,22 @@ const facts = [
     max-width: var(--measure);
   }
 
+  /* "Vilken storlek? ↑": her hand, ground on ink, so it stands out on any of the colours. Empty until
+     asked; its line is always there (SizePicker), so it moves nothing. */
   .buy__ask {
+    --hand-size: calc(var(--size-body) * var(--hand-scale));
     margin: 0;
+    padding-inline: var(--space-1);
+    border-radius: var(--radius);
+    font-family: var(--font-hand);
+    font-size: var(--hand-size);
+    line-height: var(--lh-body);
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
+
+  .buy__ask:empty {
+    display: none;
   }
 
   .buy {

@@ -34,7 +34,7 @@ await page.evaluate(() => localStorage.removeItem("tw-cart-v1"));
 await page.reload({ waitUntil: "networkidle" });
 await page.locator(".buy__btn").click();
 check("a ring without a size isn't added", (await cart()).length === 0);
-await page.locator('[data-step="1"]').click(); // + picks a size
+await page.locator(".size").first().click(); // a size box
 await page.locator(".buy__btn").click();
 await page.waitForTimeout(400);
 const afterRing = await cart();

@@ -1,9 +1,10 @@
 ---
 /**
- * The ring size: one circle drawn in proportion to the chosen inner diameter, with − and + to step
- * through the sizes.
+ * The ring size: every size a box in a fixed grid, four a row, the chosen one filled (as the chain's
+ * boxes). Nothing moves when one is chosen. Under them the size guide (SizeGuide.astro) and, at the
+ * other end of the same line, the slot the page puts its "which size?" in (so asking moves nothing).
  * Assumes Swedish sizing: the size number is the inner diameter in millimetres.
- * A piece made in one size shows it already chosen. Under them, the size guide (SizeGuide.astro).
+ * A piece made in one size shows it already chosen.
  */
 import SizeGuide from "./SizeGuide.astro";
 import { sizeName } from "../config/shop";
@@ -11,142 +12,98 @@ import { sizeName } from "../config/shop";
 type Props = { sizes: string[]; name?: string };
 const { sizes, name = "size" } = Astro.props;
 const numeric = sizes.filter((s) => !Number.isNaN(Number(s)));
-// Before a size is chosen the ring is drawn halfway between the smallest and the largest.
-const mid = (Number(numeric[0]) + Number(numeric.at(-1))) / 2;
 ---
 
 {numeric.length > 0 ? (
-  <fieldset class:list={["sizes", { "is-chosen": numeric.length === 1 }]} data-sizes style={`--d: ${numeric.length === 1 ? numeric[0] : mid}; --d-max: ${numeric.at(-1)}`}>
+  <fieldset class="sizes" data-sizes>
     <legend class="visually-hidden">Storlek</legend>
-    <!-- The choice itself: radios, kept out of sight (the form reads them); − and + step through them. -->
-    <div hidden>
-      {numeric.map((size) => (
-        <input type="radio" name={name} value={size} required checked={numeric.length === 1} />
+    <div class="sizes__grid">
+      {numeric.map((size, i) => (
+        <label class="size t-label t-num" style={`--i: ${i}`}>
+          <input type="radio" name={name} value={size} required checked={numeric.length === 1} />
+          {sizeName(size)}
+        </label>
       ))}
     </div>
-    <div class="sizes__pick">
-      <span class="sizes__box" aria-hidden="true"><span class="sizes__ring" /></span>
-      <div class="sizes__step">
-        <button class="t-label mark tap" type="button" data-step="-1" aria-label="Mindre storlek" disabled={numeric.length === 1}>−</button>
-        <output class="t-label t-num sizes__n" aria-live="polite" data-size-out>{numeric.length === 1 ? sizeName(numeric[0]) : "Storlek"}</output>
-        <button class="t-label mark tap" type="button" data-step="1" aria-label="Större storlek" disabled={numeric.length === 1}>+</button>
-      </div>
+    <div class="sizes__foot">
+      <SizeGuide sizes={numeric} />
+      <slot />
     </div>
-    <SizeGuide sizes={numeric} />
   </fieldset>
 ) : (
   <input type="hidden" name={name} value={sizes[0] ?? "one size"} />
 )}
-
-<script>
-  import { sizeName } from "../config/shop";
-
-  // − / + pick the next smaller or larger size; from none chosen they start either side of the middle.
-  // The ring is drawn to the chosen size and becomes a band, like the ring itself.
-  document.querySelectorAll<HTMLElement>("[data-sizes]").forEach((root) => {
-    const radios = [...root.querySelectorAll<HTMLInputElement>("input[type=radio]")];
-    const out = root.querySelector("[data-size-out]")!;
-    const [less, more] = root.querySelectorAll<HTMLButtonElement>("[data-step]");
-    if (radios.length < 2) return;
-    const show = () => {
-      const i = radios.findIndex((r) => r.checked);
-      if (i < 0) return;
-      root.classList.add("is-chosen");
-      root.style.setProperty("--d", radios[i].value);
-      out.textContent = sizeName(radios[i].value);
-      less.disabled = i === 0;
-      more.disabled = i === radios.length - 1;
-    };
-    root.querySelectorAll<HTMLButtonElement>("[data-step]").forEach((button) =>
-      button.addEventListener("click", () => {
-        const i = radios.findIndex((r) => r.checked);
-        const step = Number(button.dataset.step);
-        const next = i < 0 ? (step < 0 ? Math.floor((radios.length - 1) / 2) : Math.ceil((radios.length - 1) / 2)) : i + step;
-        radios[Math.max(0, Math.min(radios.length - 1, next))].checked = true;
-        root.classList.remove("is-asking");
-        show();
-      }),
-    );
-    show(); // a choice the browser kept from before (back button)
-  });
-</script>
 
 <style>
   .sizes {
     border: 0;
     padding: 0;
     display: grid;
-    justify-items: start;
     gap: var(--space-2);
   }
 
-  /* The ring centred over − size +. */
-  .sizes__pick {
+  .sizes__grid {
     display: grid;
-    justify-items: center;
+    grid-template-columns: repeat(4, 1fr);
     gap: var(--space-1);
   }
 
-  /* Room for the largest size, so the line below doesn't move as the ring grows. */
-  .sizes__box {
+  .size {
+    position: relative;
     display: grid;
     place-items: center;
-    width: calc(var(--d-max) * var(--ring-scale) * 1.08);
-    aspect-ratio: 1;
-  }
-
-  .sizes__ring {
-    width: calc(var(--d) * var(--ring-scale));
-    aspect-ratio: 1;
-    border-radius: var(--radius-round);
-    border: var(--border-hairline) solid var(--color-rule-strong);
+    height: var(--space-5);
+    border: var(--border-hairline) solid var(--color-fg);
+    border-radius: var(--radius);
+    cursor: pointer;
     transition:
-      width var(--duration-233) var(--ease-out),
-      border-width var(--duration-233) var(--ease-out),
-      border-color var(--duration-233) var(--ease-out),
-      scale var(--duration-377) var(--ease-out);
+      background-color var(--duration-144) var(--ease-out),
+      color var(--duration-144) var(--ease-out);
   }
 
-  .sizes.is-chosen .sizes__ring {
-    border-width: var(--space-1);
-    border-color: var(--color-fg);
-    scale: 1.08;
+  .size input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
   }
 
-  .sizes__step {
+  .size:hover {
+    color: var(--mark-hover, var(--logo-blue));
+  }
+
+  .size:has(input:checked) {
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
+
+  .size:has(input:focus-visible) {
+    outline: var(--border-hairline) solid var(--color-focus);
+    outline-offset: var(--space-1);
+  }
+
+  /* The guide on the left, the page's question on the right; the line keeps its height either way. */
+  .sizes__foot {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: var(--space-2);
+    min-height: var(--space-5);
   }
 
-  .sizes__step button:disabled {
-    color: var(--color-rule-strong);
-    cursor: default;
-  }
-
-  .sizes__n {
-    min-inline-size: 7ch; /* "Storlek" as wide as any size, so − and + stay put */
-    text-align: center;
-    color: var(--color-fg-muted);
-  }
-
-  .sizes.is-chosen .sizes__n {
-    color: var(--color-fg);
-  }
-
-  /* Asked to choose (no size picked): the ring hops. */
+  /* Asked to choose (no size picked): the boxes hop, one after another. */
   @media (prefers-reduced-motion: no-preference) {
-    .sizes:global(.is-asking) .sizes__ring {
-      animation: hop var(--duration-610) var(--ease-out);
+    .sizes:global(.is-asking) .size {
+      animation: hop var(--duration-610) var(--ease-out) calc(var(--i) * var(--duration-89) / 2);
     }
   }
 
   @keyframes hop {
     40% {
-      translate: 0 -30%;
+      translate: 0 -20%;
     }
     70% {
-      translate: 0 5%;
+      translate: 0 4%;
     }
   }
 </style>

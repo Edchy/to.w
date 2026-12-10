@@ -136,22 +136,28 @@ const OUT = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5
     { passive: true },
   );
 
-  // The header takes the theme of whatever lies under its middle: ink on paper, paper on ink. It sets
-  // its own data-theme, so the colour tokens swap and it eases over.
+  // Each end of the header (the wordmark, and Varukorg / Meny) takes the theme of whatever lies under
+  // it: ink on paper, paper on ink. A page split down the middle (a piece's photo and its coloured
+  // panel) gets the right one on each side. Each sets its own data-theme, so the colour tokens swap
+  // and it eases over.
+  const ends = [...header.querySelectorAll<HTMLElement>(".header__mark, .header__end")];
   let toning = 0;
   const tone = () => {
     if (toning) return;
     toning = requestAnimationFrame(() => {
       toning = 0;
       const y = header.offsetHeight / 2;
-      // Skip the header itself and anything without size (browser extensions add empty elements).
-      const under = document.elementsFromPoint(innerWidth / 2, y).find((el) => {
-        if (header.contains(el)) return false;
-        const r = el.getBoundingClientRect();
-        return r.width > 0 && r.height > 0;
-      });
-      const theme = under?.closest<HTMLElement>("[data-theme]")?.dataset.theme ?? "light";
-      if (header.dataset.theme !== theme) header.dataset.theme = theme;
+      for (const end of ends) {
+        const r = end.getBoundingClientRect();
+        // Skip the header itself and anything without size (browser extensions add empty elements).
+        const under = document.elementsFromPoint(r.left + r.width / 2, y).find((el) => {
+          if (header.contains(el)) return false;
+          const box = el.getBoundingClientRect();
+          return box.width > 0 && box.height > 0;
+        });
+        const theme = under?.closest<HTMLElement>("[data-theme]")?.dataset.theme ?? "light";
+        if (end.dataset.theme !== theme) end.dataset.theme = theme;
+      }
     });
   };
   tone();
@@ -198,7 +204,7 @@ const OUT = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5
 
   /* Over something dark (the header's theme follows what lies under it), the ink would sink: lime. The
      menu is always dark. */
-  .header[data-theme="dark"] .header__mark,
+  .header__mark[data-theme="dark"],
   .menu__mark {
     color: var(--bg-lime);
   }
@@ -250,6 +256,8 @@ const OUT = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5
   .header__end {
     display: flex;
     gap: var(--space-3);
+    color: var(--color-fg); /* its own theme's ink (see tone) */
+    transition: color var(--duration-377) var(--ease-out);
   }
 
   /* The cart: the word and the count in brackets ("Varukorg (2)"). */
