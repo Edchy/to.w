@@ -57,12 +57,12 @@ for (let left = rest.map((photo, at) => ({ ...photo, at })), k = 0; left.length;
   const [kind, n] = PLAN[k % PLAN.length];
   spreads.push(n > left.length ? { kind: "wide", photos: left.splice(0, 1) } : { kind, photos: left.splice(0, n) });
 }
-// The opening shows the description's first sentences (what fits a short screen); the whole of it, when
-// that was cut, comes again above the facts.
+// The opening shows the description's first sentences (what fits a short screen); the whole of it
+// comes again above the facts, on every piece, short or long.
 // A blank line in the description starts a new paragraph; the opening takes from the first only.
 const paragraphs = p.description.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean);
 const lead = paragraphs[0] ? short(paragraphs[0]) : "";
-const more = paragraphs.length > 1 || lead !== paragraphs[0] ? paragraphs : [];
+const more = paragraphs;
 
 // A size has to be picked only when there are several (SizePicker has a single one already chosen).
 const pickSize = p.sizes.filter((size) => !Number.isNaN(Number(size))).length > 1;
@@ -195,7 +195,7 @@ const facts = [
       </dialog>
     )}
 
-    {more && (
+    {more.length > 0 && (
       <section class="more container grid">
         <div class="more__text">{more.map((text) => <p class="t-lead">{text}</p>)}</div>
       </section>
