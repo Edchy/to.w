@@ -119,7 +119,7 @@ const facts = [
                 <label class="chain__opt t-label"><input type="radio" name="chain" value="1" />Med {p.chain.label}</label>
               </fieldset>
             )}
-            <!-- Asked for in her hand (and the rings hop) when "Lägg i varukorgen" is pressed with no size. -->
+            <!-- Asked for in her hand (and the ring hops) when "Lägg i varukorgen" is pressed with no size. -->
             <p class="buy__ask t-hand-block" role="alert" data-ask hidden>Vilken storlek? ↑</p>
             <div class="buy__row">
               <p class="t-h3 t-num" data-price>{p.price}</p>
@@ -204,7 +204,7 @@ const facts = [
   import { add, open } from "../../scripts/cart";
   import { formatPrice } from "../../config/shop";
 
-  // Buy: into the cart, and the cart opens. Without a size: the rings hop, one after another, and she
+  // Buy: into the cart, and the cart opens. Without a size: the ring hops and she
   // asks which (instead of the browser's own warning).
   const form = document.querySelector<HTMLFormElement>("[data-buy]");
   const ask = document.querySelector<HTMLElement>("[data-ask]");

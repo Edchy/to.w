@@ -1,6 +1,7 @@
 ---
 /**
- * Ring sizes as circles drawn in proportion to their inner diameter.
+ * The ring size: one circle drawn in proportion to the chosen inner diameter, with − and + to step
+ * through the sizes.
  * Assumes Swedish sizing: the size number is the inner diameter in millimetres.
  * A piece made in one size shows it already chosen. Under them, the size guide (SizeGuide.astro).
  */
@@ -10,19 +11,26 @@ import { sizeName } from "../config/shop";
 type Props = { sizes: string[]; name?: string };
 const { sizes, name = "size" } = Astro.props;
 const numeric = sizes.filter((s) => !Number.isNaN(Number(s)));
+// Before a size is chosen the ring is drawn halfway between the smallest and the largest.
+const mid = (Number(numeric[0]) + Number(numeric.at(-1))) / 2;
 ---
 
 {numeric.length > 0 ? (
-  <fieldset class="sizes" data-sizes>
+  <fieldset class:list={["sizes", { "is-chosen": numeric.length === 1 }]} data-sizes style={`--d: ${numeric.length === 1 ? numeric[0] : mid}; --d-max: ${numeric.at(-1)}`}>
     <legend class="visually-hidden">Storlek</legend>
-    <div class="sizes__row">
-      {numeric.map((size, i) => (
-        <label class="size" style={`--d: ${size}; --i: ${i}`}>
-          <input type="radio" name={name} value={size} required checked={numeric.length === 1} />
-          <span class="size__ring" aria-hidden="true" />
-          <span class="t-label t-num size__n">{sizeName(size)}</span>
-        </label>
+    <!-- The choice itself: radios, kept out of sight (the form reads them); − and + step through them. -->
+    <div hidden>
+      {numeric.map((size) => (
+        <input type="radio" name={name} value={size} required checked={numeric.length === 1} />
       ))}
+    </div>
+    <div class="sizes__pick">
+      <span class="sizes__box" aria-hidden="true"><span class="sizes__ring" /></span>
+      <div class="sizes__step">
+        <button class="t-label mark tap" type="button" data-step="-1" aria-label="Mindre storlek" disabled={numeric.length === 1}>−</button>
+        <output class="t-label t-num sizes__n" aria-live="polite" data-size-out>{numeric.length === 1 ? sizeName(numeric[0]) : "Storlek"}</output>
+        <button class="t-label mark tap" type="button" data-step="1" aria-label="Större storlek" disabled={numeric.length === 1}>+</button>
+      </div>
     </div>
     <SizeGuide sizes={numeric} />
   </fieldset>
@@ -30,71 +38,106 @@ const numeric = sizes.filter((s) => !Number.isNaN(Number(s)));
   <input type="hidden" name={name} value={sizes[0] ?? "one size"} />
 )}
 
+<script>
+  import { sizeName } from "../config/shop";
+
+  // − / + pick the next smaller or larger size; from none chosen they start either side of the middle.
+  // The ring is drawn to the chosen size and becomes a band, like the ring itself.
+  document.querySelectorAll<HTMLElement>("[data-sizes]").forEach((root) => {
+    const radios = [...root.querySelectorAll<HTMLInputElement>("input[type=radio]")];
+    const out = root.querySelector("[data-size-out]")!;
+    const [less, more] = root.querySelectorAll<HTMLButtonElement>("[data-step]");
+    if (radios.length < 2) return;
+    const show = () => {
+      const i = radios.findIndex((r) => r.checked);
+      if (i < 0) return;
+      root.classList.add("is-chosen");
+      root.style.setProperty("--d", radios[i].value);
+      out.textContent = sizeName(radios[i].value);
+      less.disabled = i === 0;
+      more.disabled = i === radios.length - 1;
+    };
+    root.querySelectorAll<HTMLButtonElement>("[data-step]").forEach((button) =>
+      button.addEventListener("click", () => {
+        const i = radios.findIndex((r) => r.checked);
+        const step = Number(button.dataset.step);
+        const next = i < 0 ? (step < 0 ? Math.floor((radios.length - 1) / 2) : Math.ceil((radios.length - 1) / 2)) : i + step;
+        radios[Math.max(0, Math.min(radios.length - 1, next))].checked = true;
+        root.classList.remove("is-asking");
+        show();
+      }),
+    );
+    show(); // a choice the browser kept from before (back button)
+  });
+</script>
+
 <style>
   .sizes {
     border: 0;
     padding: 0;
     display: grid;
+    justify-items: start;
     gap: var(--space-2);
   }
 
-  .sizes__row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    gap: var(--space-2);
-  }
-
-  .size {
-    position: relative;
+  /* The ring centred over − size +. */
+  .sizes__pick {
     display: grid;
     justify-items: center;
     gap: var(--space-1);
-    cursor: pointer;
   }
 
-  .size input {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    cursor: pointer;
+  /* Room for the largest size, so the line below doesn't move as the ring grows. */
+  .sizes__box {
+    display: grid;
+    place-items: center;
+    width: calc(var(--d-max) * var(--ring-scale) * 1.08);
+    aspect-ratio: 1;
   }
 
-  .size__ring {
+  .sizes__ring {
     width: calc(var(--d) * var(--ring-scale));
     aspect-ratio: 1;
     border-radius: var(--radius-round);
     border: var(--border-hairline) solid var(--color-rule-strong);
     transition:
+      width var(--duration-233) var(--ease-out),
       border-width var(--duration-233) var(--ease-out),
       border-color var(--duration-233) var(--ease-out),
       scale var(--duration-377) var(--ease-out);
   }
 
-  .size:hover .size__ring {
-    border-color: var(--color-fg);
-  }
-
-  /* Selected: the circle becomes a band, like the ring itself. */
-  .size input:checked ~ .size__ring {
+  .sizes.is-chosen .sizes__ring {
     border-width: var(--space-1);
     border-color: var(--color-fg);
     scale: 1.08;
   }
 
-  .size input:focus-visible ~ .size__ring {
-    outline: var(--border-hairline) solid var(--color-focus);
-    outline-offset: var(--space-1);
+  .sizes__step {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
   }
 
-  .size__n {
+  .sizes__step button:disabled {
+    color: var(--color-rule-strong);
+    cursor: default;
+  }
+
+  .sizes__n {
+    min-inline-size: 7ch; /* "Storlek" as wide as any size, so − and + stay put */
+    text-align: center;
     color: var(--color-fg-muted);
   }
 
-  /* Asked to choose (no size picked): the rings hop, one after another. */
+  .sizes.is-chosen .sizes__n {
+    color: var(--color-fg);
+  }
+
+  /* Asked to choose (no size picked): the ring hops. */
   @media (prefers-reduced-motion: no-preference) {
-    .sizes:global(.is-asking) .size__ring {
-      animation: hop var(--duration-610) var(--ease-out) calc(var(--i) * var(--duration-89));
+    .sizes:global(.is-asking) .sizes__ring {
+      animation: hop var(--duration-610) var(--ease-out);
     }
   }
 
@@ -105,9 +148,5 @@ const numeric = sizes.filter((s) => !Number.isNaN(Number(s)));
     70% {
       translate: 0 5%;
     }
-  }
-
-  .size input:checked ~ .size__n {
-    color: var(--color-fg);
   }
 </style>
