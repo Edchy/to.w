@@ -170,7 +170,7 @@ const facts = [
       <section class="show" aria-label="Bild">
         <!-- Only the one photo: it comes again here, to carry her line. -->
         <div class="spread spread--wide container grid">
-          <figure class="spread__photo">
+          <figure class="spread__photo spread__photo--0">
             <div class="spread__frame" data-shutter>
               <img class="photo" src={hero.src} srcset={hero.srcset} sizes="(min-width: 768px) 800px, 100vw" width={hero.width} height={hero.height} alt="" loading="lazy" />
             </div>
@@ -569,13 +569,16 @@ const facts = [
     position: relative;
     z-index: var(--z-content);
     grid-column: 1 / -1;
-    margin: calc(var(--lh-display) * -1.5) 0 0;
+    margin: -1.5lh 0 0;
     font-family: var(--font-sans);
     font-weight: var(--weight-medium);
-    font-size: var(--size-display);
-    line-height: var(--lh-display);
+    /* As big as lets a haiku's longest line (some 26 letters) stay on one line beside the photo's
+       start: by the screen's width (one-off), never past the title size. */
+    font-size: min(var(--size-title), 6.5vw);
+    line-height: var(--leading-heading);
     letter-spacing: -0.04em; /* being tried, as the name (a token if it stays) */
     text-wrap: balance;
+    white-space: pre-line; /* a haiku keeps its three lines */
     color: var(--ground);
     pointer-events: none;
   }
@@ -842,6 +845,7 @@ const facts = [
     /* Wider: her line starts a third into the photo and runs on past its right edge. */
     .spread__words {
       grid-column: 4 / -1;
+      font-size: min(var(--size-title), 5vw);
     }
 
     .spread--pair .spread__photo--0 {
