@@ -126,7 +126,7 @@ const facts = [
               <!-- Asked for in her hand (and the boxes hop) when "Lägg i varukorgen" is pressed with no
                    size; its place is kept, so nothing moves. -->
               <div class="buy__ask" data-ask>
-                <Scribble text="Vilken storlek?" word="storlek" class="buy__hand" />
+                <Scribble text="Välj storlek" word="storlek" class="buy__hand" />
                 <span class="visually-hidden" role="status" data-ask-say></span>
               </div>
             </SizePicker>
@@ -238,14 +238,14 @@ const facts = [
   // asks which (instead of the browser's own warning).
   const form = document.querySelector<HTMLFormElement>("[data-buy]");
   const ask = document.querySelector<HTMLElement>("[data-ask]");
-  // "Vilken storlek?" in her hand (written on /penna/): written out, stroke by stroke, each time she
+  // "Välj storlek ↑" in her hand (written on /penna/): written out, stroke by stroke, each time she
   // asks; gone once a size is chosen. Said aloud to a screen reader too.
   const hand = ask?.querySelector("[data-scribble]");
   const say = ask?.querySelector("[data-ask-say]");
   const pen = { p: 0 };
   const write = (on: boolean) => {
     ask!.classList.toggle("is-on", on);
-    if (say) say.textContent = on ? "Vilken storlek?" : "";
+    if (say) say.textContent = on ? "Välj storlek" : "";
     if (!hand || reduced) return;
     gsap.killTweensOf(pen);
     pen.p = 0;
@@ -522,7 +522,7 @@ const facts = [
     max-width: var(--measure);
   }
 
-  /* "Vilken storlek?" in her hand, in the ink, written out when she asks. Out of sight until then; its
+  /* "Välj storlek ↑" in her hand, in the ink, written out when she asks. Out of sight until then; its
      line is always there (SizePicker), so it moves nothing. */
   .buy__ask {
     visibility: hidden;
@@ -533,7 +533,7 @@ const facts = [
   }
 
   .buy__ask :global(.buy__hand) {
-    height: var(--space-3);
+    height: var(--space-5);
     width: auto;
   }
 
