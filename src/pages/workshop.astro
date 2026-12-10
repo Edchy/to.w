@@ -220,6 +220,7 @@ const lines: Record<number, { text: string; ground?: string }> = {
   /* The photos in a loose grid, the lines between them across the whole width. */
   .ride {
     display: grid;
+    overflow-x: clip; /* a tilted photo's corner never makes the page scroll sideways */
     grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
     column-gap: var(--gutter);
     row-gap: var(--space-8);
