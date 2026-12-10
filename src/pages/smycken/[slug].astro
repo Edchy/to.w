@@ -2,8 +2,8 @@
 // A piece's page (from study 12, Monografi). Opening: the golden split, the photo on the left and the
 // description and buy block on the right, the name crossing the seam (white over the photo, ink over
 // the paper). Then the rest of the photos as an exhibition (a composition
-// each, opening like a shutter), the whole description and the facts as a ledger with her note in her
-// hand. A bar offers the size picker again once the buy block has scrolled away. On a phone the
+// each, opening like a shutter), her line about the piece big over the first of them in its colour,
+// the whole description and the facts as a ledger. A bar offers the size picker again once the buy block has scrolled away. On a phone the
 // exhibition is a grid, two photos a row; a tap on one opens them all full screen, to swipe through.
 import { getImage } from "astro:assets";
 import Base from "../../layouts/Base.astro";
@@ -98,10 +98,10 @@ const facts = [
 <Base title={`${p.title}, ${p.kind} i återvunnet silver`} description={lead || `${p.title}, handgjort smycke i återvunnet silver av Tove Wätte.`} image={shareImage} flush>
   <!-- For search engines: the piece, its price and that it is made to order (or sold out). -->
   <script type="application/ld+json" set:html={JSON.stringify(productData)} />
-  <main class="mono">
+  <main class="mono" style={colours.style}>
     <!-- Opening: the golden split. The name crosses the seam; it morphs from the title of the poster
          clicked on Smycken (and back). -->
-    <section class="open" style={colours.style}>
+    <section class="open">
       <figure class="open__image photo-reveal">
         <img class="photo" src={hero.src} srcset={hero.srcset} sizes="(min-width: 768px) 50vw, 100vw" width={hero.width} height={hero.height} alt={`${p.title}${p.kind ? `, ${p.kind}` : ""} i återvunnet silver`} fetchpriority="high" data-hero-img />
       </figure>
@@ -158,10 +158,25 @@ const facts = [
                 <a class="spread__frame" href={photo.src} data-shutter data-view={photo.at} aria-label={`Bild ${photo.at + 1} av ${rest.length}, större`}>
                   <img class="photo" src={photo.src} srcset={photo.srcset} sizes="(min-width: 768px) 800px, 50vw" width={photo.width} height={photo.height} alt="" loading="lazy" />
                 </a>
+                {photo.at === 0 && p.body && <p class="spread__words">{p.body}</p>}
               </figure>
             ))}
           </div>
         ))}
+      </section>
+    )}
+
+    {spreads.length === 0 && p.body && (
+      <section class="show" aria-label="Bild">
+        <!-- Only the one photo: it comes again here, to carry her line. -->
+        <div class="spread spread--wide container grid">
+          <figure class="spread__photo">
+            <div class="spread__frame" data-shutter>
+              <img class="photo" src={hero.src} srcset={hero.srcset} sizes="(min-width: 768px) 800px, 100vw" width={hero.width} height={hero.height} alt="" loading="lazy" />
+            </div>
+            <p class="spread__words">{p.body}</p>
+          </figure>
+        </div>
       </section>
     )}
 
@@ -192,7 +207,6 @@ const facts = [
           </div>
         ))}
       </dl>
-      {p.body && <p class="t-hand-block ledger__note">{p.body}</p>}
       <p class="t-label t-muted ledger__unique">Varje smycke görs för hand. Det kan därför skilja sig något från bilderna.</p>
     </section>
 
@@ -548,6 +562,28 @@ const facts = [
     margin: 0;
   }
 
+  /* Her line about the piece, big, over the first photo, in the piece's own colour (its poster's
+     ground): a splash of it among the grey photos. Over the photo's lower part, as wide as the photo. */
+  .spread__photo {
+    position: relative;
+  }
+
+  .spread__words {
+    position: absolute;
+    inset-inline: var(--space-3);
+    inset-block-end: var(--space-3);
+    max-width: min(100% - 2 * var(--space-3), var(--photo-max) - 2 * var(--space-3));
+    margin: 0;
+    font-family: var(--font-sans);
+    font-weight: var(--weight-medium);
+    font-size: var(--size-title);
+    line-height: var(--lh-title);
+    letter-spacing: -0.04em; /* being tried, as the name (a token if it stays) */
+    text-wrap: balance;
+    color: var(--ground);
+    pointer-events: none;
+  }
+
   /* At its own shape (a crop would blow it up), no wider than it can carry. */
   .spread__frame {
     display: block;
@@ -577,6 +613,11 @@ const facts = [
     .spread__photo {
       break-inside: avoid;
       margin-block-end: var(--gutter);
+    }
+
+    /* The photo with her line is the whole width, so the line has room to be big. */
+    .spread__photo:has(.spread__words) {
+      column-span: all;
     }
   }
 
@@ -695,7 +736,6 @@ const facts = [
   }
 
   .ledger__list,
-  .ledger__note,
   .ledger__unique {
     grid-column: 1 / -1;
   }
@@ -708,10 +748,6 @@ const facts = [
     border-block-end: var(--border-hairline) solid var(--color-rule);
   }
 
-  .ledger__note {
-    transform: rotate(-2deg);
-    max-width: 32ch;
-  }
 
 
   /* ── Sticky bar ──────────────────────────── */
@@ -833,10 +869,6 @@ const facts = [
       grid-column: 3 / span 6;
     }
 
-    .ledger__note {
-      grid-column: 10 / -1;
-      align-self: center;
-    }
   }
 
   /* A short screen: everything in the opening a little closer, the description at body size, less
