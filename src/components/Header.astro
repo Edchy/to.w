@@ -4,7 +4,6 @@
 // huge words, each one bringing a photo of its own that follows the cursor.
 import { CONTACT_EMAIL, CONTACT_EMAIL_HREF, INSTAGRAM_HREF } from "../config/site";
 import { pagePhoto } from "../lib/pagePhotos";
-import { T, W } from "../lib/wordmark";
 
 const path = Astro.url.pathname;
 // The page you're on doesn't bring its photo.
@@ -23,13 +22,8 @@ const OUT = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5
 ---
 
 <header class="header container" data-header>
-  <!-- The front page's wordmark in small: the serif with the ring for its O, its dot a jumping bean on hover. -->
-  <a class="header__mark mark" href="/" aria-label="TO·W, startsida"
-    ><svg class="header__logo" viewBox="0 -840 2156 1000" aria-hidden="true"
-      ><g transform="scale(1 -1)"><path d={T} /><path d={W} transform="translate(1475)" /></g
-      ><circle class="header__ring" cx="896.5" cy="-360.5" r="347.5" /><circle class="header__dot" cx="1396.5" cy="-368.5" r="52.5" /></svg
-    ></a
-  >
+  <!-- Her name, set as "Meny" is (on trial; the drawn wordmark's styles are kept below until it is settled). -->
+  <a class="t-label header__mark mark" href="/" aria-label="Tove Wätte, startsida">Tove Wätte</a>
   <div class="header__end">
     <button class="t-label t-num header__cart mark tap" type="button" data-cart-open aria-haspopup="dialog" hidden>
       Varukorg (<span data-cart-count>0</span>)
@@ -41,13 +35,8 @@ const OUT = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5
 <dialog class="menu" id="meny" aria-label="Meny" data-menu data-theme="dark" tabindex="-1">
   <img class="hover-photo" alt="" aria-hidden="true" data-menu-photo />
   <div class="menu__bar container">
-    <!-- The same wordmark as the header's, in lime on the menu's ink. -->
-    <a class="header__mark menu__mark mark" href="/" aria-label="TO·W, startsida"
-      ><svg class="header__logo" viewBox="0 -840 2156 1000" aria-hidden="true"
-      ><g transform="scale(1 -1)"><path d={T} /><path d={W} transform="translate(1475)" /></g
-      ><circle class="header__ring" cx="896.5" cy="-360.5" r="347.5" /><circle class="header__dot" cx="1396.5" cy="-368.5" r="52.5" /></svg
-    ></a
-    >
+    <!-- The same name as the header's, in lime on the menu's ink. -->
+    <a class="t-label header__mark menu__mark mark" href="/" aria-label="Tove Wätte, startsida">Tove Wätte</a>
     <button class="t-label mark tap" type="button" data-menu-close>Stäng</button>
   </div>
   <nav class="menu__nav container" aria-label="Huvudmeny">
@@ -194,11 +183,6 @@ const OUT = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12 12 4M5.5
      reaches past the letters and the pad, the header's full height. */
   .header__mark {
     position: relative;
-    font-family: var(--font-display);
-    font-weight: var(--weight-display);
-    font-size: var(--type-1);
-    line-height: 1;
-    letter-spacing: var(--tracking-wordmark);
     color: var(--color-fg);
   }
 

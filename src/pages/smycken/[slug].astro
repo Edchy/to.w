@@ -3,7 +3,7 @@
 // description and buy block on the right, the name crossing the seam (the piece's colour over the photo, its ink over
 // the paper). Then the rest of the photos as an exhibition (a composition
 // each, opening like a shutter), her line about the piece big over the first of them in its colour,
-// the whole description with the facts beside it on a card in its colours. A bar offers the size picker again once the buy block has scrolled away. On a phone the
+// the rest of the description with the facts beside it on a card in its colours. A bar offers the size picker again once the buy block has scrolled away. On a phone the
 // exhibition is a grid, two photos a row; a tap on one opens them all full screen, to swipe through.
 import { getImage } from "astro:assets";
 import Base from "../../layouts/Base.astro";
@@ -57,12 +57,13 @@ for (let left = rest.map((photo, at) => ({ ...photo, at })), k = 0; left.length;
   const [kind, n] = PLAN[k % PLAN.length];
   spreads.push(n > left.length ? { kind: "wide", photos: left.splice(0, 1) } : { kind, photos: left.splice(0, n) });
 }
-// The opening shows the description's first sentences (what fits a short screen); the whole of it
-// comes again above the facts, on every piece, short or long.
+// The opening shows the description's first sentences (what fits a short screen); the rest of it
+// comes above the facts (nothing, when the opening held it all: the card then stands alone).
 // A blank line in the description starts a new paragraph; the opening takes from the first only.
 const paragraphs = p.description.split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean);
 const lead = paragraphs[0] ? short(paragraphs[0]) : "";
-const more = paragraphs;
+// A lead cut mid-sentence (ending in "…") is no clean start: the whole text comes below then.
+const more = paragraphs[0]?.startsWith(lead) ? [paragraphs[0].slice(lead.length).trim(), ...paragraphs.slice(1)].filter(Boolean) : paragraphs;
 
 // A size has to be picked only when there are several (SizePicker has a single one already chosen).
 const pickSize = p.sizes.filter((size) => !Number.isNaN(Number(size))).length > 1;
@@ -155,18 +156,23 @@ const facts = [
 
     {spreads.length > 0 && (
       <section class="show" aria-label="Fler bilder">
-        {spreads.map((spread, s) => (
-          <div class={`spread spread--${spread.kind} container grid`}>
-            {spread.photos.map((photo, i) => (
-              <figure class={`spread__photo spread__photo--${i}`} data-depth={i ? "0.08" : "-0.05"}>
-                <a class="spread__frame" href={photo.src} data-shutter data-view={photo.at} aria-label={`Bild ${photo.at + 1} av ${rest.length}, större`}>
-                  <img class="photo" src={photo.src} srcset={photo.srcset} sizes="(min-width: 768px) 800px, 50vw" width={photo.width} height={photo.height} alt="" loading="lazy" />
-                </a>
-              </figure>
-            ))}
-            {s === 0 && p.body && <p class="spread__words">{p.body}</p>}
-          </div>
-        ))}
+        {/* The first photo with her line, then the rest in a block of their own (on a phone its two
+            columns: a full-width line inside the columns is drawn wrong by Safari). */}
+        {[spreads.slice(0, 1), spreads.slice(1)].map((group, g) => {
+          const items = group.map((spread) => (
+            <div class={`spread spread--${spread.kind} container grid`}>
+              {spread.photos.map((photo, i) => (
+                <figure class={`spread__photo spread__photo--${i}`} data-depth={i ? "0.08" : "-0.05"}>
+                  <a class="spread__frame" href={photo.src} data-shutter data-view={photo.at} aria-label={`Bild ${photo.at + 1} av ${rest.length}, större`}>
+                    <img class="photo" src={photo.src} srcset={photo.srcset} sizes="(min-width: 768px) 800px, 50vw" width={photo.width} height={photo.height} alt="" loading="lazy" />
+                  </a>
+                </figure>
+              ))}
+              {g === 0 && p.body && <p class="spread__words">{p.body}</p>}
+            </div>
+          ));
+          return g === 0 ? items : group.length > 0 && <div class="show__more">{items}</div>;
+        })}
       </section>
     )}
 
@@ -195,10 +201,10 @@ const facts = [
       </dialog>
     )}
 
-    <!-- About the piece: the whole description, and beside it the facts on a card in its colours. -->
+    <!-- About the piece: the rest of the description, and beside it the facts on a card in its colours. -->
     <section class="about container grid" aria-label="Om smycket">
       {more.length > 0 && <div class="about__text">{more.map((text) => <p>{text}</p>)}</div>}
-      <aside class="about__card" data-card>
+      <aside class:list={["about__card", more.length === 0 && "about__card--alone"]} data-card>
         <h2 class="visually-hidden">Fakta</h2>
         <dl class="about__facts">
           {facts.map(([label, value]) => (
@@ -429,6 +435,16 @@ const facts = [
     .open {
       margin-block-end: 26vw;
     }
+
+    /* The sizes, the price and the button come first, in the first view under a big photo; the
+       description follows them. */
+    .open__buy {
+      gap: var(--space-3);
+    }
+
+    .open__text {
+      order: 1;
+    }
   }
 
   .open__drip {
@@ -443,19 +459,22 @@ const facts = [
 
   /* The photo runs off the top and left edges, a screen tall (Monografi), its side never wider than
      it can carry (--photo-max). The page starts under the see-through header. */
-  /* Phone: a column a screen tall, the photo taking what the name, the description and the buy block
-     leave, so all of them are in the first view. svh (the screen with the browser's bars showing),
+  /* Phone: a column a screen tall, the photo taking what the name and the buy block leave (two fifths
+     of the screen at least), so they are in the first view; the description may run on below it. svh (the screen with the browser's bars showing),
      not dvh: dvh changes as the bars slide away on scroll, and the whole page moved with it. */
   .open {
     position: relative;
     display: flex;
     flex-direction: column;
     min-height: 100svh;
+    /* The name: a whole φ step over the display size (the serif is slight, it carries the size). */
+    --name-size: calc(var(--size-display) * var(--phi));
+    --name-lh: round(up, var(--name-size), var(--baseline));
   }
 
   .open__image {
     flex: 1 1 0;
-    min-height: 30svh;
+    min-height: 40svh;
     margin: 0;
     overflow: hidden;
   }
@@ -480,14 +499,14 @@ const facts = [
     --seam-y: 62%;
     position: relative;
     z-index: var(--z-content);
-    margin-block-start: calc(var(--lh-display) * -0.62);
+    margin-block-start: calc(var(--name-lh) * -0.62);
     margin-inline-start: var(--margin);
     display: grid;
-    font-size: var(--size-display);
-    line-height: var(--lh-display);
-    font-family: var(--font-sans);
-    font-weight: var(--weight-medium);
-    letter-spacing: var(--tracking-display-sans);
+    font-size: var(--name-size);
+    line-height: var(--name-lh);
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    letter-spacing: var(--tracking-display);
     pointer-events: none;
   }
 
@@ -629,12 +648,16 @@ const facts = [
     height: auto;
   }
 
-  /* Phone: the photos two a row, each at its own shape, packed in two columns (no gaps under the shorter). */
+  /* Phone: the first photo and her line under it take the whole width (the line has room to be big);
+     the rest two a row, each at its own shape, packed in two columns (no gaps under the shorter). */
   @media (max-width: 767px) {
     .show {
+      padding: var(--space-8) var(--margin) 0;
+    }
+
+    .show__more {
       columns: 2;
       column-gap: var(--gutter);
-      padding: var(--space-8) var(--margin) 0;
     }
 
     .spread {
@@ -644,12 +667,6 @@ const facts = [
     .spread__photo {
       break-inside: avoid;
       margin-block-end: var(--gutter);
-    }
-
-    /* The first photo and her line under it take the whole width, so the line has room to be big. */
-    .spread:first-child .spread__photo--0,
-    .spread__words {
-      column-span: all;
     }
 
     .spread__words {
@@ -844,9 +861,9 @@ const facts = [
     /* The golden split, the photo's side no wider than --photo-max. */
     .open {
       --photo-w: min(var(--split-major), var(--photo-max));
-      /* The name: --type-10, smaller on a short screen (a fifth of its height; one-off) so the whole
-         opening, name included, fits on it. */
-      --name-size: min(var(--type-10), 20svh);
+      /* The name: a √φ step over --type-10, smaller on a short screen (a quarter of its height;
+         one-off) so the whole opening, name included, fits on it. */
+      --name-size: min(calc(var(--type-10) * var(--phi-sqrt)), 25svh);
       /* The room under the name; less on a short screen. */
       --name-foot: var(--space-13);
       /* The panel's right edge, and the name's. */
@@ -935,6 +952,11 @@ const facts = [
 
     .about__card {
       grid-column: 8 / -1;
+    }
+
+    /* No description left for the left side: the card takes the whole width, the facts in a row. */
+    .about__card--alone {
+      grid-column: 1 / -1;
     }
 
   }

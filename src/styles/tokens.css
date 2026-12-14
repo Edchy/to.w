@@ -101,7 +101,7 @@
   --tracking-text: 0;
   --tracking-label: 0.08em;
   --tracking-wordmark: 0.03em;  /* T·W: Instrument Serif runs narrow; the mark is opened up a little */
-  --tracking-display-sans: -0.04em; /* Geist at display sizes (a piece's name, its haiku): set tight */
+  --tracking-display-sans: -0.04em; /* Geist at display sizes (a piece's haiku): set tight */
   --tracking-tight: -0.02em;        /* Geist large (the facts' values): a touch closer */
 
   /* The handwriting face has a small x-height; one √φ step up makes it sit optically with Geist. */
