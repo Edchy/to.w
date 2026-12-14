@@ -163,7 +163,7 @@ import { T, W } from "../lib/wordmark";
           ease: "none",
           onUpdate: () => scribbleEl.dispatchEvent(new CustomEvent("scribble:progress", { detail: pen.words })),
         }, 0.61);
-      play.to(pen, { stamp: 1, duration: 4.181, ease: "none", onUpdate: () => drawStamp(pen.stamp) }, ">0.233");
+      play.to(pen, { stamp: 1, duration: RESTAMP, ease: "none", onUpdate: () => drawStamp(pen.stamp) }, ">0.233");
     }
 
     // A press on the ring: its dot jumps almost to the top of the screen and falls back, bouncing.

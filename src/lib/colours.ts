@@ -45,20 +45,20 @@ export const pieceColours = (i: number) => {
 /**
  * A piece's own page in its poster's ground, with the site's checked pairs on it (as Samarbeten): the
  * ink for its text (at least 4.5:1), the name's colour (big text, at least 3:1) and the hover. On the
- * one dark ground (cobalt) the header turns light (theme). The poster's lime ink on tomato is too faint
- * for small text, so the page writes in black there.
+ * one dark ground (cobalt) the header turns light (theme).
+ * No red on a piece's page: a piece with a tomato poster has its page on pink, and nothing hovers red.
  */
 const PAGE: Record<string, { ink: string; title: string; hover: string; theme: "light" | "dark" }> = {
   "--bg-cobalt": { ink: "--bg-lime", title: "--bg-lime", hover: "--mono-0", theme: "dark" },
-  "--bg-tomato": { ink: "--mono-6", title: "--mono-0", hover: "--bg-lime", theme: "light" },
   "--bg-ochre": { ink: "--mono-6", title: "--bg-cobalt", hover: "--bg-lime", theme: "light" },
-  "--bg-lime": { ink: "--logo-blue", title: "--logo-blue", hover: "--bg-tomato", theme: "light" },
+  "--bg-lime": { ink: "--logo-blue", title: "--logo-blue", hover: "--mono-6", theme: "light" },
   "--bg-pink": { ink: "--mono-6", title: "--logo-blue", hover: "--bg-cobalt", theme: "light" },
 };
 
 /** The colours of the piece at poster index i, for its page (as CSS custom properties) and the header's theme. */
 export const pageColours = (i: number) => {
-  const ground = GROUNDS[i % GROUNDS.length];
+  const poster = GROUNDS[i % GROUNDS.length];
+  const ground = poster === "--bg-tomato" ? "--bg-pink" : poster;
   const c = PAGE[ground];
   const mark = ground === "--bg-lime" ? "; --mark-border: var(--logo-blue)" : "";
   return {

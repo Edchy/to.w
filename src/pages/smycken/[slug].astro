@@ -29,6 +29,9 @@ export async function getStaticPaths() {
           buyable: isPurchasable(piece),
           // The same ground as its poster on Smycken.
           colours: pageColours(order.indexOf(product.slug)),
+          // The opening's photo: the very file its poster on Smycken shows (lib/data's 1200), so coming
+          // from there it is in the browser's cache and stands at once.
+          heroSrc: (await getImage({ src: piece.images[0], width: 1200, format: "webp" })).src,
           // A shared link's picture: the main photo as a JPEG, which every app that previews links shows.
           shareImage: (await getImage({ src: piece.images[0], width: 1200, format: "jpg" })).src,
         },
@@ -37,9 +40,10 @@ export async function getStaticPaths() {
   );
 }
 
-const { product: p, buyable, shareImage, colours } = Astro.props as {
+const { product: p, buyable, heroSrc, shareImage, colours } = Astro.props as {
   product: LabProduct;
   buyable: boolean;
+  heroSrc: string;
   shareImage: string;
   colours: ReturnType<typeof pageColours>;
 };
@@ -105,7 +109,7 @@ const facts = [
          clicked on Smycken (and back). -->
     <section class="open">
       <figure class="open__image photo-reveal">
-        <img class="photo" src={hero.src} srcset={hero.srcset} sizes="(min-width: 768px) 50vw, 100vw" width={hero.width} height={hero.height} alt={`${p.title}${p.kind ? `, ${p.kind}` : ""} i återvunnet silver`} fetchpriority="high" data-hero-img />
+        <img class="photo" src={heroSrc} width={hero.width} height={hero.height} alt={`${p.title}${p.kind ? `, ${p.kind}` : ""} i återvunnet silver`} fetchpriority="high" data-hero-img />
       </figure>
       <!-- The name crosses the seam: the piece's colour over the photo, its ink over the panel. Two clipped layers, never a colour blend. -->
       <div class="open__name" data-name style={`view-transition-name: ${morphName(p.slug)}`}>

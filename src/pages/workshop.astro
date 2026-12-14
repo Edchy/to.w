@@ -1,7 +1,7 @@
 ---
 // Workshop, "The evening": the title at the front page's scale, a ring of blue wax rolling in to be its
 // full stop; then the evening, down the page as Om's story goes: photo after photo in a loose grid
-// (lying askew, straightening as they pass) with her lines between them in big type, and the ground
+// (lying askew, still) with her lines between them in big type, and the ground
 // goes with the evening: ochre, tomato once you form it in wax, cobalt night once she casts it in
 // silver (back again on the way up). Then the course (components/workshop/Course.astro).
 import "lenis/dist/lenis.css";
@@ -60,7 +60,7 @@ const lines: Record<number, { text: string; ground?: string }> = {
     <section class="ride container" data-ride data-ground="ochre" aria-label="Bilder från en kväll">
       {photos.map((photo, i) => (
         <>
-          <figure class:list={["ride__photo", { "is-alone": alone.has(i) }]} style={`--at: ${place[i]}`} data-tilt={tilt[i]}>
+          <figure class:list={["ride__photo", { "is-alone": alone.has(i) }]} style={`--at: ${place[i]}; --tilt: ${tilt[i]}deg`}>
             <Image src={photo.src} alt={photo.alt} widths={[800, 1600]} sizes={alone.has(i) ? "(min-width: 768px) 60vw, 100vw" : "(min-width: 768px) 60vw, 50vw"} />
           </figure>
           {lines[i] && <p class="ride__line" data-turn={lines[i].ground}>{lines[i].text}</p>}
@@ -116,16 +116,6 @@ const lines: Record<number, { text: string; ground?: string }> = {
         .timeline()
         .to(ring, { y: "-1.2em", rotation: "-=180", duration: dur("--duration-377"), ease: "power2.out" })
         .to(ring, { y: 0, rotation: "-=180", duration: dur("--duration-987"), ease: "bounce.out" });
-    });
-
-    // Each photo comes up askew, straightens as it passes the middle, and tips the other way as it goes.
-    gsap.utils.toArray<HTMLElement>(".ride__photo").forEach((photo) => {
-      const tilt = Number(photo.dataset.tilt);
-      gsap.fromTo(photo, { rotation: tilt * 2 }, {
-        rotation: -tilt,
-        ease: "none",
-        scrollTrigger: { trigger: photo, start: "top bottom", end: "bottom top", scrub: true },
-      });
     });
   }
 </script>
@@ -232,8 +222,10 @@ const lines: Record<number, { text: string; ground?: string }> = {
     grid-column: 1 / -1;
   }
 
+  /* Each lies a little askew, and stays so (nothing moves with the scroll). */
   .ride__photo {
     max-width: var(--photo-max);
+    rotate: var(--tilt);
   }
 
   .ride__photo img {

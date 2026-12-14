@@ -1,6 +1,6 @@
 ---
 // The site footer: the pages, and Instagram, as big words in the logo blue, each bringing its photo
-// under the pointer; then "Kontakt" and the credits. On the front page (table) it lies on the light
+// under the pointer ("Kontakt" among them, without one); then the credits. On the front page (table) it lies on the light
 // table, on pink, carrying on the Instagram section's surface; elsewhere it is calm, on the page's white.
 // On a phone it is calm on the front page too (no table there).
 import { pagePhoto } from "../lib/pagePhotos";
@@ -23,6 +23,7 @@ const links = await Promise.all(
     { href: "/workshop/", label: "Workshop" },
     { href: "/om/", label: "Lite om mig" },
     { href: INSTAGRAM_HREF, label: "Instagram" },
+    { href: CONTACT_EMAIL_HREF, label: "Kontakt" },
   ].map(async (link) => ({ ...link, photo: table || link.href === here ? undefined : await pagePhoto(link.href) })),
 );
 ---
@@ -41,13 +42,12 @@ const links = await Promise.all(
           </ul>
         </nav>
         <p class="footer__bordfoot t-label">
-          <a class="footer__contact mark mark--box" href={CONTACT_EMAIL_HREF} data-on-table>Kontakt →</a>
           <span class="footer__credits t-muted">
             <span>© {new Date().getFullYear()} Tove Wätte</span>
             <span><a class="mark" href="/villkor/" data-on-table>Köpvillkor</a></span>
             <span><a class="mark" href="/angra/" data-on-table>Ångra köp</a></span>
-            <span>Site by <a class="mark" href="https://thinksmall.studio" data-on-table>thinksmall.studio<span class="footer__out" set:html={OUT} /></a></span>
           </span>
+          <span class="footer__by t-muted">Site by <a class="mark" href="https://thinksmall.studio" data-on-table>thinksmall.studio<span class="footer__out" set:html={OUT} /></a></span>
         </p>
       </div>
     </Wrap>
@@ -160,9 +160,18 @@ const links = await Promise.all(
     gap: var(--space-1) var(--space-3);
   }
 
-  .footer__credits a {
+  .footer__credits a,
+  .footer__by a {
     text-decoration: underline;
     text-underline-offset: 0.2em;
+  }
+
+  /* Who built the site: a line of its own under the rest, centred and smaller. */
+  .footer__by {
+    flex-basis: 100%;
+    padding-block-start: var(--space-5);
+    font-size: var(--type--2);
+    text-align: center;
   }
 
   /* The arrow out, drawn (the character ↗ a phone shows as an emoji), as in the menu and Samarbeten. */
@@ -181,18 +190,6 @@ const links = await Promise.all(
     stroke-width: 1.5;
     stroke-linecap: round;
     stroke-linejoin: round;
-  }
-
-  /* A button like the site's others (Eget's ways), filled: white on blue (6.8:1; pink was 3.3). */
-  .footer__contact {
-    display: inline-flex;
-    align-items: center;
-    height: var(--space-8);
-    padding-inline: var(--space-3);
-    border: var(--border-hairline) solid var(--logo-blue);
-    border-radius: var(--radius);
-    background: var(--logo-blue);
-    color: var(--mono-0);
   }
 
   .footer a:hover {
